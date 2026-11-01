@@ -19,12 +19,13 @@ Reserach/
 │   └── sources/
 │       ├── papers/               curated PDFs + pdftotext companions + MANIFEST.tsv
 │       ├── web/                  snapshots of official pages
-│       ├── transcripts/          machine-local symlinks into ~/Transcriptions
+│       ├── transcripts/          1:1 mirror of ~/Transcriptions (symlinks, no copies)
 │       └── weknora/              KB collections: mirror + code-checkout links + README
 ├── scripts/                      tooling — outside data/
 │   ├── fetch_sources.sh          arXiv PDFs, web snapshots, transcript pointers (idempotent)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
 │   ├── links.sh                  recreate the machine-local pointer symlinks
+│   ├── link_transcripts.py       merge ~/Transcriptions into the tree (symlinks only)
 │   ├── check_skills.sh           SKILLS/ validator
 │   └── check_links.py            internal link + symlink validator
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
@@ -62,6 +63,22 @@ carries:
 - **Evidence table** — one row per source, with the metric name next to every number
 - **Negative and contradicting evidence** — mandatory, never empty
 - **Open questions** and a **Coverage** note (new / reused / excluded, WeKnora used or not)
+
+## Transcripts
+
+`~/Transcriptions` is the canonical archive and is never modified. This repo holds **two views of
+symlinks** to it, built by `scripts/link_transcripts.py`:
+
+| view | path | purpose |
+|---|---|---|
+| mirror | `data/sources/transcripts/<Category>/<file>.txt` | everything the archive holds, 1:1 |
+| merged | `data/reports/<leaf>/transcripts/<file>.txt` | the transcript next to the reports of its topic |
+
+The leaf comes from `config/transcripts_map.json` (category defaults + per-file overrides).
+Transcripts whose topic is not classified yet land in `data/reports/_inbox/transcripts/` — the only
+non-taxonomy folder, deliberately visible. Both trees are gitignored (they are machine-local
+links); the mapping file is versioned, so the placement is reproducible. A transcript is *context*,
+never evidence, unless a report quotes it.
 
 ## Rules of the road
 

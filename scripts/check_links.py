@@ -62,7 +62,7 @@ def check_markdown() -> None:
 
 def check_symlinks() -> None:
     checked = 0
-    for base in ("data/sources", "SKILLS", ".trae/skills"):
+    for base in ("data/sources", "data/reports", "SKILLS", ".trae/skills"):
         start = os.path.join(ROOT, base)
         if not os.path.isdir(start) and not os.path.islink(start):
             continue
