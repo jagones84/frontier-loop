@@ -8,12 +8,22 @@ A=$(cd "$(dirname "$0")/.." && pwd)
 S=$A/SKILLS
 fail=0
 
+# A pointer skill is a symlink declared in .gitignore: it is machine-local, so its absence in a
+# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check.
+is_pointer() {
+  grep -qx "/SKILLS/$1" "$A/.gitignore" 2>/dev/null
+}
+
 echo "== resolution + front-matter =="
 for entry in "$S"/*; do
   name=$(basename "$entry")
-  if [ ! -e "$entry" ]; then
+  if [ -L "$entry" ] && [ ! -e "$entry" ]; then
     echo "FAIL $name : dangling symlink"
     fail=1
+    continue
+  fi
+  if [ ! -e "$entry" ]; then
+    echo "WARN $name : pointer not present (run scripts/links.sh)"
     continue
   fi
   if [ ! -f "$entry/SKILL.md" ]; then
@@ -47,7 +57,14 @@ echo "== rules <-> skills cross-check =="
 for name in $(grep -oE '`[a-z0-9-]+`' "$A/.trae/rules/project_rules.md" | tr -d '`' | sort -u); do
   case "$name" in
     arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research)
-      [ -e "$S/$name" ] && echo "ok   rule->$name" || { echo "FAIL rules reference $name, not in SKILLS/"; fail=1; }
+      if [ -e "$S/$name" ]; then
+        echo "ok   rule->$name"
+      elif is_pointer "$name"; then
+        echo "WARN rule->$name : pointer absent here (expected on a fresh clone)"
+      else
+        echo "FAIL rules reference $name, not in SKILLS/"
+        fail=1
+      fi
       ;;
   esac
 done
