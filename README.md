@@ -22,7 +22,9 @@ Reserach/
 │       ├── transcripts/          one symlink per transcript into ~/Transcriptions, by leaf
 │       └── weknora/              KB collections: mirror + code-checkout links + README
 ├── scripts/                      tooling — outside data/
-│   ├── fetch_sources.sh          arXiv PDFs, web snapshots, transcript pointers (idempotent)
+│   ├── fetch_sources.sh          reads scripts/batches/*.txt (idempotent acquisition)
+│   ├── batches/                  acquisition lists: `<arxiv-id> <slug>` or `web <slug> <url>`
+│   ├── discover_arxiv.py         arXiv discovery + sweep of data/ (NEW vs PRESENT)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
 │   ├── links.sh                  recreate the machine-local pointer symlinks
 │   ├── link_transcripts.py       link ~/Transcriptions into data/sources/transcripts/
