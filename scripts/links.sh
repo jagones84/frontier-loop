@@ -22,7 +22,7 @@ link() {
   fi
 }
 
-for k in arxiv consulting-analysis perplexity reddit-reading research rss-feeds tavily; do
+for k in arxiv consulting-analysis perplexity reddit-reading rss-feeds tavily; do
   link "$UP/$k" "$S/$k"
 done
 link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"

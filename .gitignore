@@ -33,7 +33,9 @@ _sources/tmp/
 /SKILLS/consulting-analysis
 /SKILLS/perplexity
 /SKILLS/reddit-reading
-/SKILLS/research
 /SKILLS/rss-feeds
 /SKILLS/tavily
 /SKILLS/yt-whisper-skill
+
+# Credentials
+.env

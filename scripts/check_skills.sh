@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Validate the SKILLS/ set. Exit 0 = every skill resolves, declares front-matter, and its
+# scripts parse. Run before a commit that touches SKILLS/, and in CI once a remote exists.
+#
+#   bash scripts/check_skills.sh
+set -u
+A=$(cd "$(dirname "$0")/.." && pwd)
+S=$A/SKILLS
+fail=0
+
+echo "== resolution + front-matter =="
+for entry in "$S"/*; do
+  name=$(basename "$entry")
+  if [ ! -e "$entry" ]; then
+    echo "FAIL $name : dangling symlink"
+    fail=1
+    continue
+  fi
+  if [ ! -f "$entry/SKILL.md" ]; then
+    echo "FAIL $name : no SKILL.md"
+    fail=1
+    continue
+  fi
+  fm_name=$(sed -n 's/^name: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
+  fm_desc=$(sed -n 's/^description: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
+  if [ -z "$fm_name" ] || [ -z "$fm_desc" ]; then
+    echo "FAIL $name : front-matter missing name/description"
+    fail=1
+    continue
+  fi
+  if [ "$fm_name" != "$name" ] && [ "$name" != "yt-whisper-skill" ]; then
+    echo "WARN $name : front-matter name is '$fm_name'"
+  fi
+  origin=$( [ -L "$entry" ] && echo "link" || echo "owned" )
+  echo "ok   $name ($origin)"
+done
+
+echo "== script syntax =="
+while IFS= read -r f; do
+  python3 -m py_compile "$f" 2>/dev/null || { echo "FAIL py $f"; fail=1; }
+done < <(find "$S" -maxdepth 3 -type f -name '*.py' 2>/dev/null)
+while IFS= read -r f; do
+  bash -n "$f" 2>/dev/null || { echo "FAIL sh $f"; fail=1; }
+done < <(find "$S" -maxdepth 3 -type f -name '*.sh' 2>/dev/null)
+
+echo "== rules <-> skills cross-check =="
+for name in $(grep -oE '`[a-z0-9-]+`' "$A/.trae/rules/project_rules.md" | tr -d '`' | sort -u); do
+  case "$name" in
+    arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research)
+      [ -e "$S/$name" ] && echo "ok   rule->$name" || { echo "FAIL rules reference $name, not in SKILLS/"; fail=1; }
+      ;;
+  esac
+done
+
+echo "== duplicate skill copies inside this repo =="
+dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' 2>/dev/null)
+if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
+
+echo "== result =="
+[ "$fail" -eq 0 ] && echo "PASS: SKILLS/ is consistent" || echo "FAILED: see lines above"
+exit "$fail"

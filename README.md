@@ -26,6 +26,7 @@ Reserach/
 ├── scripts/fetch_sources.sh      idempotent acquisition (arXiv PDFs + web + transcript links)
 ├── scripts/weknora_export.py     WeKnora KB mirror (inventory / download / dedupe-as-symlink)
 ├── scripts/links.sh              recreate the machine-local pointer symlinks
+├── scripts/check_skills.sh       validate SKILLS/ (resolution, front-matter, syntax, rules)
 ├── AI/ Medical/ Software_Engineering/ …   report taxonomy (see rules § Topic routing)
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
