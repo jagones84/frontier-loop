@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """Link the YouTube transcript archive into the research tree — symlinks only, never copies.
 
-Single link tree, one home:
+**One** location, inside the sources store:
 
-    data/sources/transcripts/<leaf>/<file>.txt        -> /home/jagones/Transcriptions/<Category>/<file>.txt
-    data/reports/<leaf>/transcripts                   -> a directory symlink to the leaf above
+    data/sources/transcripts/<leaf>/<file>.txt   -> /home/jagones/Transcriptions/<Category>/<file>.txt
 
-So a transcript exists once in this repository (one symlink), is filed under the research leaf that
-owns its topic, and is still reachable from the report folder that discusses it. Transcripts whose
-topic is not classified land in `_inbox` (in sources and in reports).
+Nothing is created under `data/reports/`: a report cites the transcript by that path. Transcripts
+whose topic is not classified land in `data/sources/transcripts/_inbox/`.
 
 The canonical archive `~/Transcriptions` keeps its own category folders and is never touched.
 
 Usage:
     python3 scripts/link_transcripts.py            # dry run
-    python3 scripts/link_transcripts.py --apply    # create/refresh links, migrate the old layout
+    python3 scripts/link_transcripts.py --apply    # create/refresh links, remove stale layouts
 """
 
 from __future__ import annotations
@@ -82,29 +80,40 @@ def link_file(target: str, link: str) -> str:
 
 
 def link_dir(target: str, link: str) -> str:
-    """Directory symlink, relative so the tree survives a move of the repository."""
-    relative = os.path.relpath(target, os.path.dirname(link))
-    os.makedirs(os.path.dirname(link), exist_ok=True)
+    """Deprecated: kept only to clean up the previous layout (a dir symlink inside data/reports)."""
     if os.path.islink(link):
-        if os.readlink(link) == relative:
-            return "unchanged"
         os.remove(link)
-        os.symlink(relative, link)
-        return "refreshed"
+        return "removed"
     if os.path.isdir(link):
-        # Old layout: a real directory full of per-file links. Keep nothing but the links.
         for child in os.listdir(link):
             child_path = os.path.join(link, child)
             if os.path.islink(child_path):
                 os.remove(child_path)
         try:
             os.rmdir(link)
+            return "removed"
         except OSError:
             return "SKIPPED (directory not empty)"
-    elif os.path.exists(link):
-        return "SKIPPED (real file in the way)"
-    os.symlink(relative, link)
-    return "linked"
+    return "absent"
+
+
+def cleanup_reports_links(reports_root: str) -> int:
+    """Remove every `transcripts` entry that the old layout created under data/reports."""
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(reports_root, topdown=False):
+        for name in list(dirnames):
+            if name != "transcripts":
+                continue
+            path = os.path.join(dirpath, name)
+            if link_dir(os.path.join(TREE, "unused"), path) == "removed":
+                print(f"removed {os.path.relpath(path, ROOT)}")
+                removed += 1
+    # `_inbox` under reports existed only to host that link
+    inbox = os.path.join(reports_root, INBOX)
+    if os.path.isdir(inbox) and not os.listdir(inbox):
+        os.rmdir(inbox)
+        print("removed data/reports/_inbox (empty)")
+    return removed
 
 
 def prune(tree_root: str, expected: set[str]) -> int:
@@ -193,16 +202,13 @@ def main() -> None:
         return
 
     removed = prune(TREE, expected)
-    dir_stats: dict[str, int] = {}
-    for leaf in sorted(leaves):
-        result = link_dir(os.path.join(TREE, leaf), os.path.join(REPORTS, leaf, "transcripts"))
-        dir_stats[result] = dir_stats.get(result, 0) + 1
+    cleaned = cleanup_reports_links(REPORTS)
 
-    print(f"transcripts={len(entries)} leaves={len(leaves)} orphan_links_removed={removed}")
+    print(f"transcripts={len(entries)} leaves={len(leaves)} orphan_links_removed={removed} "
+          f"reports_links_removed={cleaned}")
     for leaf, count in sorted(leaves.items()):
         print(f"  {leaf:52} {count:>3}")
     print("files: " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
-    print("dirs:  " + ", ".join(f"{k}={v}" for k, v in sorted(dir_stats.items())))
 
 
 if __name__ == "__main__":

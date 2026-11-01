@@ -52,7 +52,8 @@ ssh dgx "bash /home/jagones/Repositories/Reserach/scripts/fetch_sources.sh"
 
 The script downloads `https://arxiv.org/pdf/<id>`, rejects a response without a `%PDF-`
 signature, extracts `pdftotext -layout` text, snapshots official web pages, writes
-`MANIFEST.tsv`, and creates transcript symlinks into `~/Transcriptions`. It is idempotent — add
+`MANIFEST.tsv`, and links an already-transcribed file into `data/sources/transcripts/<leaf>/`.
+It is idempotent — add
 new IDs to its list instead of downloading by hand.
 
 Some corpora arrive as a knowledge base rather than as URLs. Mirror it with

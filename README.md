@@ -19,19 +19,18 @@ Reserach/
 │   └── sources/
 │       ├── papers/               curated PDFs + pdftotext companions + MANIFEST.tsv
 │       ├── web/                  snapshots of official pages
-│       ├── transcripts/          1:1 mirror of ~/Transcriptions (symlinks, no copies)
+│       ├── transcripts/          one symlink per transcript into ~/Transcriptions, by leaf
 │       └── weknora/              KB collections: mirror + code-checkout links + README
 ├── scripts/                      tooling — outside data/
 │   ├── fetch_sources.sh          arXiv PDFs, web snapshots, transcript pointers (idempotent)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
 │   ├── links.sh                  recreate the machine-local pointer symlinks
-│   ├── link_transcripts.py       merge ~/Transcriptions into the tree (symlinks only)
+│   ├── link_transcripts.py       link ~/Transcriptions into data/sources/transcripts/
 │   ├── check_skills.sh           SKILLS/ validator
 │   └── check_links.py            internal link + symlink validator
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
-├── Transcriptions                mount → ~/Transcriptions (external archive, gitignored)
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
 
@@ -47,7 +46,7 @@ check on every push.
 - **Git writes run on the DGX**, never from Windows:
   `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`
   resolves symlinks into copies and would pull the transcript archive and the skill repos in.
-- **Pointer trees are machine-local and gitignored** (`Transcriptions`, `data/sources/transcripts/`,
+- **Pointer trees are machine-local and gitignored** (`data/sources/transcripts/`,
   `.trae/skills/`, the symlinked `SKILLS/*`, the WeKnora payload). Recreate them with
   `scripts/links.sh` and the two `weknora_export.py` commands in `data/sources/weknora/README.md`.
 - `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
@@ -67,23 +66,17 @@ carries:
 ## Transcripts
 
 `~/Transcriptions` is the canonical archive (where the yt-whisper skill writes) and is never
-modified. This repo holds **one** link tree, built by `scripts/link_transcripts.py`:
+modified. This repo keeps **one** link per transcript, in the sources store:
 
 ```
 data/sources/transcripts/<leaf>/<file>.txt   -> symlink to ~/Transcriptions/<Category>/<file>.txt
-data/reports/<leaf>/transcripts              -> symlink to the folder above
 ```
 
-- **one** symlink per transcript, filed under the research leaf that owns its topic;
-- the reports folder gets a **directory** symlink, so the transcript shows up next to the report
-  that discusses it without a second copy of the link;
+- no `transcripts` folder is ever created under `data/reports/` — a report cites the path;
 - `config/transcripts_map.json` decides the leaf (category defaults + per-file overrides);
-- a transcript with no classified topic goes to `_inbox` (in both views) — visible, not silent;
+- unclassified topics go to `data/sources/transcripts/_inbox/`;
 - two archive copies of the same video collapse to one link (`duplicate-content`);
-- both trees are gitignored; the mapping file is versioned, so placement is reproducible.
-
-Canonical categories (`~/Transcriptions/Technology/AIHarness`, `…/Medical`, …) stay untouched: our
-tree is a *research* view, not a mirror of the archive.
+- the tree is gitignored; the mapping file is versioned, so placement is reproducible.
 
 ## Rules of the road
 
