@@ -90,3 +90,54 @@ data/sources/transcripts/<leaf>/<file>.txt   -> symlink to ~/Transcriptions/<Cat
    is never modified.
 5. WeKnora ingestion is opt-in only, on explicit request. Mirroring *out* of WeKnora is allowed.
 6. `data/sources/` is append-only: corrections create a new dated file, never an in-place edit.
+7. Every source row in `SOURCES.md` is **rebuildable from zero**: a resolvable `canonical url`, the
+   in-repo `local copy`, and the `acquired via` batch file or script that recreates it. This holds
+   for papers, official pages and YouTube transcripts alike.
+8. `README.md` and `.trae/rules/project_rules.md` are updated in the same commit as any change to
+   layout, scripts or policy — see the next section.
+
+## Rebuild from zero
+
+`SOURCES.md` is the recipe, not just a citation list. On an empty machine:
+
+```bash
+# 1. code and knowledge
+git clone git@github.com:jagones84/research-archive.git Reserach && cd Reserach
+
+# 2. machine-local pointer trees (transcripts, symlinked skills) — gitignored by design
+bash scripts/links.sh
+
+# 3. every curated reading copy, from the batch files that produced them
+bash scripts/fetch_sources.sh                       # all of scripts/batches/*.txt
+bash scripts/fetch_sources.sh --batch scripts/batches/2026-11-01_harness-oct-wave.txt
+
+# 4. transcript pointers (the canonical .txt files stay in ~/Transcriptions)
+python3 scripts/link_transcripts.py --apply
+
+# 5. optional knowledge-base mirrors (WeKnora, on request only)
+python3 scripts/weknora_export.py download --kb <kb-id> --dest data/sources/weknora/<slug> \
+    --dedupe-roots /home/jagones/Repositories /home/jagones/Transcriptions
+
+# 6. prove the archive is consistent
+bash scripts/check_skills.sh && python3 scripts/check_links.py && python3 scripts/check_sources.py
+```
+
+To add a source: append one line to a batch file (`<arxiv-id> <slug>` or `web <slug> <url>`), run
+step 3, then add the `S-…` row. Never download by hand — a source with no batch line cannot be
+rebuilt.
+
+## Documentation is a deliverable
+
+Both `README.md` and `.trae/rules/project_rules.md` are **outputs of every research run**, updated
+from what the run actually taught. A lesson that stays only in `.agent/HANDOFF.md` is lost at the
+next context reset.
+
+| file | owns | does not hold |
+|---|---|---|
+| `README.md` (this file) | the map: tree, every script and its command, rebuild-from-zero, this promise | the step-by-step research procedure |
+| `.trae/rules/project_rules.md` | the contract: T0→T8, gates 1-14, evidence and registry policy | command reference, file tree |
+| `SOURCES.md` | the registry: one rebuildable row per source | findings |
+| `.agent/HANDOFF.md` | state of the last run: done, failed, next | anything needed to *re-do* the work |
+
+Rule of thumb: if this README plus the rules cannot reproduce the last run, the documentation is
+incomplete. Bump the rules header version and add a changelog entry in the same commit.

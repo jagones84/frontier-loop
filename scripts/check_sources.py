@@ -100,6 +100,16 @@ def main() -> int:
     for key, row in rows.items():
         if row.get("status") == "cited-only":
             continue
+        url = row.get("canonical url", "")
+        if not url.startswith(("http://", "https://")):
+            problems.append(f"{key}: canonical url is not resolvable: {url!r}")
+        via = row.get("acquired via", "")
+        if not via:
+            problems.append(f"{key}: no `acquired via` (cannot be rebuilt from zero)")
+        else:
+            target = via.split(" (")[0].strip()
+            if target and not os.path.exists(os.path.join(ROOT, target)):
+                problems.append(f"{key}: acquired via missing file: {target}")
         for rel in expand_local_cells(row.get("local copy", "")):
             checked_paths += 1
             full = os.path.join(ROOT, rel)
