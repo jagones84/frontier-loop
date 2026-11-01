@@ -13,6 +13,14 @@ Desktop.ini
 # Scratch downloads
 _sources/tmp/
 
+# --- WeKnora mirror -------------------------------------------------------------
+# `_sources/weknora/<kb>/` is a regenerable cache produced by scripts/weknora_export.py.
+# The index is versioned; the payload is not (15 of its files are already symlinks into
+# other checkouts, and the rest are re-downloadable in one command).
+/_sources/weknora/**/*.pdf
+/_sources/weknora/**/*.md
+!/_sources/weknora/**/_INDEX.md
+
 # --- Machine-local pointer trees -------------------------------------------------
 # These are symlinks to content owned elsewhere. They are NOT versioned: git on
 # Windows resolves a symlink into a directory and would commit a copy (duplicating

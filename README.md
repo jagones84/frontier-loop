@@ -21,8 +21,11 @@ Reserach/
 │   ├── papers/                   <slug>_<arxivid>.pdf + .txt (pdftotext -layout)
 │   │   └── MANIFEST.tsv          generated: sha256, bytes, url, fetched_at
 │   ├── web/                      <YYYY-MM-DD>_<slug>.html snapshots of official pages
-│   └── transcripts/              symlinks into ~/Transcriptions (zero-copy)
+│   ├── transcripts/              symlinks into ~/Transcriptions (zero-copy)
+│   └── weknora/<kb-slug>/        mirror of a WeKnora KB, ordered, `_INDEX.md` per collection
 ├── scripts/fetch_sources.sh      idempotent acquisition (arXiv PDFs + web + transcript links)
+├── scripts/weknora_export.py     WeKnora KB mirror (inventory / download / dedupe-as-symlink)
+├── scripts/links.sh              recreate the machine-local pointer symlinks
 ├── AI/ Medical/ Software_Engineering/ …   report taxonomy (see rules § Topic routing)
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
