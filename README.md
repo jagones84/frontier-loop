@@ -27,6 +27,18 @@ Reserach/
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
 
+## Repository
+
+This folder is the repository itself: branch `main`, root commit `0642b17`.
+
+- **Git writes run on the DGX**, never from Windows:
+  `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`
+  resolves symlinks into copies and would commit the transcript archive and the external skill
+  repos into this tree.
+- **Pointer trees are machine-local and gitignored** (`Transcriptions/`, `_sources/transcripts/`,
+  `.trae/skills/`, the symlinked `SKILLS/*`). Recreate them with `scripts/links.sh`.
+- `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
+
 ## Report contract
 
 Every report is one Markdown file under the narrowest taxonomy leaf, named
