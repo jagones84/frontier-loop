@@ -28,7 +28,9 @@ Desktop.ini
 
 # --- Machine-local pointer trees -------------------------------------------------
 # Symlinks to content owned elsewhere. A Windows `git add` would turn them into copies.
-/data/sources/transcripts/
+/data/sources/transcripts/*
+# the pointer index is versioned: it is what makes SOURCES.md rebuildable on another machine
+!/data/sources/transcripts/_INDEX.tsv
 /.trae/skills/
 /SKILLS/arxiv
 /SKILLS/consulting-analysis

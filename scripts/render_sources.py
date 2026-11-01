@@ -63,8 +63,22 @@ def ledger_rows() -> list[str]:
                     recipe = "`scripts/batches/` → `fetch_sources.sh`"
                 rows.append(f"| {files} | {size} | `{sha}` | {url} | {fetched[:10]} | {recipe} |")
 
-    # 2. transcript pointers (the bytes stay in the canonical archive)
-    if os.path.isdir(TRANSCRIPTS):
+    # 2. transcript pointers: read the versioned index when it exists, so the ledger is identical on
+    #    a machine that has not created the gitignored symlinks yet.
+    index = os.path.join(TRANSCRIPTS, "_INDEX.tsv")
+    if os.path.isfile(index):
+        with open(index, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("#") or not line.strip():
+                    continue
+                leaf, name, target = line.rstrip("\n").split("\t")
+                video = name.rsplit("_", 1)[-1].replace(".txt", "")
+                url = f"https://www.youtube.com/watch?v={video}" if len(video) == 11 else "—"
+                rows.append(
+                    f"| `data/sources/transcripts/{leaf}/{name}` → `{target}` | 0 (symlink) | — | "
+                    f"{url} | — | `scripts/link_transcripts.py` (leaf `{leaf}`) |"
+                )
+    elif os.path.isdir(TRANSCRIPTS):
         for base, _dirs, files in os.walk(TRANSCRIPTS):
             for name in sorted(files):
                 full = os.path.join(base, name)
