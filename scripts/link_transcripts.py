@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Link the YouTube transcript archive into the research tree — symlinks only, never copies.
 
-Two views are produced:
+Single link tree, one home:
 
-1. `data/sources/transcripts/<Category>/<file>` — a 1:1 mirror of `~/Transcriptions`,
-   useful to see everything the archive holds.
-2. `data/reports/<leaf>/transcripts/<file>` — the same transcript, merged into the research
-   leaf that owns its topic (mapping in `config/transcripts_map.json`). `_inbox` collects
-   transcripts whose topic is not classified yet.
+    data/sources/transcripts/<leaf>/<file>.txt        -> /home/jagones/Transcriptions/<Category>/<file>.txt
+    data/reports/<leaf>/transcripts                   -> a directory symlink to the leaf above
 
-The canonical file is never moved, renamed or edited: every entry here is a symlink to
-`/home/jagones/Transcriptions/...`.
+So a transcript exists once in this repository (one symlink), is filed under the research leaf that
+owns its topic, and is still reachable from the report folder that discusses it. Transcripts whose
+topic is not classified land in `_inbox` (in sources and in reports).
+
+The canonical archive `~/Transcriptions` keeps its own category folders and is never touched.
 
 Usage:
-    python3 scripts/link_transcripts.py            # dry run: show what would be linked
-    python3 scripts/link_transcripts.py --apply    # create/refresh the symlinks
+    python3 scripts/link_transcripts.py            # dry run
+    python3 scripts/link_transcripts.py --apply    # create/refresh links, migrate the old layout
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SOURCE = "/home/jagones/Transcriptions"
-MIRROR = os.path.join(ROOT, "data", "sources", "transcripts")
+TREE = os.path.join(ROOT, "data", "sources", "transcripts")
 REPORTS = os.path.join(ROOT, "data", "reports")
 MAP_FILE = os.path.join(ROOT, "config", "transcripts_map.json")
 SKIP_DIRS = {".agent", "Scripts", "trash"}
-SKIP_SUFFIXES = (".md", ".sh", ".bak")
+INBOX = "_inbox"
 
 
 def load_map() -> dict:
@@ -39,7 +39,7 @@ def load_map() -> dict:
 
 
 def collect() -> list[tuple[str, str]]:
-    """(category-relative key, absolute path) for every transcript file."""
+    """(archive-relative key, absolute path) for every transcript file."""
     found: list[tuple[str, str]] = []
     if not os.path.isdir(SOURCE):
         sys.exit(f"FATAL: transcript archive not found at {SOURCE}")
@@ -53,11 +53,10 @@ def collect() -> list[tuple[str, str]]:
         for dirpath, dirnames, filenames in os.walk(path):
             dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
             for filename in sorted(filenames):
-                if not filename.endswith(".txt") or filename.endswith(SKIP_SUFFIXES):
+                if not filename.endswith(".txt"):
                     continue
                 full = os.path.join(dirpath, filename)
-                key = os.path.relpath(full, SOURCE)
-                found.append((key, full))
+                found.append((os.path.relpath(full, SOURCE), full))
     return found
 
 
@@ -65,10 +64,10 @@ def leaf_for(key: str, mapping: dict) -> str:
     if key in mapping.get("files", {}):
         return mapping["files"][key]
     category = os.path.dirname(key) or "_root"
-    return mapping["categories"].get(category, "_inbox")
+    return mapping["categories"].get(category, INBOX)
 
 
-def ensure_link(target: str, link: str) -> str:
+def link_file(target: str, link: str) -> str:
     os.makedirs(os.path.dirname(link), exist_ok=True)
     if os.path.islink(link):
         if os.readlink(link) == target:
@@ -77,9 +76,88 @@ def ensure_link(target: str, link: str) -> str:
         os.symlink(target, link)
         return "refreshed"
     if os.path.exists(link):
-        return "SKIPPED (a real file is in the way)"
+        return "SKIPPED (real file in the way)"
     os.symlink(target, link)
     return "linked"
+
+
+def link_dir(target: str, link: str) -> str:
+    """Directory symlink, relative so the tree survives a move of the repository."""
+    relative = os.path.relpath(target, os.path.dirname(link))
+    os.makedirs(os.path.dirname(link), exist_ok=True)
+    if os.path.islink(link):
+        if os.readlink(link) == relative:
+            return "unchanged"
+        os.remove(link)
+        os.symlink(relative, link)
+        return "refreshed"
+    if os.path.isdir(link):
+        # Old layout: a real directory full of per-file links. Keep nothing but the links.
+        for child in os.listdir(link):
+            child_path = os.path.join(link, child)
+            if os.path.islink(child_path):
+                os.remove(child_path)
+        try:
+            os.rmdir(link)
+        except OSError:
+            return "SKIPPED (directory not empty)"
+    elif os.path.exists(link):
+        return "SKIPPED (real file in the way)"
+    os.symlink(relative, link)
+    return "linked"
+
+
+def prune(tree_root: str, expected: set[str]) -> int:
+    """Remove symlinks (and then empty dirs) that are not part of the new layout."""
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(tree_root, topdown=False):
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            if os.path.islink(path) and os.path.abspath(path) not in expected:
+                os.remove(path)
+                removed += 1
+        for name in list(dirnames):
+            path = os.path.join(dirpath, name)
+            if os.path.islink(path):
+                continue
+            try:
+                os.rmdir(path)
+            except OSError:
+                pass
+    try:
+        os.rmdir(tree_root)
+    except OSError:
+        pass
+    return removed
+
+
+def digest(path: str) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def unique_link(link: str, source: str, used: dict[str, str]) -> tuple[str, str | None]:
+    """Avoid a basename collision inside a leaf.
+
+    Returns (final path, note). Two transcripts with the same basename and the same bytes are
+    the same video copied twice in the archive: one link is enough.
+    """
+    if link not in used:
+        used[link] = source
+        return link, None
+    other = used[link]
+    if os.path.getsize(other) == os.path.getsize(source) and digest(other) == digest(source):
+        return link, "duplicate-content"
+    base, ext = os.path.splitext(link)
+    category = os.path.basename(os.path.dirname(source)).lower().replace("-", "_")
+    candidate = f"{base}__{category}{ext}"
+    used[candidate] = source
+    return candidate, "renamed-on-collision"
 
 
 def main() -> None:
@@ -89,27 +167,42 @@ def main() -> None:
 
     mapping = load_map()
     entries = collect()
-    stats: dict[str, int] = {}
     leaves: dict[str, int] = {}
+    expected: set[str] = set()
+    stats: dict[str, int] = {}
+    used: dict[str, str] = {}
 
     for key, source in entries:
-        category = os.path.dirname(key) or "_root"
-        mirror_link = os.path.join(MIRROR, category, os.path.basename(key))
         leaf = leaf_for(key, mapping)
-        merged_link = os.path.join(REPORTS, leaf, "transcripts", os.path.basename(key))
         leaves[leaf] = leaves.get(leaf, 0) + 1
+        file_link = os.path.join(TREE, leaf, os.path.basename(key))
+        file_link, note = unique_link(file_link, source, used)
+        if note:
+            print(f"{note:24} {key}")
+        expected.add(os.path.abspath(file_link))
         if not args.apply:
-            print(f"{key:70} -> {leaf}")
+            print(f"{key:78} -> {leaf}")
             continue
-        for link in (mirror_link, merged_link):
-            result = ensure_link(source, link)
-            stats[result] = stats.get(result, 0) + 1
+        result = link_file(source, file_link)
+        stats[result] = stats.get(result, 0) + 1
 
-    print(f"transcripts={len(entries)} leaves={len(leaves)}")
+    if not args.apply:
+        print(f"\ntranscripts={len(entries)} leaves={len(leaves)}")
+        for leaf, count in sorted(leaves.items()):
+            print(f"  {leaf:52} {count:>3}")
+        return
+
+    removed = prune(TREE, expected)
+    dir_stats: dict[str, int] = {}
+    for leaf in sorted(leaves):
+        result = link_dir(os.path.join(TREE, leaf), os.path.join(REPORTS, leaf, "transcripts"))
+        dir_stats[result] = dir_stats.get(result, 0) + 1
+
+    print(f"transcripts={len(entries)} leaves={len(leaves)} orphan_links_removed={removed}")
     for leaf, count in sorted(leaves.items()):
         print(f"  {leaf:52} {count:>3}")
-    if args.apply:
-        print("actions: " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
+    print("files: " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
+    print("dirs:  " + ", ".join(f"{k}={v}" for k, v in sorted(dir_stats.items())))
 
 
 if __name__ == "__main__":

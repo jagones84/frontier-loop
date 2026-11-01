@@ -66,19 +66,24 @@ carries:
 
 ## Transcripts
 
-`~/Transcriptions` is the canonical archive and is never modified. This repo holds **two views of
-symlinks** to it, built by `scripts/link_transcripts.py`:
+`~/Transcriptions` is the canonical archive (where the yt-whisper skill writes) and is never
+modified. This repo holds **one** link tree, built by `scripts/link_transcripts.py`:
 
-| view | path | purpose |
-|---|---|---|
-| mirror | `data/sources/transcripts/<Category>/<file>.txt` | everything the archive holds, 1:1 |
-| merged | `data/reports/<leaf>/transcripts/<file>.txt` | the transcript next to the reports of its topic |
+```
+data/sources/transcripts/<leaf>/<file>.txt   -> symlink to ~/Transcriptions/<Category>/<file>.txt
+data/reports/<leaf>/transcripts              -> symlink to the folder above
+```
 
-The leaf comes from `config/transcripts_map.json` (category defaults + per-file overrides).
-Transcripts whose topic is not classified yet land in `data/reports/_inbox/transcripts/` — the only
-non-taxonomy folder, deliberately visible. Both trees are gitignored (they are machine-local
-links); the mapping file is versioned, so the placement is reproducible. A transcript is *context*,
-never evidence, unless a report quotes it.
+- **one** symlink per transcript, filed under the research leaf that owns its topic;
+- the reports folder gets a **directory** symlink, so the transcript shows up next to the report
+  that discusses it without a second copy of the link;
+- `config/transcripts_map.json` decides the leaf (category defaults + per-file overrides);
+- a transcript with no classified topic goes to `_inbox` (in both views) — visible, not silent;
+- two archive copies of the same video collapse to one link (`duplicate-content`);
+- both trees are gitignored; the mapping file is versioned, so placement is reproducible.
+
+Canonical categories (`~/Transcriptions/Technology/AIHarness`, `…/Medical`, …) stay untouched: our
+tree is a *research* view, not a mirror of the archive.
 
 ## Rules of the road
 

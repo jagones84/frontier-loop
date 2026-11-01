@@ -30,7 +30,7 @@ Desktop.ini
 # Symlinks to content owned elsewhere. A Windows `git add` would turn them into copies.
 /Transcriptions
 /data/sources/transcripts/
-/data/reports/**/transcripts/
+/data/reports/**/transcripts
 /.trae/skills/
 /SKILLS/arxiv
 /SKILLS/consulting-analysis
