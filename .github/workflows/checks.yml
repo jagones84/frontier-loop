@@ -6,13 +6,15 @@ on:
   pull_request:
 
 jobs:
-  skills:
+  repo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate SKILLS/
         run: bash scripts/check_skills.sh
+      - name: Validate links and symlinks
+        run: python3 scripts/check_links.py
       - name: Validate raw-source manifest
         run: |
-          test -f _sources/papers/MANIFEST.tsv
-          awk -F'\t' 'NR>1 && NF<7 {print "malformed row " NR; exit 1}' _sources/papers/MANIFEST.tsv
+          test -f data/sources/papers/MANIFEST.tsv
+          awk -F'\t' 'NR>1 && NF<7 {print "malformed row " NR; exit 1}' data/sources/papers/MANIFEST.tsv

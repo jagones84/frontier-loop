@@ -29,6 +29,6 @@ link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"
 link "$A/SKILLS/ingest-arxiv-pdfs" "$A/.trae/skills/ingest-arxiv-pdfs"
 link "$TRANS_SRC" "$A/Transcriptions"
 
-mkdir -p "$A/_sources/transcripts/Technology"
+mkdir -p "$A/data/sources/transcripts/Technology"
 echo "--- state ---"
-ls -l "$A/Transcriptions" "$A/_sources/transcripts/Technology" | sed 's/^/  /'
+ls -l "$A/Transcriptions" "$A/data/sources/transcripts/Technology" | sed 's/^/  /'

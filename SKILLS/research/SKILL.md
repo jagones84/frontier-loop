@@ -56,7 +56,7 @@ signature, extracts `pdftotext -layout` text, snapshots official web pages, writ
 new IDs to its list instead of downloading by hand.
 
 Some corpora arrive as a knowledge base rather than as URLs. Mirror it with
-`scripts/weknora_export.py download --kb <id> --dest _sources/weknora/<kb-slug> --dedupe-roots …`:
+`scripts/weknora_export.py download --kb <id> --dest data/sources/weknora/<kb-slug> --dedupe-roots …`:
 it orders the files, writes `_INDEX.md`, and turns byte-identical files into symlinks instead of
 copies. That mirror is a cache, not a curated reading copy.
 
@@ -83,7 +83,7 @@ carries its `S-…` key. Markdown in English.
 
 | symptom | cause | fix |
 |---|---|---|
-| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `_sources/papers/*.txt`, or drop the claim |
+| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `data/sources/papers/*.txt`, or drop the claim |
 | two PDFs disagree | different benchmark revisions / protocols | report both, name the revision |
 | download is 3 KB and starts with `<` | arXiv returned HTML (abs/TeX) | use the `/pdf/` endpoint; the `%PDF-` gate catches it |
 | `unbound variable` in the fetch script | multi-assignment `local a="$1" b="$2"` under `set -u` | declare one variable per line |

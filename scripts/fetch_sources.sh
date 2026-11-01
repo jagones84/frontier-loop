@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Raw-source acquisition for the research archive (idempotent, resumable).
-# Writes: _sources/papers/<slug>_<arxivid>.pdf + .txt, _sources/web/<date>_<slug>.html,
-#         _sources/papers/MANIFEST.tsv (generated: sha256, bytes, source url, fetched_at)
+# Writes: data/sources/papers/<slug>_<arxivid>.pdf + .txt, data/sources/web/<date>_<slug>.html,
+#         data/sources/papers/MANIFEST.tsv (generated: sha256, bytes, source url, fetched_at)
 # Never deletes or overwrites an existing PDF that already passes the %PDF check.
 set -u
 
@@ -12,8 +12,8 @@ for d in /home/jagones/Repositories/Reserach /home/Repositories/Reserach; do
 done
 if [ -z "$ROOT" ]; then echo "FATAL: archive root not found"; exit 1; fi
 
-PAPERS="$ROOT/_sources/papers"
-WEB="$ROOT/_sources/web"
+PAPERS="$ROOT/data/sources/papers"
+WEB="$ROOT/data/sources/web"
 MANIFEST="$PAPERS/MANIFEST.tsv"
 mkdir -p "$PAPERS" "$WEB"
 [ -f "$MANIFEST" ] || printf 'arxiv_id\tslug\tpdf\tbytes\tsha256\tsource_url\tfetched_at\n' > "$MANIFEST"
@@ -116,7 +116,7 @@ fetch_web "https://webarena.dev/webarena-infinity" "webarena-infinity"
 fetch_web "https://www.anthropic.com/engineering/infrastructure-noise" "anthropic-infrastructure-noise"
 
 # Zero-copy provenance for a transcript used by this report: symlink INTO the canonical archive.
-TR="$ROOT/_sources/transcripts/Technology"
+TR="$ROOT/data/sources/transcripts/Technology"
 mkdir -p "$TR"
 SRC="/home/jagones/Transcriptions/Technology/Harness_Explained_Self-Improving_Agents_Without_Tr_pW2ktrJlsyE.txt"
 LNK="$TR/Harness_Explained_Self-Improving_Agents_Without_Tr_pW2ktrJlsyE.txt"

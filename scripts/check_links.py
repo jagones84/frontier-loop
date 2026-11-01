@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Validate internal links and symlinks in the archive.
+
+Checks:
+  1. every relative Markdown link `[..](path)` that points inside the repo resolves;
+  2. every symlink under data/sources/ and SKILLS/ resolves to an existing target;
+  3. no tracked file references the old `_sources/` layout.
+
+Usage: python3 scripts/check_links.py
+Exit 0 = clean, 1 = at least one broken reference.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKIP_DIRS = {".git", ".agent", "node_modules", ".venv", "__pycache__", "site-packages"}
+LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+failures: list[str] = []
+
+
+def walk_markdown() -> list[str]:
+    """Curated markdown only: payload under data/sources/ is third-party content, not ours to fix."""
+    found = []
+    payload = os.path.join(ROOT, "data", "sources")
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        if os.path.abspath(dirpath).startswith(payload):
+            dirnames[:] = []
+            continue
+        for name in filenames:
+            if name.endswith(".md"):
+                found.append(os.path.join(dirpath, name))
+    return found
+
+
+def check_markdown() -> None:
+    checked = 0
+    for path in walk_markdown():
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            failures.append(f"unreadable: {os.path.relpath(path, ROOT)} ({exc.strerror})")
+            continue
+        for target in LINK.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "computer://", "file://", "#")):
+                continue
+            clean = target.split("#", 1)[0]
+            if not clean:
+                continue
+            resolved = os.path.normpath(os.path.join(os.path.dirname(path), clean))
+            checked += 1
+            if not os.path.exists(resolved):
+                failures.append(f"markdown: {os.path.relpath(path, ROOT)} -> {target}")
+    print(f"markdown_links_checked={checked}")
+
+
+def check_symlinks() -> None:
+    checked = 0
+    for base in ("data/sources", "SKILLS", ".trae/skills"):
+        start = os.path.join(ROOT, base)
+        if not os.path.isdir(start) and not os.path.islink(start):
+            continue
+        for dirpath, dirnames, filenames in os.walk(start):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for name in list(dirnames) + filenames:
+                path = os.path.join(dirpath, name)
+                if os.path.islink(path):
+                    checked += 1
+                    if not os.path.exists(path):
+                        failures.append(f"symlink: {os.path.relpath(path, ROOT)} -> {os.readlink(path)}")
+    print(f"symlinks_checked={checked}")
+
+
+def check_legacy_paths() -> None:
+    for path in walk_markdown():
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for lineno, line in enumerate(fh, 1):
+                if "_sources/" in line:
+                    failures.append(f"legacy path: {os.path.relpath(path, ROOT)}:{lineno} uses _sources/")
+    for name in ("scripts/check_skills.sh", "scripts/fetch_sources.sh", "scripts/links.sh",
+                 ".github/workflows/checks.yml"):
+        path = os.path.join(ROOT, name)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                if "_sources/" in fh.read():
+                    failures.append(f"legacy path: {name} uses _sources/")
+
+
+def main() -> None:
+    check_markdown()
+    check_symlinks()
+    check_legacy_paths()
+    if failures:
+        print("\nFAILED:")
+        for item in failures:
+            print("  " + item)
+        sys.exit(1)
+    print("PASS: links and symlinks are consistent")
+
+
+if __name__ == "__main__":
+    main()
