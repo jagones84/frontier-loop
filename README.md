@@ -42,8 +42,12 @@ duplicated across those four.
 
 ## Where the raw sources are
 
-"Raw source" means the bytes of a primary document, not a citation. They live in **one** place,
-`data/sources/`, and are recorded twice: once as files, once as rows.
+"Raw source" means the bytes of a primary document, not a citation. **One file reconstructs the whole
+archive: [`SOURCES.md`](SOURCES.md).** It holds two tables — the curated registry (one row per
+source: title, canonical URL, local copy, recipe, report, status) and, as its last section, a
+generated **byte ledger** (one row per raw file: path(s), size, sha256, URL, fetch date, recipe),
+covering papers, web snapshots, every transcript pointer and every versioned KB index. Below that is
+where those bytes physically sit.
 
 | layer | path | what it is | current |
 |---|---|---|---|
@@ -55,12 +59,15 @@ duplicated across those four.
 | **curated registry** | `SOURCES.md` | one row per source: `key, type, source, canonical url, local copy, acquired via, used by, status` | 73 rows |
 | **acquisition recipes** | `scripts/batches/*.txt` | `<arxiv-id> <slug>` or `web <slug> <url>`; what `fetch_sources.sh` replays | 2 files |
 
-`MANIFEST.tsv` proves integrity (sha256) and is never hand-edited; `SOURCES.md` carries meaning
-(what the source is, which report used it, whether it still holds). To see the list of papers:
+`SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
+recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`
+writes the ledger from it, CI runs `render_sources.py --check` and fails on a stale block. Never
+edit the ledger by hand; never edit `MANIFEST.tsv` at all.
 
 ```bash
-cut -f1,3,4,6 data/sources/papers/MANIFEST.tsv | column -t   # id, file, bytes, url
-grep '^| S-' SOURCES.md | cut -d'|' -f2,5,8                   # key, local copy, status
+grep '^| S-' SOURCES.md                      # the curated registry
+sed -n '/BEGIN GENERATED/,/END GENERATED/p' SOURCES.md   # the byte ledger
+python3 scripts/render_sources.py            # refresh the ledger after an acquisition
 ```
 
 ## Repository

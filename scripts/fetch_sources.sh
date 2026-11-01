@@ -106,3 +106,8 @@ fi
 echo "--- counts ---"
 echo "papers_pdf=$(ls -1 "$PAPERS"/*.pdf 2>/dev/null | wc -l) papers_txt=$(ls -1 "$PAPERS"/*.txt 2>/dev/null | wc -l) web=$(ls -1 "$WEB"/*.html 2>/dev/null | wc -l)"
 echo "manifest_rows=$(wc -l < "$MANIFEST")"
+
+# Keep the single reconstruction document current (SOURCES.md byte ledger).
+if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/scripts/render_sources.py" ]; then
+  python3 "$ROOT/scripts/render_sources.py"
+fi

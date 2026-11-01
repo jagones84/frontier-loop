@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -209,6 +210,11 @@ def main() -> None:
     for leaf, count in sorted(leaves.items()):
         print(f"  {leaf:52} {count:>3}")
     print("files: " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
+
+    # keep the single reconstruction document current (SOURCES.md byte ledger)
+    render = os.path.join(os.path.dirname(os.path.abspath(__file__)), "render_sources.py")
+    if os.path.isfile(render):
+        subprocess.run([sys.executable, render], check=False)
 
 
 if __name__ == "__main__":
