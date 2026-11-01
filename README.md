@@ -27,7 +27,8 @@ Reserach/
 │   ├── links.sh                  recreate the machine-local pointer symlinks
 │   ├── link_transcripts.py       link ~/Transcriptions into data/sources/transcripts/
 │   ├── check_skills.sh           SKILLS/ validator
-│   └── check_links.py            internal link + symlink validator
+│   ├── check_links.py            internal link + symlink validator
+│   └── check_sources.py          registry: cited keys, local copies, duplicates
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
@@ -40,8 +41,8 @@ duplicated across those four.
 ## Repository
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
-(`.github/workflows/checks.yml`) runs the skills validator, the link validator and the manifest
-check on every push.
+(`.github/workflows/checks.yml`) runs the skills validator, the link validator, the source-registry
+validator and the manifest check on every push.
 
 - **Git writes run on the DGX**, never from Windows:
   `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`

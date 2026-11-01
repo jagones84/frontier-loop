@@ -14,6 +14,8 @@ jobs:
         run: bash scripts/check_skills.sh
       - name: Validate links and symlinks
         run: python3 scripts/check_links.py
+      - name: Validate source registry and citations
+        run: python3 scripts/check_sources.py
       - name: Validate raw-source manifest
         run: |
           test -f data/sources/papers/MANIFEST.tsv
