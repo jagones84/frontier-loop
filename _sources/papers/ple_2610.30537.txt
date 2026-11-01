@@ -1,0 +1,1216 @@
+                                         PLE: Physical-Engineering’s Last Exam
+                                         Rujun Han1 , Yufan Zhuang1 , Arijit Ray1 , Han Yu1 , Zoey CuiZhu1 , George Lee1 , Yifei Ming1 , Binz Roy2 , Varun
+                                         Sakalkar2 , Vishy Tirumalashetty1 , Burak Gokturk1 , Tomas Pfister1 and Chen-Yu Lee1
+                                         1 Google Cloud AI Research, 2 Google
+
+
+
+
+                                         Frontier language models now score above 90% on popular knowledge benchmarks and are increasingly
+                                         deployed as agents that carry out multi-hour professional work. Yet no existing benchmark tests whether
+                                         they can perform the real-world, economically valuable work of a professional physical engineer, such as
+                                         modelling physics and legal code requirements across a multi-format project corpus, optimising material
+                                         and installation costs, and issuing 2D/3D engineering design packages that a licensed reviewer would
+arXiv:2610.30537v1 [cs.AI] 21 Oct 2026
+
+
+
+
+                                         sign off on. Existing engineering benchmarks focus on textbook question answering, isolated tool calls
+                                         or self-contained toy design problems. As a result, most of these benchmarks are already saturated by
+                                         leading agents and solving them is far away from delivering real engineering design. We introduce PLE, a
+                                         benchmark of 85 long-horizon, agentic tasks in professional physical engineering consisting of electrical,
+                                         civil, structural and mechanical engineering, where solving a task means completing a realistic, billable
+                                         engineering deliverable. PLE combines two complementary curation paths. Expert-Authored tasks are
+                                         created end to end by practising engineers from a professional data provider’s expert pool. Co-Authored
+                                         tasks start from problem statements written by practising engineers; an adversarial Creator–Solver
+                                         agent pipeline constructs each task’s realistic project environment, executable grader and reference
+                                         deliverables before sending them to expert engineers for validation and difficulty intensification. We
+                                         evaluate a variety of frontier LLMs under seven publicly available agent harnesses. Even the strongest
+                                         configuration reaches a mean score of only 50.6%, while spending 27M tokens and 63 minutes per
+                                         task on average, demonstrating the substantial gap between current agents and autonomous physical
+                                         engineering design. We will release a public set of 29 of the 85 tasks, together with their graders and
+                                         the agent harness, to help the community track progress toward economically valuable AI physical
+                                         engineers, and hold the remaining tasks private for an open competition and leaderboard.
+                                                                        github.com/google-research/ple                    ple-bench.com
+
+
+                                         1. Introduction
+                                         The physical systems and infrastructure that modern society runs on (hospitals, schools and university
+                                         campuses, office and laboratory buildings, power distribution, water and transportation networks)
+                                         are designed by professional physical engineers. Demand for this engineering work is rising rapidly:
+                                         the American Society of Civil Engineers estimates a $3.7 trillion gap over 2024–2033 between what
+                                         U.S. physical infrastructure needs to reach a state of good repair and forecasted investment (American
+                                         Society of Civil Engineers, 2025), and worldwide infrastructure investment needs are forecast to
+                                         reach $94 trillion by 2040 (Global Infrastructure Hub and Oxford Economics, 2017). Delivering even
+                                         a single campus building, such as a new university laboratory, takes electrical, mechanical, structural
+                                         and civil engineers to size its power distribution and feeders, its heating, cooling and ventilation plant,
+                                         its frame and foundations, and its site grading and stormwater systems. They work to legally binding
+                                         codes and physical laws (fig. 1), and their designs are signed off by licensed professionals, because
+                                         errors in the design are costly and potentially catastrophic. Engineering design services represent
+                                         hundreds of billions of dollars in annual economic activity (U.S. engineering-services firms alone
+                                         report over $300 billion in yearly revenue (U.S. Census Bureau, 2024)), making professional physical
+                                         engineering a high-value frontier for AI agents.
+
+
+                                         Corresponding author(s): rujunh@google.com, yufanzhuang@google.com, chenyulee@google.com
+                                      PLE: Physical-Engineering’s Last Exam
+
+
+
+
+Figure 1 | Overview of the four professional physical-engineering domains in PLE: (A) Structural,
+(B) Civil, (C) Electrical, and (D) Mechanical Engineering, illustrated with representative tasks.
+
+
+     As fig. 1 illustrates across the four domains of PLE, a real-world physical engineering job requires
+far more than answering a textbook prompt: (A) Structural Engineering (Roof deck design) requires
+sizing steel roof decking, open-web joists and lateral diaphragm framing under gravity, snow-drift
+and shear loads so member demand stays within code capacity; (B) Civil Engineering (Site design)
+requires laying out a phased campus, access roads and utility corridors around delineated wetland
+buffers as a 3D IFC model; (C) Electrical Engineering (LV cable sizing) requires sizing low-voltage
+switchboards, overhead cable trays and 32 feeder and branch circuits under ampacity and voltage-
+drop limits; and (D) Mechanical Engineering (Cooling-tower LCC) requires selecting heat-rejection
+equipment, pumps and piping to meet thermal load within hydraulic flow limits while minimising
+25-year life-cycle cost. Each task is long-horizon, spread across many documents in native formats,
+and combines retrieval, spatial and physical modelling, code compliance and cost optimisation, yet
+it is unusually measurable. Its deliverables are real engineering work products that can be checked
+against the governing documents and physics, so both the eligibility and the economic quality of a
+design can be scored objectively.
+    No existing benchmark measures this economically valuable work comprehensively, and the
+benchmarks that come closest are already too easy for leading agents. Existing engineering benchmarks
+for language models are mostly question answering over textbook problems or rule documents (Doris
+et al., 2024; Zhou et al., 2024, 2025), or self-contained toy design and optimisation problems whose
+full specification fits in the prompt (Chi et al., 2026; Guo et al., 2025). Others target an isolated tool
+or modality, such as finite-element software (Mudur et al., 2025), CAD generation (Doris et al., 2026;
+Khan et al., 2024), circuit design (Bhandari et al., 2024; Lai et al., 2024) or drawing revision (Li
+et al., 2025). Solving those benchmarks does not get real engineering design work done, i.e., none
+requires an agent to navigate a realistic, messy, multi-format project corpus and issue a complete,
+billable engineering deliverable. The general professional-work benchmarks GDPval (Patwardhan
+et al., 2025) and APEX-Agents (Vidgen et al., 2026) are closest in spirit. They grade with expert
+pairwise preferences or expert rubrics. However, in physical engineering, a rubric of binary checks
+alone cannot tell a merely code-compliant design from an economically competitive one, e.g. two
+wire schedules can both satisfy every code check while one costs over 20% more to install.
+    We introduce PLE, a benchmark of 85 expert-grade professional physical engineering tasks for
+AI agents, spanning electrical, civil, structural and mechanical engineering. Unlike prior academic
+
+
+                                                                                                        2
+                                                  PLE: Physical-Engineering’s Last Exam
+
+
+
+  Claude       Gemini      GPT     Llama     Qwen         MiniMax     Grok       Other pairs        Performance-cost frontier
+SCORE (%)
+ 60%
+       EFFICIENT
+                                                                          Claude Opus 5.5 (Claude Code) 50.6%
+ 50%                                                                        GPT 6 Astra (Codex) 48.3%
+                                                                    Gemini 4 Argon (Antigravity) 41.7%
+ 40%
+                                                                             Claude Fable 5 (Claude Code) 34.9%
+
+ 30%
+                                                Gemini 3.8 Flash (Antigravity) 26.4%
+                                                                             Grok 4.7 (Grok Build) 32.0%
+ 20%
+                     MiniMax M2 (Hermes) 5.3%
+
+ 10%                 Qwen3 Coder 480B (Hermes) 6.2%
+
+            Llama 4 Maverick (Claude Code) 0.4%                                                                                 INEFFICIENT
+  0%
+                        $0.01                     $0.10                         $1                         $10                                 $100
+                                                                                                     C O S T P E R TA S K ( U S $ , LO G S CA L E )
+
+
+Figure 2 | Score and cost of every model (harness) pair on the 85 tasks of PLE (mean of three runs;
+cost per task at list prices, log scale). Colored dots joined by the line form the performance-cost
+frontier (the highest score for the cost), colored by model family; Claude Fable 5 in Claude Code,
+Grok 4.7 in Grok Build and Gemini 3.8 Flash in Antigravity are also shown in color off the frontier;
+gray dots are the remaining pairs. Shading splits the chart at the median cost ($6.63) and median
+score (25.7%): more score for less cost at upper left, less score for more cost at lower right. The best
+configuration, Claude Opus 5.5 in Claude Code, scores 50.6% at $17.18 per task.
+
+
+or single-tool benchmarks, PLE is built for realism and direct economic value: solving a task in PLE
+means completing a real-world engineering assignment. Each task places an agent in a sandboxed
+environment that holds a realistic project file system of PDFs, spreadsheets, CAD/BIM drawings
+(DXF/DWG/IFC), correspondence and logs. The agent has tool access for documents, spreadsheets
+and code execution, and must produce cited, production-format deliverable files such as engineering
+memos, calculation workbooks, equipment schedules or 2D/3D drawings. We build the benchmark
+through two complementary routes:
+
+• Expert-Authored tasks. Practising engineers from the expert pool of our data vendor (Mercor)
+  create tasks end to end inside realistic project “environments”, written as the real engineering
+  requests a colleague or client would send on an active job. Each task is graded by a weighted rubric
+  of binary, evidence-bound criteria (Vidgen et al., 2026) (section 3.1).
+• Co-Authored tasks. Practising engineers write the task briefs, and an adversarial Creator–Solver
+  agent pipeline builds each task’s environment and grader from real, licensed engineering docu-
+  ments (Xu et al., 2026). Every task is iteratively redesigned until a frontier solver agent no longer
+  saturates it, and passes an independent ground-truth audit. Mercor’s experts then validate or
+  intensify the difficulty of every task (section 3.2). These tasks are scored by both rubric-style
+  constraints and an economic or performance objective, which complements the rubric-only scoring
+  of the expert-authored tasks.
+
+We evaluate 14 frontier models under seven publicly available agent harnesses (fig. 2). The best con-
+figuration, Claude Opus 5.5 in Claude Code, reaches a mean score of only 50.6%, which demonstrates
+the difficulty of real-world physical engineering work.
+   In summary, our contributions are:
+
+                                                                                                                                                      3
+                                           PLE: Physical-Engineering’s Last Exam
+
+
+
+Table 1 | Comparison with representative benchmarks. #Physical Engineering: tasks in professional
+physical engineering (electrical, civil, structural and mechanical engineering). Real Work Tasks:
+tasks reflecting authentic professional workflows that get real job work done, rather than textbook
+problems, competitions, or isolated sub-tasks. Expert Curation: tasks authored or validated by domain
+professionals. Large Input Corpus: the agent must navigate a realistic multi-format document set (e.g.
+PDF, spreadsheet, CAD). Large Output Artifacts: the output is a production work-product file rather
+than an answer string. Objective Function: programmatic scoring of solution quality or correctness.
+Rubric: expert rubric or expert-judgment grading.
+
+  Benchmark                            #Physical    Real work    Expert    Large input   Large output   Objective   Rubric
+                                       eng. tasks     tasks     curation     corpus        artifacts    function
+
+  Software & ML engineering
+  SWE-bench (Jimenez et al., 2023)
+  MLE-bench (Chan et al., 2024)
+  Professional work
+  TheAgentCompany (Xu et al., 2024b)
+  GDPval (Patwardhan et al., 2025)
+  APEX-Agents (Vidgen et al., 2026)
+  Professional physical engineering
+  EngiBench (Zhou et al., 2025)           143
+  EngDesign (Guo et al., 2025)            13
+  Frontier-Eng (Chi et al., 2026)          3
+  DrafterBench (Li et al., 2025)         1,920
+  ElecBench (Zhou et al., 2024)           288
+  PLE (ours)                              85
+
+
+
+1. PLE, the first agentic benchmark for realistic, economically valuable professional physical engi-
+   neering work. It comprises 85 tasks across electrical, civil, structural and mechanical engineering,
+   each grounded in a multi-format project corpus with a mean of 61 files.
+2. A two-route curation methodology pairing expert authoring with human-agent co-authoring to
+   scale up task creation and create objective-oriented, challenging tasks.
+3. Comprehensive baseline results for 14 frontier models across seven agent harnesses, analysing
+   per-discipline difficulty, run-to-run variance, performance-cost trade-offs, etc.
+4. An open competition and leaderboard for AI physical-engineering agents. We evaluate submitted
+   agent implementations on PLE, posting results to a public leaderboard.
+
+
+2. Related Work
+Agentic benchmarks for software and ML engineering. The closest agentic benchmarks evaluate
+digital engineering domains. SWE-bench and its variants (Jimenez et al., 2023; Miserendino et al.,
+2025; OpenAI, 2024; Yang et al., 2024) measure software engineering on real repositories, and MLE-
+bench (Chan et al., 2024) and RE-Bench (Wijk et al., 2024) measure machine-learning engineering;
+related suites cover terminals (Merrill et al., 2026), operating systems and the web (Mialon et al.,
+2023; Xie et al., 2024; Zhou et al., 2023), tool–user interaction (Yao et al., 2024), security (Zhang
+et al., 2024), scientific code (Tian et al., 2024) and paper replication (Starace et al., 2025). These
+benchmarks established the sandboxed, tool-calling protocol that we also adopt, following code-as-
+
+
+                                                                                                                             4
+                                     PLE: Physical-Engineering’s Last Exam
+
+
+
+action agents (Wang et al., 2024a,b; Yao et al., 2022). Their artifacts, however, are purely digital:
+code, models and their test suites, where success is a unit-test pass or a held-out metric. Professional
+physical engineering instead produces designs for physical systems, governed by laws of physics and
+legally binding building codes, and documented in production drawings, schedules and calculations
+that a licensed reviewer signs off on.
+
+
+Benchmarks of professional work. A recent line of work measures economically valuable knowledge
+work. TheAgentCompany (Xu et al., 2024b) simulates a software company. GDPval (Patwardhan
+et al., 2025) collects deliverable-producing tasks from experienced professionals in 44 occupations
+and grades them by blinded expert pairwise comparison. APEX (Vidgen et al., 2025) and APEX-
+Agents (Vidgen et al., 2026) have banking, consulting, legal and medical experts author tasks and
+rubrics. APEX-Agents runs them in long-horizon, cross-application “environments” through the
+Archipelago harness (Mercor, 2026), which our environment builds on. HealthBench (Arora et al.,
+2025) and PaperBench (Starace et al., 2025) show that large expert rubrics, graded by a validated
+LLM judge (Gu et al., 2024; Kim et al., 2023; Zheng et al., 2023), scale open-ended evaluation. PLE
+brings this focus on workplace realism and direct economic value to professional physical engineering:
+it adopts expert rubrics for its expert-authored tasks, while complementing half of the benchmark
+with an objective, programmatic measure of engineering design quality and cost efficiency.
+
+
+Professional physical engineering. Few benchmarks touch physical engineering, and only in
+small slices (table 1): 143 of EngiBench’s 1,760 textbook-style problems (Zhou et al., 2025), 13
+generic member-sizing and topology tasks in EngDesign (Guo et al., 2025), and 3 of Frontier-
+Eng’s 47 simulator-based optimisation tasks (Chi et al., 2026). ElecBench (Zhou et al., 2024) and
+DrafterBench (Li et al., 2025) cover narrow sub-tasks (power-system question answering and single-
+sheet drawing revisions), and building services and structures have LLM systems (Liang et al., 2025)
+and reviews (Neubauer et al., 2026) but no agentic benchmark. These benchmarks abstract away
+the multi-document project corpus and production deliverables of real practice, and they are close to
+saturation: the best agent beats Frontier-Eng’s baseline on 97.9% of its tasks, and leading models
+exceed 80% at EngiBench Level 2. PLE instead tests whether an agent can carry a professional job
+from raw project documents to a deliverable package checked against codes, physics and economic
+optimality (section 3.2). Testing co-authored tasks against a frontier solver and keeping part of the
+benchmark private, like unpublished problem sets (Glazer et al., 2024), guard PLE against saturation
+and training-data contamination (Akhtar et al., 2026; Xu et al., 2024a).
+
+
+3. Data Curation
+A task in PLE is designed to mirror a real, economically valuable engineering assignment rather
+than an academic exercise, and consists of four parts. The instruction is the brief a professional
+physical engineer would receive on an active project. The environment is a realistic project file
+system that holds the multi-format engineering corpus the agent must work from. The deliverable
+specification names the production work-product files the agent must issue so that real engineering
+design work gets done. The grader is either a weighted expert rubric or an executable verifier with
+withheld reference deliverables. All tasks are packaged in the APEX format (Vidgen et al., 2026) and
+run in Archipelago-style environment containers (Mercor, 2026). These expose the environment
+through MCP applications (filesystem, documents, spreadsheets, PDFs, mail, calendar, chat) and a
+code-execution sandbox.
+
+
+
+
+                                                                                                      5
+                                                            PLE: Physical-Engineering’s Last Exam
+
+
+
+  Input 1: Raw 3D equipment hall                                                          Output: Coordinated 3D equipment hall
+
+
+
+
+                                                                          Engineer /
+                                                                           AI agent
+
+                                                                            Read inputs                                                  3D ceiling detail
+                                                                      1
+
+                                                                      2     Route in 3D
+  Input 2: Supporting engineering documents                                                Cable tray & fiber    Chilled-water pipe
+                                                                      3     Clash-check    Power busway          Fire sprinklers
+
+  Floor plans       Schedules       Schematics       Design codes
+  layout & levels   loads & sizes   riser topology     clearances                          Zero 3D collisions   All cabinets connected    Code clearances met
+
+
+
+Figure 3 | An example PLE 3D task: multi-system MEP coordination of an equipment hall (MEP
+coordination, hall A with 8 input files). Input 1: A raw 3D equipment hall model with floor equipment
+in place but no overhead distribution. Input 2: Supporting engineering documents (floor plans,
+schedules, schematics and design codes). Output: A complete, collision-free 3D model routing
+overhead cable trays, power busways, chilled-water piping and fire sprinklers to connect every cabinet
+while satisfying code clearances and minimising route length.
+
+
+Detailed example. Figure 3 shows a concrete task from PLE (MEP coordination, hall A with 8 input
+files): an MEP coordinator is handed the drawing set, schedules, schematics, design codes and raw 3D
+model of an equipment hall with 128 equipment cabinets and asked to deliver a fully coordinated 3D
+model. The engineer must read positions off the plans, sizes off the schedules and elevations off the
+section, and reconcile conflicts across the sheets. They must then route the cable tray, power busway,
+chilled-water mains and fire sprinklers through the ceiling space so that nothing clashes with the
+cabinets, columns, containment or sprinkler heads, every cabinet row and cooling unit is served, the
+sprinkler and electrical code clearances hold, and the routes are as short and economical as practical.
+The deliverable is a production-ready 3D model that a licensed reviewer and our executable grader can
+clash-check and measure against the governing documents, physical clearances and routing-length
+objective.
+   The tasks in PLE come from two curation approaches. Expert-Authored tasks are written end to
+end by practising engineers (section 3.1). Co-Authored tasks start from briefs written by practising
+engineers, are built by our agent pipeline, and are then validated and have their difficulty intensified
+by practising engineers (section 3.2).
+
+
+3.1. Expert-Authored Tasks
+
+Our first route relies entirely on human expertise to capture authentic workplace realism and billable
+engineering workflows. We collaborated with Mercor, which maintains a large pool of vetted domain
+professionals and has used it to build expert benchmarks of professional work (Vidgen et al., 2025,
+2026). For PLE, Mercor recruited practising civil, electrical and mechanical engineers. Each expert
+built a task in three stages.
+
+
+Task authoring. Experts first write the task as a realistic work request from a project colleague or
+client. The request describes the engineering situation with its constraints and specifies the exact
+deliverables needed to advance the project. For example:
+
+         “Garrett wants the Phase 3 estimate out to the surety broker and I don’t want it going anywhere
+         until Section 2 has been checked against what’s actually on the plans. [. . . ] Give me the corrected
+
+
+                                                                                                                                                                6
+                                        PLE: Physical-Engineering’s Last Exam
+
+
+
+      Section 2 subtotal, a line-by-line table of every quantity or unit-price change with the sheet it comes
+      off, and the revised rounded bond figure. [. . . ] Put it in a memo to Callaway for my signature,
+      dated 10/31/2026, saved as Correspondence/Client/Memo_to_Callaway_2026-10-31.docx.”
+
+Answering this request requires cross-referencing a cost estimate (XLSX), three drainage sheets of a
+nine-sheet plan set (PDF) and a hydraulic-grade-line report. The solver must then apply the stated
+pricing rules and write a signed memo. The expert-authored tasks cover plan-review responses,
+submittal reviews, capacity and energization decisions, geotechnical and foundation checks, tank
+shell-thickness review, close-out letters and cost positions.
+
+
+Environment building. The documents a request depends on live in its environment: a realistic
+project file system of the kind an engineer inherits on joining a job. Experts build the environment
+around the task. It contains drawing sets, calculation reports, equipment and motor schedules, test
+reports, cost estimates, meeting minutes, e-mail threads and superseded revisions, organised in
+folders such as Design-Drafting/, Cost Estimates/, Reports-Studies/ and Correspondence/.
+Each task comes with 63 environment files on average (range 50–112) in six native formats, mostly
+PDF and XLSX (table 2). The 44 tasks share 12 environments, so a shared environment counts once
+for each task that uses it.
+
+
+Grading. Each task is graded by a weighted rubric of binary verifiers. Every verifier takes as input
+the deliverable file it reads, a single checkable criterion (e.g. “the memorandum states that the
+corrected Section 2 subtotal is $1,303,717.70”), a severity and a numerical weight. Load-bearing
+numbers carry high weights (10 in the example above) and presentation items carry low ones (1).
+The 44 expert-authored tasks carry 941 rubric items, 21.4 per task on average. A task’s score is the
+weight-normalised fraction of verifiers passed, as judged by an LLM that reads the deliverable file
+itself. Each task went through Mercor’s quality control before delivery.
+
+
+3.2. Co-Authored Tasks
+
+Expert authoring yields realistic tasks, but it scales with expert hours. Our second route co-authors
+each task between practising engineers and an agent pipeline. Engineers supply the task brief at
+the start and validate the finished task at the end; in between, frontier LLM agents operate under a
+written method and are checked by programs and independent agents at every stage. A Task Creator
+agent builds each task in the same three stages as the experts: task authoring, environment building
+and grading (fig. 4). A Task Solver agent then calibrates its difficulty, and an independent audit checks
+its ground truth. Mercor’s experts finally validate and intensify the difficulty of the output. Both
+agents use Claude Opus 5: the Task Creator runs in Claude Code, and the Task Solver runs in Hermes
+Agent (Nous Research, 2025), one of the harnesses we use for the baselines (section A).
+
+
+Task authoring. Each co-authored task starts from an expert seed prompt submitted by a practising
+engineer through our web-based task nomination interface (fig. 9), which captures the engineering
+situation, workspace inputs, optimisation goal, physical/code constraints, verification method, and
+expected deliverable format. Based on this seed prompt, the generated task instruction states the
+engineering concerns and names the governing documents, but leaves the solver to find the applicable
+requirements in the environment. Four ground rules govern creation. (i) Ground in reality: every task
+is built on real, licensable artifacts (federal criteria, published standards, public drawing sets, vendor
+data, site surveys). (ii) Authentic difficulty: difficulty must come from the inherent complexity of the
+artifacts, never from vague instructions or hidden grading traps. (iii) Engineered tasks, not retrieved
+
+                                                                                                                7
+                                                       PLE: Physical-Engineering’s Last Exam
+
+
+
+                                      Adversarial Creator–Solver Co-Curation Loop
+
+
+ 1   Expert Seed Prompt               2   Task Creator Agent                         3   Task Solver Agent                              4   Expert Review
+
+      Practising Engineer                  Creator Agent                                     Solver Agent (𝑁 =3)                              Licensed Engineer
+      Domain task nomination               Deep research & synthesis                         Sandbox w/o verifier or reference                Independent verification
+
+                                                                           Task
+                               Seed        Task Prompt                   package     Difficulty Gate            Target 𝜏         Pass   Expert Sign-Off
+      Problem Brief                        Actionable design specs                   Run 1                                                  Validate realism & reference
+      Real design scenario
+      & governing codes                                                              Run 2                                                  Verify grader & prompt
+                                           Project Environment                       Run 3                                                  Intensify difficulty
+                                           Multi-format docs & CAD
+      Target Scope
+      Required engineering
+                                                                                     Pass (𝑠
+                                                                                           ¯ < 𝜏 ): Advance to expert review                 Released PLE Task
+                                           Verifier & Reference                                                                          Environment, Grader & Reference
+      deliverable specs                    Physics, code & cost checks                     ¯ ≥ 𝜏 ): Return to Creator loop
+                                                                                     Fail (𝑠
+
+
+
+                                                          Inspect Solver Logs & Intensify Difficulty
+
+
+
+
+Figure 4 | Overview of the co-authored curation pipeline. (1) Expert Seed Prompt: A practising
+engineer defines the engineering problem brief and target deliverables via our task nomination
+interface (fig. 9). (2) Task Creator Agent: An agent researches real engineering sources to construct
+the task prompt, multi-format project environment, and executable verifier with a reference solution.
+(3) Task Solver Agent: A sandboxed Solver agent attempts the task across 𝑁 =3 runs without verifier
+or reference access; if the mean score exceeds the difficulty target, the Creator inspects the solver
+logs to intensify task difficulty. (4) Expert Review: Tasks meeting the difficulty target undergo final
+validation and difficulty intensification by licensed engineers before entering PLE.
+
+
+answers: the agent is given ingredients such as geometry, properties and limits, and it must model,
+integrate or optimise its way to an answer that cannot be looked up. (iv) Verifiable deliverables: all
+deliverables can be verified with deterministic simulators or objective rubrics, against a reference
+deliverable whose ground truth is itself audited.
+
+
+Environment building: deep research. The environment is built by a deep-research stage. It first
+maps the practising engineer’s workflow to the document classes consulted at each step, including a
+public example of the deliverable’s own industry format. It then harvests a corpus in native formats.
+Each source’s licence is confirmed from the publisher’s own page, and an unresolved licence excludes
+the source. An accepted environment must have at least three distinct formats, distractors such as
+superseded revisions and unrelated sheets, a realistic directory tree (criteria/, specs/, drawings/,
+vendor/, . . . ), and information spread across documents so that the solver must cross-reference them.
+
+
+Verification and grading. Deliverables (CSV or XLSX schedules, DXF drawings, JSON design records
+and calculation books) are checked against independent constraints per task, drawn from distinct
+sources or distinct physical or regulatory concerns (target 20). The constraints mix code limits, physical
+feasibility, interfaces between documents, operational and procurement limits, and deliverable format.
+Each constraint is tagged hard (safety and feasibility) or soft (documentation and conventions), traced
+to its source row, and checked by the grader. The solver must also explicitly list the requirements it
+applied, each with clause and value from the associated grounding document. The grader checks the
+listed requirements against the references, so successful navigation of the corpus becomes a metric in
+the final grading.
+    Rubric-only scoring, as used for the expert-authored tasks and by Mercor’s rubric graders, awards
+the weighted fraction of binary criteria met. For design work this has a blind spot. When both designs
+fulfil the same set of rubrics, it cannot distinguish a better design from a merely feasible one. Our
+
+
+
+                                                                                                                                                                           8
+                                              PLE: Physical-Engineering’s Last Exam
+
+
+
+  Metric                  Expert    Co-authored      All                Expert-Authored (44)                Co-Authored (41)
+
+  Tasks                    44           41           85
+                                                                     Mechanical                        19                         11             30
+  Environments             12           41           53
+
+  Corpus per task                                                      Electrical                 15                         12          27
+
+  Env files, mean         62.8         58.7         60.8
+  Env files, max          112          207          207                     Civil            10                  8      18
+
+  Grading
+
+  Grader                  rubric   rubric + exec. hybrid               Structural            10             10
+
+
+  Checks per task, mean   21.4         29.9         25.3                            0        5         10         15      20      25          30
+                                                                                                                                       TA S KS
+
+
+
+Table 2 | PLE summary statistics. Tasks that                         Figure 5 | Task distribution across physical-
+share environment files count as one environment,                    engineering disciplines and curation methods.
+while file counts are per task. Checks per task
+are averaged over the 81 tasks graded by rubric
+items or constraints (44 expert-authored and 37
+co-authored).
+
+
+co-authored tasks are instead scored on both constraint compliance and an objective score as
+
+                                                   𝑠 = 0.4 𝑝 + 0.6 𝐺 𝑂′                                                                          (1)
+
+where 𝑝 ∈ [0, 1] is the fraction of all constraints passed (as in rubric scoring), 𝐺 ∈ {0, 1} is the
+hard-constraint (safety, feasibility) gate, and 𝑂′ ∈ [0, 1] is the objective score. 𝐺 is necessary because
+without it, a design can hack the objective score by delivering something unsafe or infeasible, which
+is detrimental in a real-world task. A task’s score is the mean of 𝑠 over the items of its deliverable.
+𝑂′ measures how good the design is, and the larger 0.6 weight prioritises design quality and hard-
+constraint satisfaction. For a task that asks for the cheapest compliant design, the raw objective is
+𝑂 = 𝑐bound /𝑐, where 𝑐 is the cost of the agent’s design and 𝑐bound is a certified lower bound on the
+cost of any compliant design. 𝑂 lies between 0 and 1 and reaches 1 only when the design is as cheap
+as the bound. We normalise it against the task’s naive baseline,
+                                                                𝑂 − 𝑂naive
+                                                           (︂                           )︂
+                                              𝑂′ = clip                    , 0, 1 ,                                                              (2)
+                                                                1 − 𝑂naive
+where 𝑂naive is the objective of the un-optimised but compliant design from the task’s calibration
+(𝑂naive = 0 where a task does not come with a naive design). The intuition of this objective function
+is that a naive design that fulfils all constraints earns no objective credit, and 𝑂′ measures the quality
+lift of a good design from a naive one.
+
+
+The Creator–Solver loop. Figure 4 (stages 2 and 3) shows this loop. The Creator drafts all three
+components together: the task statement, the environment, and an executable grader with its reference
+deliverable. An independent Task Solver then attacks the task by trying to solve it. It makes 𝑁 parallel
+attempts (typically 𝑁 =3) in sandboxed containers, with network access restricted to the model
+endpoint and no access to the grader, rubrics or references. A task meets the difficulty target only if the
+mean of the attempts stays below the difficulty bar. The creator reads the solver’s trajectories (which
+file it opened, which shortcut or exploit it found). The creator checks a solved task and identifies the
+component that made the task easy. If a component’s difficulty can be intensified, the task undergoes
+another round of redesign by modifying the objective function or adding constraints to the grader. If
+
+                                                                                                                                                      9
+                                                                        PLE: Physical-Engineering’s Last Exam
+
+
+   SHARE OF ENV FILES (%)                                                       Expert-Authored (2,762 files, 44 tasks)                          Co-Authored (2,408 files, 41 tasks)
+            Documents, tables & logs (99.2% vs. 75.0%)                                                 CAD/BIM models, schematics, web & code (0.8% vs. 25.0%)
+
+   60%
+            51.6
+   50%
+                                                                                                                             Mean corpus disk footprint per task
+   40%                                                                                                                       Expert-Authored                                 3.0 MB
+                   31.2                                                                                                      Co-Authored                                     38.1 MB (12.6×)
+   30%                                25.2
+                                             27.5
+                                                               22.4
+   20%                                                                16.3
+                                                                                              12.9
+   10%                                                                                                               7.1
+                                                                                                                                           2.5
+                                                                                        0.2                   0.3                   0.0                    0.0 0.4                   0.2 2.0
+    0%
+
+            PDF docs              Spreadsheets               Text & mail             CAD & BIM              Schematics            Web portals            Source code                 Other
+              (.pdf)              (.xlsx, .csv, .json)     (.docx, .eml, .md)        (.dxf, .dwg, .ifc)       (.png, .gif)           (.html)               (.py, .cc)            (archives)
+
+
+
+Figure 6 | Environment file types by task curation approach. Expert-authored environments are
+document-centric; co-authored environments add CAD/BIM models, schematics and imagery, web
+portals and code, and are 12.6× larger on disk per task.
+   SHARE OF DELIVERABLES (%)                                        Expert-Authored (49 deliverables, 44 tasks)                        Co-Authored (200 deliverables, 41 tasks)
+                            Reports, workbooks & schedules (89.8% vs. 85.0%)                                                 CAD/BIM models & executable code (10.2% vs. 15.0%)
+
+   80%              77.6
+
+
+                                                                    62.5
+                                                                                                                             Mean required deliverables per task
+   60%
+                                                                                                                             Expert-Authored                                 1.1 files
+                                                                                                                             Co-Authored                                     4.9 files (4.4×)
+   40%
+
+                           21.0
+   20%
+                                                             12.2                                                                            13.0
+                                                                                                                                      10.2
+
+                                                                                           0.0 1.5                                                                          0.0 2.0
+    0%
+
+             Reports & specs                        Schedules & calcs                 Plotted sheets                            CAD & BIM models                        Executable code
+                   (.docx, .md)                          (.xlsx, .csv, .json)                 (.pdf)                              (.dxf, .ifc, .FCStd)                       (.py)
+
+
+
+Figure 7 | Deliverable file type by curation approach (249 deliverables across 85 tasks). Expert-
+authored tasks mostly issue one formal report or workbook; co-authored tasks issue multi-file packages.
+
+
+the environment itself is too thin, the task returns to deep research, which finds more diverse context
+documents to make the task more challenging.
+
+
+Mercor validation and difficulty intensification. Every co-authored task is delivered to Mercor for
+independent expert validation. An expert reviews the prompt, environment files, grader and reference
+deliverables, and confirms that they are realistic and consistent with each other. A task that can be
+made harder has its difficulty intensified: the expert adds their own items and modifies the prompt,
+environment, grader or reference deliverables accordingly.
+
+
+4. Data Analysis
+Table 2 summarises PLE. The two curation approaches contribute 44 expert-authored and 41 co-
+authored tasks set in 53 distinct environments: the expert-authored tasks share 12 project envi-
+ronments, while every co-authored task has its own. Each environment is a corpus, not a prompt
+attachment. In total the agent faces 5,170 environment files, 61 per task on average and up to 207.
+Expert-authored tasks are graded against 941 rubric items (21.4 per task), and the 37 constraint-
+graded co-authored tasks against 29.9 constraints per task on average, on top of their objective score
+(25.3 checks per task overall). Every task asks for one or more deliverable files, and none can be
+
+                                                                                                                                                                                                10
+                                    PLE: Physical-Engineering’s Last Exam
+
+
+
+answered with a simple LLM call.
+    The two approaches complement each other in discipline (fig. 5). Mechanical (30 tasks) and
+electrical (27) engineering are the largest disciplines, followed by civil (18) and structural (10).
+The expert-authored tasks are concentrated in mechanical, electrical and civil practice, while all
+ten structural tasks, and the building-systems design work in the other disciplines, come from the
+co-authored route.
+    The two approaches also stress different skills on the input and output sides. Expert-authored
+environments are document-centric (fig. 6): 51.6% PDFs, 25.2% spreadsheets and data tables,
+and 22.4% text, Word documents and e-mail. Co-authored environments balance PDFs (31.2%),
+spreadsheets and data (27.5%) and text (16.3%) with CAD and BIM models (12.9%), schematics and
+imagery (7.1%), web portals (2.5%) and code, and are an order of magnitude larger on disk (38.1 MB
+per task against 3.0 MB). Both include distractors such as superseded revisions and unrelated sheets,
+so the agent must decide which document governs before it computes anything. On the output
+side (fig. 7), the 85 tasks require 249 deliverable files. Expert-authored tasks mostly issue a single
+formal report (.docx, 77.6%), workbook (12.2%) or CAD model (10.2%), 1.1 files per task, whereas
+co-authored tasks issue multi-file engineering packages of 4.9 files on average: schedules, calculation
+workbooks and data files (62.5%), design narratives and specifications (21.0%), 2D CAD drawings
+and 3D BIM models (13.0%), executable scripts (2.0%) and plotted sheets (1.5%).
+
+
+5. Results
+
+5.1. Experimental Setup
+
+Agent harnesses. We evaluate 14 models, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5,
+Claude Fable 5, GPT 6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Grok 4.7, GLM 5.2,
+Qwen3 Coder 480B, MiniMax M2, Kimi K2 Thinking and Llama 4 Maverick, each under seven publicly
+available agent harnesses (GPT 6 Astra only in Codex and Grok 4.7 only in its own harness, Grok
+Build (xAI, 2026)): Antigravity (Google, 2025), Claude Code (Anthropic, 2025), Codex (OpenAI,
+2025), Hermes (Nous Research, 2025), OpenCode (Anomaly, 2025), OpenHands (Wang et al., 2024b)
+and Pi (Zechner, 2025). Crossing models with harnesses separates how much of the score depends on
+the model and how much on the scaffolding around it. Each harness runs inside the task’s container
+with the environment mounted. Docker-environment tasks expose their applications (filesystem,
+documents, spreadsheets, PDFs, mail, calendar, chat) as MCP tool servers; Pi has no MCP support
+and reaches them through the shell. During the agent phase the container can reach only a model
+proxy, which pins one reasoning effort for every harness; every run has a 6-hour agent budget. When
+the agent exits, its deliverable files are collected and graded outside the agent’s container, either
+host-side or in a separate verifier container that receives only the task’s declared artifacts, so the
+solver can never reach the grader or the reference deliverables. Harness versions and settings are
+listed in section A.
+
+
+Grading. The agent sees only the instruction and the environment, with no rubric, verifier or score
+feedback. Rubric items of the expert-authored tasks are judged by Claude Opus 5.5, which reads the
+deliverable file itself. Co-authored tasks are graded by their frozen executable graders and reported
+with eq. (1); twelve of these graders also ask Claude Opus 5.5 to judge three to six narrative items,
+which count as soft constraints in 𝑝. The two site-design and two MEP-coordination tasks keep their
+graders’ own scores, which give 0% to an MEP routing with a hard clash or an unserved row and at
+most 50% to an infeasible site design. Task scores lie in [0, 1] and we report them in percent. Every
+model runs every task three times in each of its harnesses, and we report the mean. A run that fails
+
+                                                                                                    11
+                                        PLE: Physical-Engineering’s Last Exam
+
+
+
+Table 3 | Results of Claude Opus 5.5 in each of the seven agent harnesses on all 85 PLE tasks. All
+numbers are scores in percent (%), the mean task score over three runs (higher is better; best harness
+per column in bold). Rubric items are judged by Claude Opus 5.5, and co-authored tasks are scored
+with eq. (1). Task counts in parentheses.
+
+                                  Curation approach                                     Discipline
+
+  Harness          All         Expert       Co-authored         Electrical      Civil       Mechanical   Structural
+                  (85)          (44)            (41)               (27)         (18)           (30)         (10)
+
+  Pi              47.3          49.2            45.3              46.7          60.7            40.5       45.0
+  OpenCode        47.4          50.6            44.1              47.9          62.1            39.2       44.4
+  Antigravity     48.4          50.8            45.8              49.5          62.1            41.4       41.6
+  Hermes          48.6          49.2            48.0              51.9          65.1            38.4       40.8
+  Codex           49.3          50.6            48.0              53.1          67.8            36.6       43.8
+  OpenHands       49.9          50.7            49.1              50.6          67.0            40.2       46.6
+
+  Claude Code     50.6          53.1            48.0              50.7          69.9            40.5       46.6
+
+
+
+for infrastructure reasons (e.g. a provider error before the first model call) is re-run; a run that ends
+without a gradable deliverable scores 0%. All results are over the 85 tasks of PLE (table 3).
+
+
+5.2. Main Results
+
+Figure 2 places all 86 model (harness) pairs by score and cost, table 3 breaks down the strongest
+model by harness, curation approach and discipline, fig. 8 shows its per-task distribution, and table 5
+lists every pair.
+
+
+Performance and cost. Three proprietary model families hold the upper performance-cost frontier
+(above $2 per task, as shown in fig. 2). At the top, Claude Opus 5.5 scores 50.6% at $17.18 per
+task in Claude Code and 49.9% at $14.82 in OpenHands, while GPT 6 Astra in Codex comes within
+2.3 points of the top score at about half the cost (48.3%, $9.15). Gemini 4 Argon covers the $6–9
+band across four harnesses (40.2%–43.2%), and Gemini 3.8 Flash in Claude Code retains 56% of the
+top score for 15% of its cost (28.2%, $2.55). Below $0.20 per task, the open-weight models on the
+frontier score under 7%. Higher cost does not always yield a higher score: the eight most expensive
+configurations, all Claude models in Antigravity, Claude Code or Codex, cost $27–54 per task yet
+score only 33.8%–49.3%, all below Claude Opus 5.5 in Claude Code ($17.18 per task).
+
+
+PLE is far from saturated. The strongest configuration, Claude Opus 5.5 in Claude Code, averages
+50.6% (table 5), ahead of the best configurations of the next two models: GPT 6 Astra in Codex
+(48.3%) and Claude Sonnet 5.5 in Antigravity (45.2%). In Claude Code (table 3), Claude Opus 5.5
+has a median task score of 43.5% and scores below 50% on 48 of the 85 tasks; even taking the best
+harness separately for each task leaves 35 tasks below 50%. Two tasks score 0% in every run, and
+seven score above 90%. By discipline, mechanical (40.5%) and structural (46.6%) work are the
+hardest, while civil is the easiest (69.9%). Co-authored tasks are harder than expert-authored ones in
+every harness (48.0% versus 53.1% in Claude Code).
+
+
+
+
+                                                                                                                      12
+                                     PLE: Physical-Engineering’s Last Exam
+
+
+
+   Expert-Authored     Co-Authored
+ SCORE (%)
+  100%
+
+
+   75%
+
+         Mean: 50.6%
+   50%
+
+
+   25%
+
+
+    0%
+                                                            TA S KS , S O R T E D BY S C O R E ( C L AU D E O P U S 5 . 5 I N C L AU D E C O D E )
+
+
+Figure 8 | Per-task scores on all 85 tasks with Claude Opus 5.5 in Claude Code (mean of three runs).
+The dashed redline indicates the mean score (50.6%).
+
+
+The gap between models. The model matters far more than the harness (table 5). Taking each
+model’s best harness, scores fall from 50.6% (Claude Opus 5.5) and 48.3% (GPT 6 Astra) to 45.2%
+(Claude Sonnet 5.5), 43.2% (Gemini 4 Argon) and 42.6% (Claude Opus 5). They then drop to 34.9%
+for Claude Fable 5, 32.0% for Grok 4.7, 28.2% for Gemini 3.8 Flash, 25.3% for GLM 5.2 and 14.2%
+for Gemini 3.1 Pro, while Qwen3 Coder 480B, MiniMax M2, Kimi K2 Thinking and Llama 4 Maverick
+stay below 7%. This 50-point spread across models far exceeds the 0.7–12.1 point spread across
+harnesses for a fixed model (median 3.0). Costs vary just as widely (fig. 2): the best configurations of
+Claude Opus 5.5 and GPT 6 Astra cost $17.18 and $9.15 per task, while Gemini 4 Argon reaches
+43.2% for $8.21 and Gemini 3.8 Flash reaches 28.2% for $2.55.
+
+
+The harness’s effect. For Claude Opus 5.5, the seven harnesses span only 47.3%–50.6%, much less
+than the spread across tasks (fig. 8). Harness rankings also vary across models (table 5). Claude Code is
+the best harness for Claude Opus 5.5, Gemini 4 Argon, Claude Fable 5 and Gemini 3.8 Flash; Antigravity
+for Claude Sonnet 5.5 and Claude Opus 5; Hermes for Gemini 3.1 Pro and Qwen3 Coder 480B;
+Codex for GLM 5.2; and OpenCode for Kimi K2 Thinking. MiniMax M2 (Claude Code and Hermes)
+and Llama 4 Maverick (OpenHands and Pi) each tie between two harnesses. Runs that score 0%
+contribute to these differences; they end without a gradable deliverable or fail all-or-nothing gates
+such as those of site design and MEP coordination. Out of 255 runs per harness, Claude Opus 5.5 has
+16 such runs in Pi, 15 in Codex, 12 in OpenCode, 11 in Claude Code, 8 in Hermes, 7 in Antigravity
+and 6 in OpenHands.
+
+
+5.3. Analysis
+
+Run-to-run variance is substantial for single tasks. Set-level means are stable: for Claude Opus 5.5,
+each harness’s mean has a standard deviation of 0.3–1.8 points across its three runs (e.g. Claude Code
+52.0% / 49.3% / 50.6%). Individual tasks, by contrast, vary widely. The mean range of a task-harness
+cell over three runs is 15.4 points, and 105 of the 595 cells span 30 points or more. Reported per-task
+numbers should therefore always be averages over repeated runs.
+
+
+Co-authored tasks demand far more work. For Claude Opus 5.5 in Claude Code, an attempt at
+a co-authored task consumes 39.3M tokens and 97 minutes of agent time, compared with 15.6M
+tokens and 31 minutes for an expert-authored task (27.0M tokens and 63 minutes overall). Harnesses
+also differ widely in inference cost at similar scores (fig. 2). For Claude Opus 5.5, Claude Code
+($17.18/task, 50.6%) and OpenHands ($14.82/task, 49.9%) sit on the performance-cost frontier,
+
+                                                                                                                                                13
+                                     PLE: Physical-Engineering’s Last Exam
+
+
+
+while OpenCode ($12.53/task, 47.4%) and Pi ($13.33/task, 47.3%) come close at lower cost; Codex,
+by contrast, averages $35.15/task (49.3%).
+
+
+Effect of the rubric judge. We re-graded all 1,159 LLM-judged runs of Claude Opus 5.5 across
+the seven harnesses using a second pass of Claude Opus 5.5, Claude Opus 5, and Gemini 4 Argon.
+The second Claude Opus 5.5 pass reproduces 98.7% of item verdicts (Cohen’s 𝜅 = 0.97) with an
+unchanged mean. Against it, Claude Opus 5 and Gemini 4 Argon agree on 95.8% and 95.5% of items
+(𝜅 = 0.90), raising re-graded scores by 3.3 and 1.3 points (2.1 and 0.9 overall), almost entirely on
+rubric-graded tasks. Claude Code ranks first under every judge: Claude Opus 5 preserves the harness
+order (Kendall’s 𝜏 = 1.0), and Gemini 4 Argon swaps only Codex and Hermes (𝜏 = 0.90). On the 44
+rubric-graded tasks in Claude Code, switching to Gemini 4 Argon raises its score by 3.6 points versus
+1.3 for Claude Opus 5.5, a 2.3-point combined self-preference.
+
+
+Where agents fail. Across all runs of the 86 model (harness) pairs, 23.2% score 0%. Of these,
+25.3% end without a gradable deliverable, 4.3% hit the agent’s time budget or an agent-side error
+(a crashed harness, an exhausted context window or an output limit), and 70.4% deliver files that
+the grader scores 0%. This last group comprises 2,020 runs on tasks scored with eq. (1), 817 on
+rubric-graded tasks and 726 at the all-or-nothing gates of the site-design and MEP-coordination
+graders. The strongest configuration, Claude Opus 5.5 in Claude Code, rarely fails outright, scoring
+0% in only 11 of its 255 runs. Its losses stem instead from hard constraints: on co-authored tasks,
+its deliverable items satisfy 91% of their constraints on average, yet only 41.3% of the items satisfy
+every hard constraint and so earn objective credit under eq. (1). Producing a design that is fully safe
+and feasible while pushing its cost toward the bound remains the core difficulty of PLE.
+
+
+6. Conclusion
+We introduced PLE, a benchmark of 85 agentic tasks that evaluates whether frontier models can
+perform the realistic, economically valuable work of professional physical engineers. Solving a task
+requires an agent to navigate a multi-format project corpus, reconcile the governing physical and
+code requirements, and issue production-ready engineering deliverables. The tasks come from two
+complementary curation approaches: expert-authored tasks written end to end by practising engineers
+and graded with weighted rubrics, and co-authored tasks built from engineers’ briefs by an adversarial
+Creator–Solver agent pipeline and then validated and intensified by experts. For design tasks, a
+hybrid score rewards a cost-effective, fully compliant design rather than a merely admissible one.
+     Across 14 frontier models and seven agent harnesses, only one configuration exceeds 50%: Claude
+Opus 5.5 in Claude Code, at 50.6%. The model matters far more than the harness, yet the harness
+still shifts scores and costs substantially; results on PLE should therefore always be reported with
+both the model and the harness. The main obstacle remains producing a design that satisfies every
+hard constraint while still optimising its cost, leaving substantial headroom for future agents.
+
+
+Ethical discussion. No task contains proprietary or client-confidential information: expert-authored
+environments are written from scratch by the participating engineers, and every file in a co-authored
+environment comes from a public-domain or permissively licensed source, or is generated for the task,
+under a licence that permits redistribution. The engineers were paid through Mercor at professional
+rates: on average $4,663 per expert-authored task and $3,157 per co-authored task for validation
+and difficulty intensification.
+
+
+                                                                                                    14
+                                     PLE: Physical-Engineering’s Last Exam
+
+
+
+Acknowledgements
+We are grateful to Michael Colesanti, Dan Roush, Jeff Thiele, Amanda Gunckle, Julie Sellers, Daniela
+Zellers, Xia Fang, Patricia Perez, and Shilpa Seroha, who helped review and contributed to this work.
+
+
+References
+M. Akhtar, A. Reuel, P. Soni, S. Ahuja, P. S. Ammanamanchi, R. Rawal, V. Zouhar, S. Yadav, C. White-
+  house, D. Ki, et al. When AI Benchmarks Plateau: A Systematic Study of Benchmark Saturation.
+  arXiv preprint arXiv:2602.16763, 2026. URL https://arxiv.org/abs/2602.16763.
+
+American Society of Civil Engineers. 2025 Report Card for America’s Infrastructure. Technical report,
+ American Society of Civil Engineers, Reston, VA, 2025. URL https://infrastructurereportcard.
+ org/.
+
+Anomaly. OpenCode. https://opencode.ai, 2025.
+
+Anthropic. Claude Code. https://github.com/anthropics/claude-code, 2025.
+
+R. K. Arora, J. Wei, R. S. Hicks, P. Bowman, J. Quiñonero-Candela, F. Tsimpourlas, M. Sharman,
+  M. Shah, A. Vallone, A. Beutel, et al. HealthBench: Evaluating Large Language Models Towards
+  Improved Human Health. arXiv preprint arXiv:2505.08775, 2025. URL https://arxiv.org/abs/
+  2505.08775.
+
+J. Bhandari, V. Bhat, Y. He, H. Rahmani, S. Garg, and R. Karri. Masala-CHAI: A Large-Scale SPICE
+   Netlist Dataset for Analog Circuits by Harnessing AI. arXiv preprint arXiv:2411.14299, 2024. URL
+   https://arxiv.org/abs/2411.14299.
+
+J. S. Chan, N. Chowdhury, O. Jaffe, J. Aung, D. Sherburn, E. Mays, G. Starace, K. Liu, L. Maksin,
+   T. Patwardhan, et al. MLE-bench: Evaluating Machine Learning Agents on Machine Learning
+   Engineering. arXiv preprint arXiv:2410.07095, 2024. URL https://arxiv.org/abs/2410.07095.
+
+Y. Chi, D. Hong, D. Jiang, T. Luo, K. Yang, B. Zhang, Z. Cao, X. Fan, B. He, H. Hao, et al. Frontier-Eng:
+   Benchmarking Self-Evolving Agents on Real-World Engineering Tasks with Generative Optimization.
+   arXiv preprint arXiv:2604.12290, 2026. URL https://arxiv.org/abs/2604.12290.
+
+A. C. Doris, D. Grandi, R. Tomich, M. F. Alam, M. Ataei, H. Cheong, and F. Ahmed. DesignQA: A
+  Multimodal Benchmark for Evaluating Large Language Models’ Understanding of Engineering
+  Documentation. arXiv preprint arXiv:2404.07917, 2024. URL https://arxiv.org/abs/2404.
+  07917.
+
+A. C. Doris, J. T. Sony, G. Nehme, E. Syla, A. H. Nobari, and F. Ahmed. CADBench: A Multimodal
+  Benchmark for AI-Assisted CAD Program Generation. arXiv preprint arXiv:2605.10873, 2026. URL
+  https://arxiv.org/abs/2605.10873.
+
+E. Glazer, E. Erdil, T. Besiroglu, D. Chicharro, E. Chen, A. Gunning, C. F. Olsson, J.-S. Denain, A. Ho,
+   E. de Oliveira Santos, et al. FrontierMath: A Benchmark for Evaluating Advanced Mathematical
+   Reasoning in AI. arXiv preprint arXiv:2411.04872, 2024. URL https://arxiv.org/abs/2411.
+   04872.
+
+Global Infrastructure Hub and Oxford Economics. Global infrastructure outlook: Infrastructure
+  investment needs, 50 countries, 7 sectors to 2040. Technical report, Global Infrastructure Hub,
+  Sydney, 2017. URL https://outlook.gihub.org/.
+
+                                                                                                      15
+                                      PLE: Physical-Engineering’s Last Exam
+
+
+
+Google. Google Antigravity. https://antigravity.google, 2025.
+J. Gu, X. Jiang, Z. Shi, H. Tan, X. Zhai, C. Xu, W. Li, Y. Shen, S. Ma, H. Liu, et al. A Survey on LLM-as-
+   a-Judge. arXiv preprint arXiv:2411.15594, 2024. URL https://arxiv.org/abs/2411.15594.
+X. Guo, Y. Li, X. Kong, Y. Jiang, X. Zhao, Z. Gong, Y. Zhang, D. Li, T. Sang, B. Zhu, et al. Toward
+  Engineering AGI: Benchmarking the Engineering Design Capabilities of LLMs. arXiv preprint
+  arXiv:2509.16204, 2025. URL https://arxiv.org/abs/2509.16204.
+C. E. Jimenez, J. Yang, A. Wettig, S. Yao, K. Pei, O. Press, and K. Narasimhan. SWE-bench: Can
+  Language Models Resolve Real-World GitHub Issues? arXiv preprint arXiv:2310.06770, 2023. URL
+  https://arxiv.org/abs/2310.06770.
+M. S. Khan, S. Sinha, T. U. Sheikh, D. Stricker, S. A. Ali, and M. Z. Afzal. Text2CAD: Generating Se-
+ quential CAD Models from Beginner-to-Expert Level Text Prompts. arXiv preprint arXiv:2409.17106,
+ 2024. URL https://arxiv.org/abs/2409.17106.
+S. Kim, J. Shin, Y. Cho, J. Jang, S. Longpre, H. Lee, S. Yun, S. Shin, S. Kim, J. Thorne, et al. Prometheus:
+   Inducing Fine-grained Evaluation Capability in Language Models. arXiv preprint arXiv:2310.08491,
+   2023. URL https://arxiv.org/abs/2310.08491.
+Y. Lai, S. Lee, G. Chen, S. Poddar, M. Hu, D. Z. Pan, and P. Luo. AnalogCoder: Analog Circuit
+   Design via Training-Free Code Generation. arXiv preprint arXiv:2405.14918, 2024. URL https:
+  //arxiv.org/abs/2405.14918.
+Y. Li, Z. Dong, and Y. Shao. DrafterBench: Benchmarking Large Language Models for Tasks Automation
+   in Civil Engineering. arXiv preprint arXiv:2507.11527, 2025. URL https://arxiv.org/abs/2507.
+   11527.
+H. Liang, Y. Zhou, M. T. Kalaleh, and Q. Mei. Automating Structural Engineering Workflows with
+  Large Language Model Agents. arXiv preprint arXiv:2510.11004, 2025. URL https://arxiv.org/
+  abs/2510.11004.
+Mercor. Archipelago: Harness for running and evaluating AI agents against RL environments.
+ https://github.com/Mercor-Intelligence/archipelago, 2026. Software repository, Apache-
+ 2.0; introduced with APEX-Agents (arXiv:2601.14242).
+M. A. Merrill, A. G. Shaw, N. Carlini, B. Li, H. Raj, I. Bercovich, L. Shi, J. Y. Shin, T. Walshe, E. K.
+ Buchanan, et al. Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line
+ Interfaces. arXiv preprint arXiv:2601.11868, 2026. URL https://arxiv.org/abs/2601.11868.
+G. Mialon, C. Fourrier, C. Swift, T. Wolf, Y. LeCun, and T. Scialom. GAIA: a benchmark for General AI
+  Assistants. arXiv preprint arXiv:2311.12983, 2023. URL https://arxiv.org/abs/2311.12983.
+S. Miserendino, M. Wang, T. Patwardhan, and J. Heidecke. SWE-Lancer: Can Frontier LLMs Earn $1
+   Million from Real-World Freelance Software Engineering? arXiv preprint arXiv:2502.12115, 2025.
+   URL https://arxiv.org/abs/2502.12115.
+N. Mudur, H. Cui, S. Venugopalan, P. Raccuglia, M. P. Brenner, and P. Norgaard. FEABench: Evaluating
+  Language Models on Multiphysics Reasoning Ability. arXiv preprint arXiv:2504.06260, 2025. URL
+  https://arxiv.org/abs/2504.06260.
+A. Neubauer, T. Hong, H. Li, M. Yu, A. Darbandi, Y. Fürst, and M. Kriegel. Large Language Models
+  for HVAC Operations in Building Energy Systems: A Critical Review of Methods, Applications, and
+  Deployment Readiness. arXiv preprint arXiv:2609.05314, 2026. URL https://arxiv.org/abs/
+  2609.05314.
+
+                                                                                                         16
+                                     PLE: Physical-Engineering’s Last Exam
+
+
+
+Nous Research. Hermes Agent. https://github.com/NousResearch/hermes-agent, 2025.
+
+OpenAI. Introducing SWE-bench Verified. Blog post, Aug. 2024. URL https://openai.com/index/
+ introducing-swe-bench-verified/.
+
+OpenAI. Codex CLI. https://github.com/openai/codex, 2025.
+
+T. Patwardhan, R. Dias, E. Proehl, G. Kim, M. Wang, O. Watkins, S. P. Fishman, M. Aljubeh, P. Thacker,
+   L. Fauconnet, et al. GDPval: Evaluating AI Model Performance on Real-World Economically Valuable
+   Tasks. arXiv preprint arXiv:2510.04374, 2025. URL https://arxiv.org/abs/2510.04374.
+
+G. Starace, O. Jaffe, D. Sherburn, J. Aung, J. S. Chan, L. Maksin, R. Dias, E. Mays, B. Kinsella,
+  W. Thompson, et al. PaperBench: Evaluating AI’s Ability to Replicate AI Research. arXiv preprint
+  arXiv:2504.01848, 2025. URL https://arxiv.org/abs/2504.01848.
+
+M. Tian, L. Gao, S. D. Zhang, X. Chen, C. Fan, X. Guo, R. Haas, P. Ji, K. Krongchon, Y. Li, et al.
+ SciCode: A Research Coding Benchmark Curated by Scientists. arXiv preprint arXiv:2407.13168,
+ 2024. URL https://arxiv.org/abs/2407.13168.
+
+U.S. Census Bureau. Service annual survey: Engineering services (NAICS 54133), total revenue
+  for employer firms (2022 data), 2024. URL https://www.census.gov/programs-surveys/sas.
+  html.
+
+B. Vidgen, A. Fennelly, E. Pinnix, J. Benchek, D. Khan, Z. Richards, A. Bridges, C. Huang, K. Sahu,
+  A. Kottamasu, et al. The AI Productivity Index (APEX). arXiv preprint arXiv:2509.25721, 2025.
+  URL https://arxiv.org/abs/2509.25721.
+
+B. Vidgen, A. Mann, A. Fennelly, J. W. Stanly, L. Rothman, M. Burstein, J. Benchek, D. Ostrofsky,
+  A. Ravichandran, D. Sur, et al. APEX-Agents. arXiv preprint arXiv:2601.14242, 2026. URL
+  https://arxiv.org/abs/2601.14242.
+
+X. Wang, Y. Chen, L. Yuan, Y. Zhang, Y. Li, H. Peng, and H. Ji. Executable Code Actions Elicit Better
+  LLM Agents. arXiv preprint arXiv:2402.01030, 2024a. URL https://arxiv.org/abs/2402.01030.
+
+X. Wang, B. Li, Y. Song, F. F. Xu, X. Tang, M. Zhuge, J. Pan, Y. Song, B. Li, J. Singh, et al. OpenHands:
+  An Open Platform for AI Software Developers as Generalist Agents. arXiv preprint arXiv:2407.16741,
+  2024b. URL https://arxiv.org/abs/2407.16741.
+
+H. Wijk, T. Lin, J. Becker, S. Jawhar, N. Parikh, T. Broadley, L. Chan, M. Chen, J. Clymer, J. Dhyani,
+  et al. RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human
+  experts. arXiv preprint arXiv:2411.15114, 2024. URL https://arxiv.org/abs/2411.15114.
+
+xAI. Grok Build. https://x.ai/cli, 2026.
+
+T. Xie, D. Zhang, J. Chen, X. Li, S. Zhao, R. Cao, T. J. Hua, Z. Cheng, D. Shin, F. Lei, et al. OSWorld:
+   Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv
+   preprint arXiv:2404.07972, 2024. URL https://arxiv.org/abs/2404.07972.
+
+C. Xu, S. Guan, D. Greene, and M.-T. Kechadi. Benchmark Data Contamination of Large Language
+  Models: A Survey. arXiv preprint arXiv:2406.04244, 2024a. URL https://arxiv.org/abs/2406.
+  04244.
+
+F. Xu, R. Han, Y. Chen, Z. Wang, I.-H. Hsu, J. Yan, V. Tirumalashetty, E. Choi, T. Pfister, and C.-Y. Lee.
+   SAGE: Steerable Agentic Data Generation for Deep Search with Execution Feedback. arXiv preprint
+   arXiv:2601.18202, 2026. URL https://arxiv.org/abs/2601.18202.
+
+                                                                                                       17
+                                      PLE: Physical-Engineering’s Last Exam
+
+
+
+F. F. Xu, Y. Song, B. Li, Y. Tang, K. Jain, M. Bao, Z. Z. Wang, X. Zhou, Z. Guo, M. Cao, et al.
+  TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks. arXiv preprint
+   arXiv:2412.14161, 2024b. URL https://arxiv.org/abs/2412.14161.
+
+J. Yang, C. E. Jimenez, A. L. Zhang, K. Lieret, J. Yang, X. Wu, O. Press, N. Muennighoff, G. Synnaeve,
+   K. R. Narasimhan, et al. SWE-bench Multimodal: Do AI Systems Generalize to Visual Software
+   Domains? arXiv preprint arXiv:2410.03859, 2024. URL https://arxiv.org/abs/2410.03859.
+
+S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao. ReAct: Synergizing Reasoning
+   and Acting in Language Models. arXiv preprint arXiv:2210.03629, 2022. URL https://arxiv.
+   org/abs/2210.03629.
+
+S. Yao, N. Shinn, P. Razavi, and K. Narasimhan. 𝜏 -bench: A Benchmark for Tool-Agent-User Interaction
+   in Real-World Domains. arXiv preprint arXiv:2406.12045, 2024. URL https://arxiv.org/abs/
+   2406.12045.
+
+M. Zechner. Pi: a minimal terminal coding agent. https://github.com/badlogic/pi-mono, 2025.
+
+A. K. Zhang, N. Perry, R. Dulepet, J. Ji, C. Menders, J. W. Lin, E. Jones, G. Hussein, S. Liu, D. Jasper,
+  et al. Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language
+  Models. arXiv preprint arXiv:2408.08926, 2024. URL https://arxiv.org/abs/2408.08926.
+
+L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang, Z. Wu, Y. Zhuang, Z. Lin, Z. Li, D. Li, E. P. Xing, et al.
+   Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv preprint arXiv:2306.05685,
+   2023. URL https://arxiv.org/abs/2306.05685.
+
+S. Zhou, F. F. Xu, H. Zhu, X. Zhou, R. Lo, A. Sridhar, X. Cheng, T. Ou, Y. Bisk, D. Fried, et al. WebArena:
+   A Realistic Web Environment for Building Autonomous Agents. arXiv preprint arXiv:2307.13854,
+   2023. URL https://arxiv.org/abs/2307.13854.
+
+X. Zhou, H. Zhao, Y. Cheng, Y. Cao, G. Liang, G. Liu, W. Liu, Y. Xu, and J. Zhao. ElecBench: a Power
+  Dispatch Evaluation Benchmark for Large Language Models. arXiv preprint arXiv:2407.05365,
+  2024. URL https://arxiv.org/abs/2407.05365.
+
+X. Zhou, X. Wang, Y. He, Y. Wu, R. Zou, Y. Cheng, Y. Xie, W. Liu, H. Zhao, Y. Xu, et al. EngiBench: A
+  Benchmark for Evaluating Large Language Models on Engineering Problem Solving. arXiv preprint
+  arXiv:2509.17677, 2025. URL https://arxiv.org/abs/2509.17677.
+
+
+
+A. Evaluation Configuration
+Table 4 lists the settings behind every result in section 5. All 14 models are served through one model
+proxy, the only endpoint the agent container can reach, which pins each model’s highest reasoning
+setting in every harness. Each model and harness pair runs every task three times with a 6-hour agent
+budget per run. After the agent exits, Claude Opus 5.5 judges the rubric items and co-authored tasks
+are scored by their frozen executable graders outside the agent container (section 5.1).
+
+
+
+
+                                                                                                        18
+                                               PLE: Physical-Engineering’s Last Exam
+
+
+
+Table 4 | Evaluation configuration for all results in section 5.
+
+  Setting                                Value
+
+  Agent models                           14 models: claude-opus-5-5, claude-opus-5, claude-sonnet-5-5,
+                                         claude-fable-5, gpt-6-astra, gemini-4-argon, gemini-3.8-flash,
+                                         gemini-3.1-pro-preview, grok-4.7, glm-5.2, qwen3-coder-480b,
+                                         minimax-m2, kimi-k2-thinking, llama-4-maverick; all served through one
+                                         model proxy
+  Harnesses                              Antigravity 1.3.3, Claude Code 2.1.296, Codex 0.162.1, Hermes 0.22.2, OpenCode
+                                         2.0.26, OpenHands 1.54.0, Pi 1.1.0, Grok Build 1.0.52
+  Reasoning effort                       each model’s highest reasoning setting (Qwen3 Coder 480B and Llama 4 Maverick
+                                         have none)
+  Network during agent phase             no-internet
+  Agent budget                           6 hours (21,600 s) of agent time per run
+  Runs per task, model & harness         3
+  Rubric judge                           claude-opus-5-5 for every model, reads the deliverable file
+  Co-authored grading                    frozen executable grader, eq. (1), outside the agent container
+
+
+
+B. Results for Every Model and Harness
+Table 5 gives the mean score of every model and harness pair on all 85 tasks; the model and harness
+comparisons in section 5 are drawn from it.
+
+Table 5 | Mean score in percent of every model (harness) pair (three runs each) on all 85 tasks (best
+harness per model in bold). Rubric items are judged by Claude Opus 5.5, and co-authored tasks
+are scored with eq. (1). Table 3 breaks down the Claude Opus 5.5 row by curation approach and
+discipline.
+
+                        Model                     Agy       CC      Cdx      Hrm        OC      OH           Pi
+
+                        Claude Opus 5.5          48.4     50.6     49.3     48.6       47.4   49.9     47.3
+                        GPT 6 Astra                                48.3
+                        Claude Sonnet 5.5        45.2     43.6     42.7     43.7       42.3   42.2     43.5
+                        Gemini 4 Argon           41.7     43.2     40.3     41.1       38.4   31.1     40.2
+                        Claude Opus 5            42.6     40.8     38.8     39.6       39.8   41.9     40.4
+                        Claude Fable 5           33.8     34.9     34.7     32.8       34.5   33.4     33.0
+                                   †
+                        Grok 4.7                                     32.0 in Grok Build
+                        Gemini 3.8 Flash         26.4     28.2     27.6     17.8       26.0   27.6     26.9
+                        GLM 5.2                  23.0     22.3     25.3     23.9       24.4   22.9     23.8
+                        Gemini 3.1 Pro           13.7     14.1     14.1     14.2       13.3   14.0     13.6
+                        Qwen3 Coder 480B           4.5      5.6      4.4      6.2       4.1    5.7      4.3
+                        Kimi K2 Thinking           3.5      4.4      3.0      5.2       5.9    4.7      4.2
+                        MiniMax M2                 3.7      5.3      4.4      5.3       3.9    4.5      4.7
+                        Llama 4 Maverick           0.1      0.4      0.0      0.1       0.0    0.7      0.7
+                     Agy = Antigravity; CC = Claude Code; Cdx = Codex; Hrm = Hermes; OC = OpenCode;
+                     OH = OpenHands. Dashes: not run. † Grok 4.7 runs only in its own harness, Grok Build.
+
+
+
+
+                                                                                                                          19
+                                                                                   PLE: Physical-Engineering’s Last Exam
+
+
+
+C. Expert Seed Nomination Interface
+To ensure that every co-authored task in PLE originates from an authentic, economically valuable
+engineering problem rather than a synthetic prompt, practising physical engineers nominate seed
+tasks through our web-based Task Nomination Interface (fig. 9). Rather than writing a free-form
+prompt, the nominating engineer fills out six structured specification fields:
+
+1. Situation: Realistic engineering background, project context, and operational persona for the
+   assignment.
+2. Inputs: High-level description of the starting project assets the engineer would expect in the
+   workspace (e.g. CAD/BIM models, schedules, geotechnical or weather data).
+3. Goal: Quantifiable engineering target or economic optimisation objective (e.g. minimising installed
+   material cost, peak load, or routing length).
+4. Constraints: Governing building codes, physical feasibility boundaries, safety limits, and hardware
+   compatibility rules.
+5. Verification: High-level specification of how an automated deterministic script, simulator, or rubric
+   should evaluate the submitted deliverable.
+6. Expected Output: Exact production deliverable formats required from the solver agent (e.g. XLSX
+   schedules, DXF drawings, IFC4 BIM models).
+
+Once submitted, this structured nomination serves as the Expert Seed Prompt (Stage 1 in fig. 4) that
+guides the Task Creator agent’s deep research, multi-format environment construction, and executable
+verifier synthesis.
+
+                  PLE TASK NOMINATION INTERFACE — EXPERT SEED PROMPT
+
+
+   PROPOSE NEW BENCHMARK TASK
+   Specify the six structured seed fields below (illustrated with the LV Cable Sizing nomination):
+
+
+      1. SITUATION                                                                                              2. INPUTS
+     Realistic engineering background, context, and operational persona:                                        Assets provided in the starting workspace (CAD/BIM, data, schedules):
+
+      “Act as the lead electrical engineer for a naval support facility. Size 32 low-voltage feeders and         “Single-line riser diagram (DXF), panel & motor load schedules (XLSX), geotechnical soil thermal
+      branch circuits (480 V / 208 V) across underground duct banks, cable trays, and indoor conduits to         resistivity report (PDF), owner criteria with superseded revision, and vendor cable catalog & price
+      issue the permit cable schedule.”                                                                          book.”
+
+
+
+      3. GOAL                                                                                                   4. CONSTRAINTS
+     Quantifiable engineering target or economic optimisation objective:                                        Hard physical boundaries, safety rules, and governing building codes:
+
+      “Minimise total installed conductor and conduit material cost ($) across all 32 circuits while satisfy-    “NEC & UFC 3-501-01 code limits, Neher–McGrath duct-bank mutual heating derating, ≤ 3%
+      ing all ampacity, thermal derating, voltage-drop, and equipment termination limits.”                       feeder / ≤ 5% total voltage drop, fire-pump locked-rotor drop, and max 5 cable sizes above
+                                                                                                                 #1 AWG.”
+
+
+
+      5. VERIFICATION                                                                                           6. EXPECTED OUTPUT
+     Deterministic verification script, test suite, or simulation engine:                                       Exact production deliverable files required from the solver agent:
+
+      “Python verifier checking 25 hard & 10 soft constraints per circuit, source-clause citation register       “Completed 32-circuit cable & conduit schedule workbook (XLSX), updated riser plan sheet (DXF),
+      accuracy, and installed package cost against the certified relaxation bound (eq. (1)).”                    and source-traced code requirement register (JSON).”
+
+
+
+
+                                                                                                                                                                                 SUBMIT SEED PROMPT →
+
+
+
+
+Figure 9 | Demonstration diagram of the PLE Task Nomination Interface used by practising physical
+engineers to author the Expert Seed Prompt (Stage 1 of fig. 4). Engineers specify the real-world
+engineering Situation, starting Inputs, quantifiable optimisation Goal, physical and code Constraints,
+deterministic Verification logic, and Expected Output deliverables (illustrated here with the LV Cable
+Sizing task).
+
+
+
+
+                                                                                                                                                                                                                       20
+

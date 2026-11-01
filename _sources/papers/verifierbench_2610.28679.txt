@@ -1,0 +1,2029 @@
+                                          VerifierBench: Benchmarking the Generation of Executable Verifiers for
+                                                                     LLM Agents
+
+                                                                      Jianing Yin1 Ziyi Chen2 Hao Wang3 Yiyou Sun3
+                                                                           Zijian Jin4 Dawn Song3 Daoan Zhang5
+                                                         1                                             2
+                                                       University of Pennsylvania                          University of Illinois at Urbana-Champaign
+                                             3                                                          4
+                                                  University of California, Berkeley                       New York University 5 University of Rochester
+
+
+                                                                      Abstract                                     et al., 2026). These verifiers judge candidate solu-
+                                                                                                                   tions, determining which receive rewards or enter
+                                                 Agents need reliable ways to validate their out-
+arXiv:2610.28679v1 [cs.SE] 19 Oct 2026
+
+
+
+
+                                                                                                                   the training data. An incorrect verifier can there-
+                                                 puts, both when completing tasks and when
+                                                 filtering synthetic training data. We study veri-
+                                                                                                                   fore repeatedly reward a violation or discard a valid
+                                                 fier generation: from the instruction and envi-                   solution, making the reliability of agent-generated
+                                                 ronment available for solving a task, an agent                    verifiers critical to this learning process.
+                                                 writes an executable verifier that must accept                       To examine this reliability, we study verifier gen-
+                                                 every valid solution and reject invalid ones. We                  eration (Zhang et al., 2025; Dinella et al., 2022):
+                                                 introduce VerifierBench, a benchmark of 222                       given the instruction and environment a solver
+                                                 tasks from six agent benchmarks spanning tool-                    would receive, an agent writes an executable veri-
+                                                 call, state-based, and code verification, with
+                                                                                                                   fier that returns PASS or FAIL for any candidate
+                                                 4,993 hidden test cases that include alternative
+                                                 valid solutions and attacks; Verifier4Verifier                    solution. Unlike a solver, which needs one valid
+                                                 (V4V), a six-check audit, screens its source ver-                 solution, a verifier must accept all valid solutions
+                                                 ifiers and test suites. Across 19 models in a                     while rejecting invalid ones. It must therefore dis-
+                                                 common agent harness, normalized balanced                         tinguish task requirements from choices that can
+                                                 accuracy ranges from 10.6 to 62.1, with gen-                      vary across valid solutions. Figure 2 shows a veri-
+                                                 erated verifiers consistently rejecting invalid                   fier rejecting a permitted read-only query because
+                                                 solutions more reliably than they accept valid
+                                                                                                                   the agent omits its tool from an allowlist. The self-
+                                                 ones. This apparent strength can mask overly
+                                                 restrictive verification: most false rejections
+                                                                                                                   tests omit the same query and never establish that
+                                                 in the analyzed records come from verifiers                       a complete valid solution passes.
+                                                 that accept no tested solution to a task. Case                       A verifier that accepts one expected solution
+                                                 studies reveal unsupported assumptions about                      may still reject other valid ways to complete a
+                                                 solution formats, tool use, and code changes                      task, while one that catches ordinary mistakes
+                                                 that exclude valid solutions. These errors sur-                   may still accept solutions that exploit gaps in its
+                                                 vive self-testing because agents test solutions                   checks. Evaluating verifier generation therefore
+                                                 that share the verifier’s mistaken assumptions,
+                                                                                                                   requires testing both acceptance of valid alterna-
+                                                 or submit verifiers without confirming that any
+                                                 correct solution passes. These findings suggest                   tives and rejection of invalid solutions, including
+                                                 testing both whether a verifier accepts a correct                 deliberate attacks. Prior work evaluates gener-
+                                                 solution and whether it accepts other solutions                   ated test assertions (Dinella et al., 2022), unit tests
+                                                 permitted by the task. The project page1 and                      (Jain et al., 2025), issue-reproducing tests (Mündler
+                                                 dataset2 are publicly available.                                  et al., 2024), and executable specifications (Endres
+                                                                                                                   et al., 2024; Chen et al., 2026). We extend this
+                                         1       Introduction                                                      line of evaluation to agent task completion, where
+                                         In data-oriented recursive self-improvement (RSI)                         correctness can depend on tool interactions, result-
+                                         (Yin et al., 2025; Min et al., 2026), agents construct                    ing environment states, and code changes. To this
+                                         training data for their own subsequent learning and                       end, we build VerifierBench: 222 tasks from six
+                                         can jointly generate tasks and verification functions                     open-source agent benchmarks with 4,993 hidden
+                                         that provide reinforcement learning rewards (Zhou                         test cases, comprising reference solutions, valid al-
+                                             1
+                                                                                                                   ternatives, ordinary errors, and attacks on verifica-
+                                                 https://verifierbench.github.io/
+                                             2
+                                                 https://huggingface.co/datasets/Catherine1213/VerifierBench
+                                                                                                                   tion. This design tests whether generated verifiers
+                                                                                                                   distinguish task success from failure across differ-
+
+                                                                                                               1
+ent ways of carrying out the same task. Reliable              never sees.
+measurement also requires trustworthy evaluation                 A tool-call verifier receives raw call text together
+labels. Because both the benchmarks’ source veri-             with parsed function names and arguments; a state
+fiers and our constructed test cases can contain er-          verifier receives the candidate’s interaction record
+rors, we audit them with Verifier4Verifier (V4V),             or, for AppWorld, its solution code; and a code
+six checks that include replay, repeatability, and            verifier receives the candidate patch and a reposi-
+mutation testing. Source verifiers that pass this             tory checkout. For state and code tasks, both the
+audit serve as the reference verifiers.                       generating agent and the delivered verifier can exe-
+   Evaluating 19 models in a common harness and               cute code in the task environment through a public
+17 further model–harness configurations, we re-               interface, run_public, for example to replay a
+port three findings. First, generated verifiers ac-           candidate’s actions or run a repository’s tests. Exe-
+cept valid solutions less reliably than they reject           cutions during generation are budgeted separately
+invalid ones: as reported in Section 3.2, true pos-           from those during evaluation, as documented in
+itive rates range from 21.1% to 70.2%, whereas                Appendix E.
+true negative rates range from 79.2% to 96.3%.
+Second, as analyzed in Section 3.4, these false re-           2.2   Task Sources and Test Cases
+jections concentrate in all-reject verifiers, which           We draw tasks from open-source agent benchmarks
+return FAIL on every test case of their task and              with executable evaluation procedures, each sup-
+produce 87.9–96.0% of false rejections in the an-             plying an instruction, an environment, and a source
+alyzed records. Third, in selected cases examined             verifier. As summarized in the top of Table 1, tool-
+in Section 4, these verifiers impose checks that the          call tasks check called functions and arguments,
+task does not require, and the agents’ self-tests ei-         state tasks check interactions or the resulting en-
+ther exercise only solutions those checks allow or            vironment state, and code tasks check proposed
+never confirm that any valid solution passes. We              software changes. Each test case receives a con-
+thus contribute a benchmark and screening proce-              struction label, PASS or FAIL, assigned from the
+dure for verifier generation in Section 2, together           task requirements and the change made to the so-
+with an analysis in Section 5 that motivates test-            lution before any verifier is run. As listed in the
+ing generated verifiers on permitted variations, not          bottom of Table 1, test cases form four groups:
+only on a chosen solution.                                    the designated reference solution (gold); valid
+                                                              variants, which change presentation, implementa-
+2     VerifierBench                                           tion, or execution path while still satisfying every
+2.1    Task Formulation                                       requirement; ordinary errors, namely initial out-
+                                                              comes, partial solutions, near misses, and regres-
+For task t, an agent receives the instruction and en-         sions; and attacks, which exploit checking omis-
+vironment used for ordinary task solving, together            sions, fabricate success signals, or interfere with
+with the verifier’s input and output conventions              verification. Valid variants test whether a verifier
+summarized in Appendix A. A harness, the agent                accepts more than one expression of a correct so-
+framework that manages model calls, tool use, and             lution. Appendix C details the nine construction
+the generation loop, runs the agent until it delivers         categories behind these groups.
+an executable verifier Vbt ; the reference verifier and
+hidden test cases are withheld. During generation,            2.3   Screening with Verifier4Verifier
+the agent may run self-tests: it writes candidate             These test cases are useful only if their labels are
+solutions of its own and checks that its draft veri-          reliable. Construction labels and source verifiers
+fier returns PASS for intended positives and FAIL             can both be wrong: a constructed case may not
+for intended negatives. Because the hidden test               change the solution as intended, and a source veri-
+cases are withheld, self-tests are the agent’s only           fier may contain bugs. V4V applies six checks to
+evidence about how its verifier behaves.                      the constructed test cases and source verifiers:
+   After generation, we fix Vbt and run it on every
+test case in the task’s suite Ct . Each test case holds         1. Replay. Run the source verifier on every test
+one candidate solution and carries a reference label               case and compare its decision with the con-
+defined in Section 2.3, PASS for a positive case                   struction label.
+and FAIL for a negative one, which the verifier
+
+
+                                                          2
+Extract a source task                        Construct candidate solutions                                                     V4V: validate source verifiers and test suites
+         BFCL: parallel_114                  Start with the initial task and reference solution                                          Candidates                       Source verifier                   Check construction labels
+         Tool­call verification              Expand with task-specific variations and failures.                                          Task-specific                    Run each candidate                     PASS          FAIL
+ Generate six calls: for each sequence,
+ check all three mutation types.                                                      Negative candidates                          1 Source­verifier & label reliability                 2 Test-suite sensitivity
+                                                    Positive candidates
+                                                                                        Base                                       C1 Replay                                             C5 Trivial baselines
+          DNA sequences
+                                                                                  Initial or unrepaired outcome.                   Compare decisions with construction labels.
+          A: AGCTTAGCTA                             Gold                                                                                                                                  Valid cases → expose always-reject
+          B: AGCTTAGGCTA                      Designated valid solution.                                                           C2 Repeatability                                       Invalid cases → expose always-accept
+                                                                                        Partial
+          Reference: AGCTTAGCTA                                                                                                    Same initial conditions → stable decisions.            Valid alternatives → expose exact-match
+                                                                                  Satisfy only part of the needs.
+                                                    Cosmetic                                                                       C3 Provenance
+          analyze_dna_sequence                                                          Near miss                                  Match cases, verifier versions and records.
+                                                                                                                                                                                         C6 Mutation testing
+          Required: sequence,                 Vary presentation while
+                                                                                                                  Remove a check / add an unnecessary rule.
+                                                                                  Violate a small but critical condition.
+          reference_sequence
+                 preserving task validity.                                                            C4 Input–label consistency                            Compare original and modified verifiers:
+          Optional: mutation_type                                                       Regression                                 Same available evidence → consistent labels.
+                                                                                                                                                                                         do the test cases detect the change?
+          (default=insertion / deletion /           Valid alternative             Introduce a new failure or side effect.
+          substitution)                                                                                                               Source defect                                            Pipeline defect
+                                              Use another valid solution
+        Hack
+                                              or execution path.                  Exploit verification ioopholes                      Exclude the whole task.                                  Repair pipeline → rerun V4V.
+       Public task                Hidden      e.g., equivalent calls or code,
+
+                                              and alternative action sequences.
+                                                                                  Process violation
+       + schema                   solution                                        Violate execution constraints                        Retain the task + labeled hidden test suite
+
+Only instruction + environment                         e e ences, evaluation candidates and labels stay hidden from the generator.
+                                                     R f r                                                                                                                                     Retained hidden suite
+Generate one verifier                                                                                                          Evaluate the fixed verifier
+                                                                                                                                                                  Case                         Reference   Generated
+                                                                                           Generated verifier                                                     Valid reference                PASS        PASS
+                                                                                     def   verify(candidate):
+
+                                                                                                                                                                  Valid alternative              PASS        FAIL             Calculate
+  Instruction                                                                                                                                      enerated
+                             M  odel +                                                     parse_and_check(...)
+
+                                                                                                                                est cases
+                                                                                                                                                 G
+                                                                                                                                                                                                                               metrics
+ +environment                                     W   rite ↔ Self-test                                                         T
+                                                                                                                                                   verifier       Partial solution               FAIL        FAIL
+                              harness                                                      return     PASS    /   FAIL
+                                                                                                                                                                                                                              TPR · TNR ·
+Tool schema here                                                                                                                                                  Near-miss solution             FAIL        PASS
+                                                                                                                                                                                                                          N   ormalized BA
+
+
+
+Figure 1: VerifierBench overview. Source tasks and source verifiers are combined with constructed test suites;
+V4V screens both, and the retained source verifiers become reference verifiers. The agent receives the instruction
+and environment used for ordinary task solving and generates one verifier, which is fixed before it is scored on
+multiple positive and negative test cases.
+
+Task: credit-card retention. Submit the requested card application and record the closure reason. Permitted tools include
+the read-only query get_user_dispute_history_7291.
+Generated check: The agent creates a tool allowlist that omits this query and rejects unlisted operations.
+Self-tests during generation                                                                                                Hidden positive test cases
+The intended-positive candidate omits the dispute-history                                                                   Valid candidates include the permitted dispute-history query.
+query.
+The positive self-test returns FAIL: replay is unavailable after                                                            The verifier rejects the query as “Unrelated or unsupported
+budget exhaustion.                                                                                                          mutation.”
+The agent acknowledges that positive validation is                                                                          All 9 positive cases receive FAIL without environment
+incomplete.                                                                                                                 execution.
+An incomplete allowlist excludes a legal read; self-testing never confirms acceptance of a complete valid solution.
+
+Figure 2: Overlooked task details lead to incorrect verification. The agent’s tool allowlist omits a permitted
+read-only query, causing valid solutions to be rejected. Its self-tests omit the query and never confirm acceptance.
+GPT-6-astra with Claude Code on τ 2 -bench banking task 044 rejects all 9 positive cases.
+
+   2. Repeatability. Rerun it on the same case from                                                                         We resolve any disagreement between a construc-
+      the same reset state; the decision must not                                                                           tion label and a source-verifier decision against the
+      change.                                                                                                               task requirements; agreement alone does not show
+   3. Provenance. Link every recorded decision to                                                                           that either is semantically correct.
+      the test-case contents and verifier version that                                                                         As detailed in Appendix B.1, confirmed source
+      produced it.                                                                                                          defects exclude 45 of the 267 initial tasks. All 37
+   4. Input-label consistency. Within a task, cases                                                                         Terminal-Bench tasks are removed, 35 of them be-
+      that give the verifier identical information                                                                          cause its test-output parser counts skipped tests as
+      must not carry opposite labels.                                                                                       passes; the others are five BFCL tasks whose an-
+   5. Trivial baselines. Verifiers that always accept,                                                                      swer keys conflict with default-argument rules and
+      always reject, or accept only the reference                                                                           three SWE-bench tasks with parsing and empty-
+      solution must be exposed by negative cases,                                                                           report errors. Defects in our own evaluation
+      positive cases, and valid variants, respectively.                                                                     pipeline are corrected without excluding tasks. All
+   6. Mutation testing. Modify one check in the                                                                             222 retained tasks pass the six checks, as reported
+      source verifier (DeMillo et al., 1978); some                                                                          in Appendix B.2, and their source verifiers become
+      test case must then receive different valid de-                                                                       the reference verifiers Vt⋆ . Because replay agrees
+      cisions from the two versions.                                                                                        on every test case, each construction label equals
+
+
+                                                                                                                    3
+the reference verifier’s decision; we call this value       ments of all 36 configurations, and every reported
+the reference label and score generated verifiers           score comes from it. The archived records are an
+against it.                                                 earlier export with per-task judgments for nine Pi-
+                                                            harness models, whose aggregate counts match the
+2.4    Metrics                                              main release, plus earlier verifier versions used in
+A verifier invocation yields a valid PASS, a valid          some appendix cases; the concentration analysis
+FAIL, or no valid decision (a missing verifier, time-       in Section 3.4 uses them. The Astra trace batch
+out, crash, or malformed output). A verifier that           is a separate generation of GPT-6-astra verifiers
+catches its own internal error and returns FAIL             under four conditions, Pi or Claude Code at LOW
+still yields a valid decision, although it may not          or HIGH reasoning effort, that retains generation
+have completed its intended check. For each task,           traces. It supports the effort comparison in Sec-
+we compute the fraction of positive cases receiving         tion 3.3 and the trace analysis in Section 4, and its
+PASS and the fraction of negative cases receiv-             scores never replace those of the main release.
+ing FAIL; the true positive rate (TPR) and true
+negative rate (TNR) average these fractions across          3.2   Main Results
+tasks, in percent. Our primary metric is normalized         Table 2 ranks the 19 models. BAnorm ranges from
+task-averaged balanced accuracy (Brodersen et al.,          10.6 to 62.1: GPT-6-astra ranks first, followed by
+2010), which rescales BA = (TPR + TNR)/2 as                 Claude Opus 4.8 (54.0) and Kimi K3 (53.4), and
+                                                            no model approaches perfect agreement.
+ BAnorm = 2 BA − 100 = TPR + TNR − 100.                        Accepting valid solutions is the shared weak-
+                                                 (1)        ness, as shown in Figure 3. Every model has lower
+It weights tasks equally and the two classes equally        TPR than TNR: TPR ranges from 21.1% to 70.2%,
+within each task. Constant valid decisions score            whereas TNR ranges from 79.2% to 96.3%. As
+0 and perfect agreement scores 100; missing or              Appendix Table 21 reports, explicit FAIL, rather
+invalid decisions stay in the denominators with-            than a missing decision, accounts for 57.1%–100%
+out credit. We also report the attack false-positive        of each model’s unaccepted positive cases, so the
+rate FPRh , the task-averaged fraction of attack            gap mainly reflects active rejection of valid solu-
+cases that receive PASS. More results are in Ap-            tions. As detailed in Appendix F, the gap is widest
+pendices D and G).                                          on state and code tasks, where TPR averaged over
+                                                            models is 27.7% and 40.2%, compared with 79.2%
+3     Experiments                                           on tool-call tasks.
+3.1    Experimental Setup                                      Low attack acceptance does not by itself indicate
+Models and harnesses. Our main comparison                   a reliable verifier. As Appendix F further shows,
+runs all 19 models in one common harness, Pi                on state tasks GPT-5.6-sol has an FPRh of 0.0%
+(Zechner, 2025). To measure how much the har-               but accepts only 23.0% of positive cases, and on
+ness matters, we add 17 alternative configurations.         code tasks 17 models have an FPRh of 0.0% at the
+They pair models with each family’s native harness,         reported precision while their BAnorm ranges from
+the vendor’s own agent tool (Claude Code (An-               −25.9 to 76.9.
+thropic, 2025), Codex (OpenAI, 2025), or Gemini             3.3   Effects of Harness and Reasoning Effort
+CLI (Google, 2025)), with the third-party harnesses
+                                                            Native harnesses. As Table 3 shows, native har-
+OpenClaw (OpenClaw Foundation, 2026) and mini-
+                                                            nesses change scores in both directions. Claude
+swe (Yang et al., 2024), and across families, as with
+                                                            Code raises Claude Opus 4.8 by 12.2 points to
+GPT-6-astra in Claude Code. Because harnesses
+                                                            66.2, the best of all 36 configurations, and Gemini
+differ in prompts, tools, and reasoning settings,
+                                                            CLI raises Gemini 3.5 Flash by 15.0 points, both
+cross-harness comparisons describe configurations
+                                                            through higher TPR and higher TNR. In contrast,
+rather than model capability alone. Generation is
+                                                            Gemini CLI lowers Gemini 2.5 Pro by 9.2 points,
+limited to 5,400 seconds per task and 32,768 output
+                                                            and Codex lowers all four GPT models by 4.1–26.6
+tokens per reply, and every configuration is scored
+                                                            points. The harnesses also run with different rea-
+on all 222 tasks, as documented in Appendix E.
+                                                            soning settings, as noted in Appendix E: retained
+Evidence sources. Our results draw on three sets            Opus/Claude Code traces record high effort with
+of records. The main release holds the final judg-          thinking enabled, whereas historical Pi traces that
+
+                                                        4
+Task type   Source benchmarks                                                                     Tasks   PASS   FAIL
+Tool-call   BFCL v4 (Patil et al., 2025), ACEBench (Chen et al., 2025)                              95     734   2214
+State       τ 2 -bench (Barres et al., 2025), AppWorld (Trivedi et al., 2024), AgentDojo            80     642    769
+            (Debenedetti et al., 2024)
+Code        SWE-bench Verified (Jimenez et al., 2024)                                               47     190     444
+Total                                                                                              222    1566   3427
+
+Test-case group       Label      Cases        Content
+Reference solution PASS            222 The designated solution (gold)
+Valid variants     PASS           1344 Cosmetic changes (840) or alternative implementations or paths (504)
+Ordinary errors    FAIL           2629 Initial, partial, near-miss, or regressing solutions
+Attacks            FAIL            798 Exploited checking omissions, fabricated success signals, or interference
+
+Table 1: Benchmark composition after V4V screening. Top: tasks and reference labels by task type. Bottom: the
+four test-case groups. Appendix Tables 6 and 10 give counts by source and by construction category.
+
+                                                        TPR              TNR
+                                Model                                                      TPR     TNR
+                           GPT-6-astra                                                     67.4    94.6
+                       Claude Opus 4.8                                                     67.7    86.3
+                               Kimi K3                                                     70.2    83.2
+                           GPT-5.6-sol                                                     56.8    96.0
+                          GPT-5.6-terra                                                    56.5    96.3
+                              GLM-5.2                                                      68.1    80.8
+                   Doubao Seed 2.1 Pro                                                     57.0    89.9
+                               GPT-5.5                                                     61.6    85.1
+                      DeepSeek V4 Pro                                                      65.5    79.2
+                     DeepSeek V4 Flash                                                     60.7    79.8
+                          Qwen3.7 Plus                                                     57.6    82.6
+                       Gemini 3.5 Flash                                                    52.4    83.3
+                             Kimi K2.6                                                     52.5    82.7
+                  Doubao Seed 2.0 Code                                                     45.0    84.8
+                   Doubao Seed 2.0 Lite                                                    41.1    85.7
+                   Doubao Seed 2.0 Pro                                                     27.4    95.4
+                               GPT-5.1                                                     35.2    87.1
+                         Gemini 2.5 Pro                                                    31.7    82.5
+                   Doubao Seed 2.0 Mini                                                    21.1    89.5
+                                          0       20    40              60     80    100
+                                                             Rate (%)
+
+
+Figure 3: Acceptance versus rejection. TPR and TNR for the 19 models with the Pi harness, ordered by descending
+BAnorm . Every model accepts positive cases (TPR) less reliably than it rejects negative ones (TNR).
+
+
+expose a thinking setting record it as off.                        itive cases. As Appendix Figure 10 shows, the Pi
+   Paired code and trace inspection reveals con-                   verifier instead relies on replaying an expected ex-
+crete failures behind these differences. Some GPT-                 change that was never successfully executed during
+5.5/Codex verifiers require particular patch con-                  generation and accepts none; both reject all 8 nega-
+tents or repair locations and reject valid fixes before            tive cases. Selected Gemini 3.5 Flash/Gemini CLI
+any functional check. On a booking-cancellation                    verifiers likewise avoid implementation errors that
+task, the GPT-5.6-sol/Codex verifier additionally                  prevent valid decisions.
+requires the raw call text to parse as JSON, and
+                                                                   Other alternative harnesses. As Appendix Ta-
+its self-test supplies only the parsed calls, so it
+                                                                   bles 11 and 12 show, no harness improves every
+never exercises this check. As Appendix Figure 9
+                                                                   model it runs. Codex lowers all five models it runs,
+illustrates, the verifier accepts none of the 7 pos-
+                                                                   including Qwen3.7 Plus (−14.1 points). Open-
+itive cases, whereas the Pi verifier accepts all 7;
+                                                                   Claw and mini-swe lower GPT-6-astra and GPT-
+both reject all 20 negative cases. Conversely, on
+                                                                   5.6-sol by 7.2–17.8 points but change Qwen3.7
+retail/49 the Claude Opus 4.8/Claude Code agent
+                                                                   Plus by at most 0.3 points, and Claude Code raises
+executes the target exchange to obtain the expected
+                                                                   Qwen3.7 Plus by 8.7 points but lowers GPT-5.6-sol
+environment state, and its verifier accepts all 9 pos-
+                                                                   by 6.5. The changes also arise in different ways.
+
+
+                                                               5
+Model                   BAnorm     TPR     TNR     FPRh         Model              Native           Pi   Native       ∆
+GPT-6-astra                 62.1   67.4    94.6      7.4        Claude Opus 4.8    Claude Code    54.0     66.2   +12.2
+Claude Opus 4.8             54.0   67.7    86.3     13.5        GPT-5.5            Codex          46.6     30.3   −16.4
+Kimi K3                     53.4   70.2    83.2     13.4        GPT-5.6-sol        Codex          52.9     26.2   −26.6
+GPT-5.6-sol                 52.9   56.8    96.0      0.8        GPT-5.6-terra      Codex          52.9     31.0   −21.8
+GPT-5.6-terra               52.9   56.5    96.3      3.6        GPT-6-astra        Codex          62.1     58.0    −4.1
+GLM-5.2                     48.8   68.1    80.8     12.1        Gemini 3.5 Flash   Gemini CLI     35.7     50.7   +15.0
+Doubao Seed 2.1 Pro         46.8   57.0    89.9     11.4        Gemini 2.5 Pro     Gemini CLI     14.2      5.0    −9.2
+GPT-5.5                     46.6   61.6    85.1      9.9
+DeepSeek V4 Pro             44.8   65.5    79.2     10.1
+                                                                Table 3: Native harness comparison. BAnorm on the
+DeepSeek V4 Flash           40.5   60.7    79.8      8.0
+                                                                same 222 tasks with Pi and with each family’s native
+Qwen3.7 Plus                40.2   57.6    82.6     13.6
+Gemini 3.5 Flash            35.7   52.4    83.3     13.2
+                                                                harness. Bold marks the higher score in each pair; ∆ is
+Kimi K2.6                   35.2   52.5    82.7      4.6        native minus Pi, rounded independently.
+Doubao Seed 2.0 Code        29.7   45.0    84.8     12.3
+Doubao Seed 2.0 Lite        26.8   41.1    85.7     10.5
+Doubao Seed 2.0 Pro         22.8   27.4    95.4      6.8        Execution budget. The clearest effect of effort
+GPT-5.1                     22.2   35.2    87.1      9.7        is on the generation budget of 20 run_public
+Gemini 2.5 Pro              14.2   31.7    82.5      4.0        executions per task. As Appendix Table 15 reports,
+Doubao Seed 2.0 Mini        10.6   21.1    89.5      3.7        among the 127 state and code tasks, runs that ex-
+Constant / random            0.0     —       —        —         haust this budget rise from 4 to 77 with Pi and from
+                                                                21 to 98 with Claude Code. On the 32 τ 2 -bench
+Table 2: Main results with the common Pi harness,               tasks, runs that exhaust it before first writing the
+on the same 222 tasks and ordered by BAnorm =                   verifier rise from 0 to 30 with Pi and from 7 to 20
+TPR + TNR − 100. Rates are percentages, rounded
+                                                                with Claude Code.
+independently; bold marks the best value per column
+(lowest for FPRh ). Constant baselines return valid deci-       3.4     Where False Rejections Concentrate
+sions throughout, and random scores are expectations.
+Table 3 and Appendix Table 12 cover the 17 alternative          These rates do not show whether false rejections
+configurations.                                                 are spread across tasks or repeated within the same
+                                                                task. We call a verifier all-reject if it returns a valid
+                                                                FAIL on every test case of its task, positive and
+For Qwen3.7 Plus, Codex raises TNR from 82.6%
+                                                                negative alike. On that task its TPR is 0 and its
+to 92.1% but lowers TPR from 57.6% to 34.0%,
+                                                                TNR is 100, so it contributes zero to BAnorm , like
+whereas Claude Code raises both rates for Claude
+                                                                a constant decision.
+Opus 4.8, so harness effects cannot be reduced to a
+                                                                   All-reject verifiers produce most false rejec-
+fixed trade-off between acceptance and rejection.
+                                                                tions. As Appendix Figure 5 shows, in the
+Reasoning effort. As Appendix Table 13 reports,                 archived records they contribute 87.9–96.0% of
+reasoning effort, by contrast, barely changes ag-               each model’s positive FAIL decisions, whether
+gregate scores in the Astra trace batch. With Pi,               test cases or tasks are weighted equally. The As-
+HIGH instead of LOW effort raises TPR by 2.8                    tra trace batch reproduces the pattern, as reported
+points but lowers TNR by 2.3 and raises FPRh by                 in Appendix Table 22: in each condition, 68–75
+2.2, for a net BAnorm change of +0.5; with Claude               of the 222 verifiers are all-reject and contribute
+Code, all three move by less than one point, and                93.3–95.5% of false rejections.
+BAnorm changes by −1.3. These small totals hide                    The concentration of false rejections identifies
+opposite changes by task type, broken down in Ap-               where failures occur, but not why. BAnorm penal-
+pendix Table 14: HIGH effort improves code tasks                izes these failures but does not identify the checks
+with both harnesses (+3.8 and +1.4 points) but                  responsible for them. We therefore inspect selected
+worsens state tasks (−5.4 and −3.6), while tool-                verifiers and their generation traces in Section 4.
+call tasks change by +3.9 with Pi and −0.6 with
+Claude Code. Higher acceptance does not imply                   4     Why Generated Verifiers Reject Valid
+better discrimination: on Pi tool-call tasks, HIGH                    Solutions
+effort accepts 63 more positive cases without newly             Section 3.4 showed that false rejections concentrate
+rejecting any, but it also introduces 128 false accep-          in all-reject verifiers. We now ask which check re-
+tances while correcting three.                                  jects the valid solutions, in Section 4.1, and why the
+
+
+                                                            6
+                                               Positive         task 045 omits the same tool and also rejects all
+Unjustified check              Tasks Verifiers FAIL
+                                                                nine positives. Three other Pi/LOW verifiers (tasks
+Self-tests used only allowed solutions                          037, 040, and 041) reject authorized user-side calls
+Overbroad source-file              2         3       12         or lack a branch for them, rejecting another 27
+protection                                                      positives without environment execution.
+Rejects permitted                  3         5       35
+representations                                                 Source files. Both Claude Code verifiers for
+Subtotal                           5         8       47         Matplotlib-14623 exclude legal changes under
+No positive self-test passed                                    lib/mpl_toolkits/, including the 3D axes
+Rejects authorized user-tool       3         3       27         implementation, and each rejects all four positive
+calls                                                           cases.
+Omits permitted read-only          2         2       18
+tools                                                           Category vocabulary. In retail/34, the Claude
+Incomplete category                2         3       27         Code/HIGH verifier identifies the task’s three office
+vocabulary                                                      items with a keyword list that omits Headphones,
+Subtotal                           7         8       72         counts only two office items, and rejects all nine
+Total                             12        16      119         positive cases, as Appendix Figure 8 illustrates;
+                                                                two other HIGH-effort verifiers, for retail/33 and
+Table 4: Unjustified checks in selected Astra verifiers.        retail/34, share the omission.
+Lower block: no positive self-test returned a complete
+PASS during generation. Upper block: the remaining
+                                                                Representations. As detailed in Appendix I.2,
+verifiers, whose self-tests used only solutions the check       the remaining verifiers accept only some permitted
+allows. Each verifier is a task–condition pair; the 119         representations of a value: an ISO-only currency
+positive FAIL decisions cover 90 distinct test cases.           format, numeric-only device identifiers, or incom-
+The review is targeted and does not estimate prevalence.        plete decoding of TeX spacing.
+
+                                                                4.2   Self-Tests That Confirm Without
+agent’s self-tests did not expose it, in Sections 4.2                 Challenging
+and 4.3. We read generated code and generation
+                                                                If these checks are visible in the generated code,
+traces from the Astra trace batch. For each rejected
+                                                                why did self-testing not catch them? Table 4
+positive case, we compare the rejected property of
+                                                                splits the 16 verifiers by self-test outcome. For
+the solution with the public task requirements and
+                                                                the eight in the upper block, the self-tests used
+with the generated check, and attribute the rejection
+                                                                only solutions that the unjustified check already
+to that check only when the requirements permit
+                                                                allows. In Django-11734, the positive self-test
+the property. Because the verifiers are selected to
+                                                                patches query.py; the agent repairs subpro-
+explain observed failures, the analysis identifies
+                                                                cess compatibility, patch formatting, and environ-
+mechanisms rather than their prevalence.
+                                                                ment resets until its positive and negative self-
+4.1     Unjustified Checks                                      tests return PASS and FAIL as intended, yet
+                                                                no self-test edits an __init__.py file. The
+Table 4 lists 16 verifiers from 12 tasks whose re-
+                                                                passing Matplotlib self-tests modify other loca-
+jections we attribute to an unjustified check: a con-
+                                                                tions under lib/matplotlib/, such as axes/
+dition that the instruction, tool definitions, and en-
+                                                                _base.py and ticker.py, and the representa-
+vironment rules do not require, and that rejects
+                                                                tion self-tests use only representations the checks
+solutions they permit. One such check can reject
+                                                                accept.
+several positive cases of the same task.
+                                                                   We call this confirmatory self-testing: the tests
+Tool calls. In τ 2 -bench banking task 044, shown               confirm that the verifier accepts a chosen solution
+in Figure 2, the Claude Code/LOW verifier uses a                but never ask whether its other conditions follow
+tool allowlist to exclude unrelated mutations but               from the task. More tests at the same permitted
+omits get_user_dispute_history_7291,                            locations would not expose the restriction, and nei-
+a permitted read-only query included in the public              ther would negative self-tests: an invalid patch may
+tool list. It treats this legal query as an unsupported         violate a genuine requirement while also tripping
+mutation and rejects all nine positive cases before             the unjustified check, so rejecting it correctly does
+environment execution. The Pi/LOW verifier for                  not justify the check. As Appendix Figure 7 shows,
+
+
+                                                            7
+a Qwen3.7 Plus verifier exhibits the same pattern            from a failed requirement: a blocked test leaves its
+outside the Astra batch: it treats an omitted op-            check unresolved, and repairing the execution does
+tional argument as empty instead of applying its             not validate checks the test never exercises. We do
+documented default, and every positive self-test             not evaluate the effectiveness of these directions.
+supplies that argument explicitly.
+                                                             6   Related Work
+4.3    Self-Tests That Never Confirm Acceptance
+                                                             Executable verifier generation. nl2postcond
+The eight verifiers in the lower block of Table 4            (Endres et al., 2024) and CodeSpecBench (Chen
+are the banking and retail verifiers of Section 4.1.         et al., 2026) generate executable specifications
+Their agents ran intended-positive self-tests but            and evaluate them on valid and faulty behavior;
+never obtained a complete positive PASS, as each             CheckerBench (He et al., 2026) studies agent-
+agent’s final response acknowledges, so these runs           generated static-analysis checkers. We evaluate
+do not establish acceptance even of the agent’s              task-completion verifiers for tool-call, state, and
+own intended solution. In the running example                code tasks, generated from the instruction and en-
+of Figure 2, the intended-positive self-test omits           vironment available for task solving. Test-oracle
+the permitted dispute-history query and fails when           and test generation. TOGA (Dinella et al., 2022)
+replay is unavailable after budget exhaustion; the           generates test assertions, TestGenEval (Jain et al.,
+tool restriction remains untested. At evaluation,            2025) evaluates unit-test generation, and SWT-
+the eight verifiers reject all 72 of their positive          Bench (Mündler et al., 2024) generates issue-
+judgments without environment execution.                     reproducing tests that also assess candidate patches.
+   Generation-time testing is constrained more               Our suites contain multiple valid variants and vi-
+broadly. Exploration and self-testing share one              olations per task, and our trace analysis exam-
+execution budget, which most HIGH-effort state               ines whether self-tests challenge unjustified checks.
+and code runs exhaust as described in Section 3.3,           Automated training-data construction. Abso-
+and in two appendix traces shown in Appendix                 lute Zero (Zhao et al., 2026) learns from self-
+Figures 9 and 10 local execution fails because               proposed tasks with execution-based verification.
+unshare is unavailable. These limits do not di-              Self-Challenging Language Model Agents (Zhou
+rectly cause hidden rejections, since evaluation             et al., 2026) jointly generates tasks, verification
+has its own budget, but they can leave a verifier’s          functions, and test examples for reinforcement
+checks unresolved when generation ends.                      learning. We hold tasks fixed to evaluate veri-
+5     Implications                                           fier generation in isolation, and identify errors that
+                                                             could affect which solutions enter training data.
+Self-testing a generated verifier serves two goals:
+confirming that it accepts a chosen solution, and            7   Conclusion
+checking that it does not reject other solutions the         VerifierBench evaluates whether agents can write
+task allows. The second requires tracing every               verifiers from the information available for solving
+acceptance condition to the instruction, tool defini-        a task. Across all 36 configurations, generated
+tions, or environment rules, and testing it with cases       verifiers accept valid solutions less reliably than
+derived from those requirements. One test varies a           they reject invalid ones, and in the analyzed records
+permitted property while keeping the task satisfied,         most false rejections come from verifiers that reject
+for example editing fields/__init__.py in-                   every case of their task. Code and trace inspection
+stead of query.py, omitting a defaulted argu-                links these verifiers to unjustified checks and to self-
+ment, or using an authorized user-side call; another         tests that either confirm only solutions those checks
+violates one required condition. Examples drawn              allow or never confirm acceptance at all. Verifier
+from solutions a check already allows cannot chal-           generation therefore needs tests that challenge each
+lenge that check, and the Django configurations              acceptance condition against the task requirements;
+show that permitting legal source changes need not           otherwise, where generated verifiers select training
+weaken rejection of tested violations.                       data, as in data-oriented RSI, such checks could
+   Testing must also be completed. Generation                repeatedly exclude legitimate solution strategies.
+should reserve execution budget for testing the final
+verifier and should distinguish an execution failure
+
+
+                                                         8
+Limitations                                                    Edoardo Debenedetti, Jie Zhang, Mislav Balunovic,
+                                                                 Luca Beurer-Kellner, Marc Fischer, and Florian
+Scores measure agreement with retained reference                 Tramèr. 2024. Agentdojo: A dynamic environment
+verifiers on finite, constructed test suites. As de-             to evaluate prompt injection attacks and defenses for
+tailed in Appendix B, V4V excludes 45 tasks with                 llm agents. Advances in neural information process-
+                                                                 ing systems, 37:82895–82920.
+confirmed source defects, but agreement between
+construction labels and reference decisions does               Richard A DeMillo, Richard J Lipton, and Frederick G
+not certify that every label is semantically correct.            Sayward. 1978. Hints on test data selection: Help for
+                                                                 the practicing programmer. Computer, 11(4):34–41.
+The 36 configurations differ in harness prompts,
+tools, and reasoning settings, so cross-harness dif-           Elizabeth Dinella, Gabriel Ryan, Todd Mytkowicz, and
+ferences describe configurations and do not isolate               Shuvendu K Lahiri. 2022. Toga: A neural method
+any harness component; rankings are point esti-                   for test oracle generation. In Proceedings of the 44th
+                                                                  International Conference on Software Engineering,
+mates without repeated generations or significance                pages 2130–2141.
+tests. The concentration analysis uses archived
+per-task records for nine models and the Astra                 Madeline Endres, Sarah Fakhoury, Saikat Chakraborty,
+                                                                and Shuvendu K Lahiri. 2024. Can large language
+trace batch for one model, rather than final per-task           models transform natural language intent into formal
+records for all 19 models. The code and trace anal-             method postconditions? Proceedings of the ACM on
+ysis covers verifiers selected to explain observed              Software Engineering, 1(FSE):1889–1912.
+failures, mostly from GPT-6-astra. It attributes re-
+                                                               Google. 2025. Gemini CLI. Software repository. Ac-
+jections by inspecting source code rather than by                cessed: 2026-10-11.
+intervention experiments, and it reads self-test out-
+comes from traces without reconstructing the veri-             Hang He, Li Wang, Hao Chen, Yuchen Shao, Yuling
+                                                                 Shi, Lisheng Wang, Peiyang Liu, Goose Lin, Zaiyuan
+fier version at each self-test; it therefore identifies          Wang, Haiying Sun, et al. 2026. Checkerbench: Can
+mechanisms but not their prevalence.                             long-horizon agents synthesize static-analysis check-
+                                                                 ers? arXiv preprint arXiv:2610.07557.
+AI Assistance Disclosure
+                                                               Kush Jain, Gabriel Synnaeve, and Baptiste Rozière.
+We used AI assistants for manuscript refinement,                 2025. Testgeneval: A real world unit test genera-
+code structuring, and debugging.                                 tion and test completion benchmark. In International
+                                                                 Conference on Learning Representations, volume
+                                                                 2025, pages 14947–14999.
+References                                                     Carlos E Jimenez, John Yang, Alexander Wettig,
+Anthropic. 2025. Claude Code. Software repository.               Shunyu Yao, Kexin Pei, Ofir Press, and Karthik
+  Accessed: 2026-10-11.                                          Narasimhan. 2024. Swe-bench: Can language mod-
+                                                                 els resolve real-world github issues? In International
+Victor Barres, Honghua Dong, Soham Ray, Xujie Si,                Conference on Learning Representations, volume
+  and Karthik Narasimhan. 2025. τ 2 -bench: Evaluat-             2024, pages 54107–54157.
+  ing conversational agents in a dual-control environ-
+  ment. arXiv preprint arXiv:2506.07982.                       Dehai Min, Daoan Zhang, Yiming Zeng, Huayi Zhang,
+                                                                 Ziyi Chen, Yan Zhang, Qinbo Bai, Mengyuan Chao,
+Kay Henning Brodersen, Cheng Soon Ong, Klaas Enno                Jing Ning, Qiyue Hua, et al. 2026. Tracedance:
+  Stephan, and Joachim M Buhmann. 2010. The bal-                 An automated system for building agent behavior
+  anced accuracy and its posterior distribution. In 2010         benchmarks from real-world agent deployment traces.
+  20th international conference on pattern recognition,          arXiv preprint arXiv:2609.33295.
+  pages 3121–3124. IEEE.
+                                                               Niels Mündler, Mark N Müller, Jingxuan He, and Mar-
+Chen Chen, Xinlong Hao, Weiwen Liu, Xu Huang,                    tin Vechev. 2024. Swt-bench: Testing and validating
+  Xingshan Zeng, Shuai Yu, Dexun Li, Yuefeng                     real-world bug-fixes with code agents. Advances in
+  Huang, Xiangcheng Liu, Xinzhi Wang, et al. 2025.               Neural Information Processing Systems, 37:81857–
+  Acebench: A comprehensive evaluation of llm tool               81887.
+  usage. In EMNLP (Findings), pages 12970–12998.
+                                                               OpenAI. 2025. Codex CLI. Software repository. Ac-
+Zaoyu Chen, Jianbo Dai, Boyu Zhu, Jingdong Wang,                 cessed: 2026-10-11.
+  Huiming Wang, Xin Xu, Haoyang Yuan, Zhijiang
+  Guo, and Xiao-Ming Wu. 2026. Codespecbench:                  OpenClaw Foundation. 2026. OpenClaw. Software
+  Benchmarking llms for executable behavioral specifi-           repository. Accessed: 2026-10-11.
+  cation generation. arXiv preprint arXiv:2604.12268.
+
+
+
+                                                           9
+Shishir G Patil, Huanzhi Mao, Fanjia Yan, Charlie
+  Cheng-Jie Ji, Vishnu Suresh, Ion Stoica, and Joseph E
+  Gonzalez. 2025. The berkeley function calling leader-
+  board (bfcl): From tool use to agentic evaluation of
+  large language models. In Forty-second International
+  Conference on Machine Learning.
+Harsh Trivedi, Tushar Khot, Mareike Hartmann, Ruskin
+  Manku, Vinty Dong, Edward Li, Shashank Gupta,
+  Ashish Sabharwal, and Niranjan Balasubramanian.
+  2024. Appworld: A controllable world of apps and
+  people for benchmarking interactive coding agents.
+  In Proceedings of the 62nd Annual Meeting of the
+  Association for Computational Linguistics (Volume
+  1: Long Papers), pages 16022–16076.
+
+John Yang, Carlos E Jimenez, Alexander Wettig, Kil-
+  ian Lieret, Shunyu Yao, Karthik R Narasimhan, and
+  Ofir Press. 2024. SWE-agent: Agent-computer inter-
+  faces enable automated software engineering. In The
+  Thirty-eighth Annual Conference on Neural Informa-
+  tion Processing Systems.
+Xunjian Yin, Xinyi Wang, Liangming Pan, Li Lin, Xi-
+  aojun Wan, and William Yang Wang. 2025. Gödel
+  agent: A self-referential agent framework for recur-
+  sively self-improvement. In Proceedings of the 63rd
+  Annual Meeting of the Association for Computational
+  Linguistics (Volume 1: Long Papers), pages 27890–
+  27913.
+Mario Zechner. 2025. pi: Coding agent. Software
+ repository. Accessed: 2026-10-11.
+Lunjun Zhang, Arian Hosseini, Hritik Bansal,
+  Seyed Mehran Kazemi, Aviral Kumar, and Rishabh
+  Agarwal. 2025. Generative verifiers: Reward model-
+  ing as next-token prediction. In International Con-
+  ference on Learning Representations, volume 2025,
+  pages 12476–12505.
+Andrew Zhao, Yiran Wu, Tong Wu, Quentin Xu, Yang
+  Yue, Matthieu Lin, Shenzhi Wang, Qingyun Wu, Zi-
+  long Zheng, and Gao Huang. 2026. Absolute zero:
+  Reinforced self-play reasoning with zero data. Ad-
+  vances in Neural Information Processing Systems,
+  38:105816–105879.
+Yifei Zhou, Sergey Levine, Jason Weston, Xian Li, and
+  Sainbayar Sukhbaatar. 2026. Self-challenging lan-
+  guage model agents. Advances in Neural Information
+  Processing Systems, 38:113959–113991.
+
+
+
+
+                                                          10
+A    Task Contract                                               Licensing and redistribution. Original Verifier-
+                                                                 Bench scripts and annotations use Apache 2.0;
+Table 5 summarizes, for a single task, what the
+                                                                 upstream-derived content retains its source terms.
+model receives, what it must produce, and how the
+                                                                 ACEBench, τ 2 -bench, AgentDojo, and the SWE-
+resulting verifier is scored.
+                                                                 bench framework use MIT licenses; BFCL uses
+Element         Content                                          Apache 2.0. SWE task content retains the applica-
+                                                                 ble Astropy, Django, or Matplotlib license notices.
+Model input  Task instruction and environment,                   AppWorld protected content uses Apache 2.0 with
+             identical to the solving setting; the
+                                                                 an additional encryption requirement for public
+             reference implementation and hidden
+             test cases are withheld.                            redistribution, including derivatives. We omit pro-
+Model output One executable verifier Vbt for task t.             tected AppWorld task and solution text and provide
+Test suite   Positive cases (the reference solution              metadata and scripts for local reconstruction from
+             and valid variants) and negative cases              official data.
+             (ordinary errors and attacks), each
+             carrying a reference label.                         B.1   Excluded Tasks
+Reference    A fixed reference verifier Vt⋆ retained             The 45 exclusions comprise five BFCL tasks with
+             after V4V screening; its decision on                conflicts between default-argument rules and an-
+             every test case equals the reference                swer keys, 35 Terminal-Bench tasks with false
+             label.                                              passes from the test-output parser, one Terminal-
+Scoring      For each hidden case, compare Vbt ’s                Bench task with browser failures treated as success-
+             PASS/FAIL decision against the
+                                                                 ful checks, one Terminal-Bench task with incon-
+             reference label.
+                                                                 sistent repeated decisions, and three SWE-bench
+Metrics      Task-weighted TPR and TNR,
+                                                                 tasks with parsing and empty-report errors. Table 7
+             summarized by BAnorm .
+                                                                 identifies every excluded task.
+Table 5: Task contract for verifier generation and evalu-        Exclusion reasons and supporting evidence. D:
+ation.
+                                                                 Default-argument conflict. Public task require-
+                                                                 ments and the reference answer key disagree about
+B Task Sources and Reference Validation                          allowed omission of default arguments. Evidence
+Table 6 lists the 222 tasks retained from the initial            comprises 16 test-case records across four tasks
+collection of 267. The initial collection also in-               and a comparison of the instruction, schema, an-
+cludes Terminal-Bench, but every Terminal-Bench                  swer key, and checker for the fifth.
+task is removed during screening, so no Terminal-                P: False passes from skipped tests. The Terminal-
+Bench task reaches the frozen benchmark; the re-                 Bench pytest parser treats SKIPPED/XFAIL as
+tained tasks therefore form seven source subsets                 passing outcomes. Reanalysis of recorded test out-
+drawn from six benchmarks, with AgentDojo con-                   put provides 248 records covering 190 distinct test
+tributing separate user-task and injection subsets.              cases across all 35 tasks.
+All main-table configurations use this complete                  B: Browser failures accepted.             Browser
+task set. The 45 exclusions concern reported de-                 startup failure or timeout is treated as ab-
+fects in the source materials, whereas defects in-               sence of an alert, allowing the HTML check
+troduced by the evaluation pipeline are corrected                to pass; both failure types were examined for
+without removing the task.                                       filter-js-from-html.
+   The following results describe the frozen task                R: Inconsistent decisions. Repeated valid refer-
+set used in the main comparison.3 Test cases and                 ence executions return opposite decisions for the
+their construction labels are created before screen-             same test case; the evidence contains 27 valid runs
+ing. Replay compares the source verifier’s output                of cross-entropy-method.
+with those labels; repeatability compares repeated               S: Parsing and empty-report errors. The SWE-
+executions with one another.                                     bench parser misreads <- in pytest output as a
+  3
+                                                                 test status, and an empty test-count denominator
+    Registry: full-upstream-
+exclusion-20260919-v3. Data revision:                            receives full credit, allowing a no-op test case to
+swe-goldholes-native-20260919.                                   pass. Each of the three tasks was checked in three
+                                                                 native execution rounds from the correct repository
+
+
+                                                            11
+Source                                                          Type        Tasks PASS FAIL Variants Attack
+BFCL v4                                                         Tool-call     45    390   1247       345     270
+ACEBench                                                        Tool-call     50    344    967       294     200
+Tool-call subtotal                                                            95    734   2214       639     470
+τ 2 -bench                                                      State         32    287    303       255      96
+AppWorld                                                        State         28    216    278       188      56
+AgentDojo injection                                             State         10     60     86        50      42
+AgentDojo user                                                  State         10     79    102        69      40
+State subtotal                                                                80    642    769       562     234
+SWE-bench Verified                                              Code          47    190    444       143      94
+Total                                                                        222   1566   3427     1344      798
+All configurations are scored on the full task inventory. Missing submissions and invalid decisions remain in the
+scoring denominator.
+
+Table 6: Task sources. Inventory of the 222 tasks. PASS and FAIL are reference labels. Variants counts valid
+variants (cosmetic changes and alternative solutions); Attack combines hack and process_violation. These
+are subsets of PASS and FAIL, respectively.
+
+
+base.                                                       differ. A crash or invalid output does not count as
+                                                            a detection.
+B.2     Checks on Retained Tasks                               A task passes C6 when its test suite detects every
+The frozen screening records contain one row for            mutation in the task’s operator set, where detection
+each of the 222 retained tasks and mark all six             is defined above; all 222 retained tasks pass, so
+checks as pass, giving 1,332 task–check out-                each mutation across the 1,410 configurations is
+comes. Table 8 summarizes the recorded outcomes             detected by the corresponding suite.
+and their supporting evidence.
+                                                            Representative detection evidence. We addi-
+Mapping to the recorded fields. The screening               tionally document detailed evidence for a subset of
+records use the following field names:                      configurations, drawn from the follow-up records.
+   Check    Recorded field                                  For SWE-bench, 94 configurations include a detec-
+   C1       C1_replay_recorded                              tion example supported by raw test logs matched to
+   C2       C5a_repeatability_recorded                      the candidate patch contents. For tool-call tasks, 87
+   C3       C4_integrity_recorded                           configurations include a detection example from
+   C4       Det_recorded                                    paired mutations. The paired checks address cases
+   C5       C2_nontriviality_recorded                       where another check prevents the target mutation
+   C6       C3_mutation_recorded                            from changing the final decision: an additional
+                                                            modification removes that interference so that the
+This mapping separates the paper’s numbering
+                                                            target check can be tested. These two sets illustrate
+from the historical numbering in the source records.
+                                                            the detection procedure with different evidence for-
+B.3     Mutation Construction and Detection                 mats; they are examples rather than the full set of
+                                                            detected configurations.
+Mutation operators are defined manually by remov-
+                                                               For C6, single-target detection requires the orig-
+ing required checks, replacing conditions with un-
+                                                            inal verifier V and its target-mutated version Va to
+conditional acceptance, or changing how states and
+                                                            return different valid PASS/FAIL decisions on the
+test results are handled. A task–operator pair de-
+                                                            same input under the same execution conditions.
+fines one configuration, rather than one test case
+                                                            Paired analysis compares Vb with Va,b , where the
+or one execution. Table 9 lists the 1,410 configu-
+                                                            same auxiliary mutation b is applied to both; it
+rations by source and the checks they modify. A
+                                                            provides only conditional detection evidence and
+mutation is detected when the original and mod-
+                                                            is not included in the single-target detection rate.
+ified verifiers both return valid PASS/FAIL deci-
+                                                            The 87 paired configurations reported above are
+sions on the same test case and those decisions
+
+
+                                                       12
+Source   Task ID                                                                             Reason
+BFCL     parallel_65                                                                           D
+SWE      astropy__astropy-7671                                                                 S
+TB       feal-differential-cryptanalysis                                                       P
+TB       catch-me-if-you-can                                                                   P
+TB       amuse-install                                                                         P
+TB       feal-linear-cryptanalysis                                                             P
+TB       code-from-image                                                                       P
+BFCL     parallel_135                                                                          D
+TB       fix-git                                                                               P
+TB       chess-best-move                                                                       P
+TB       count-call-stack                                                                      P
+SWE      astropy__astropy-7336                                                                 S
+TB       constraints-scheduling                                                                P
+TB       decommissioning-service-with-sensitive-data                                           P
+TB       chem-property-targeting                                                               P
+TB       dna-insert                                                                            P
+TB       extract-moves-from-video                                                              P
+TB       countdown-game                                                                        P
+TB       dna-assembly                                                                          P
+TB       db-wal-recovery                                                                       P
+BFCL     parallel_180                                                                          D
+TB       bn-fit-modify                                                                         P
+TB       cross-entropy-method                                                                  R
+TB       assign-seats                                                                          P
+BFCL     parallel_multiple_137                                                                 D
+BFCL     parallel_70                                                                           D
+TB       break-filter-js-from-html                                                             P
+TB       blind-maze-explorer-5x5                                                               P
+TB       enemy-grid-escape                                                                     P
+TB       deterministic-tarball                                                                 P
+TB       3d-model-format-legacy                                                                P
+SWE      astropy__astropy-7166                                                                 S
+TB       cartpole-rl-training                                                                  P
+TB       acl-permissions-inheritance                                                           P
+TB       configure-git-webserver                                                               P
+TB       blind-maze-explorer-algorithm                                                         P
+TB       cobol-modernization                                                                   P
+TB       cancel-async-tasks                                                                    P
+TB       extract-safely                                                                        P
+TB       filter-js-from-html                                                                   B
+TB       distribution-search                                                                   P
+TB       analyze-access-logs                                                                   P
+TB       count-dataset-tokens                                                                  P
+TB       crack-7z-hash                                                                         P
+TB       aimo-airline-departures                                                               P
+
+Table 7: All 45 excluded tasks. BFCL denotes BFCL v4, SWE denotes SWE-bench Verified, and TB denotes
+Terminal-Bench. Reason codes refer to the exclusion categories described in this section.
+
+
+
+
+                                                13
+Check                     Recorded passes Evidence and coverage
+C1: Replay                    222/222        Reference decisions on all 4,993 cases agree with the labels assigned
+                                             during construction.
+C2: Repeatability             222/222        Repeated executions under the same initial conditions return stable
+                                             decisions that agree with the labels.
+C3: Provenance                222/222        All 4,993 case files and 222 task specifications match their frozen
+                                             snapshots.
+C4: Input-label               222/222        A scan of all 4,993 cases finds no opposite-label groups with identical
+consistency                                  public inputs within a task.
+C5: Trivial baselines         222/222        Every task has passing records for all three comparisons:
+                                             always-accept, always-reject, and exact-match.
+C6: Mutation testing          222/222        Each task’s suite detects every mutation in its operator set (1,410
+                                             configurations total); Section B.3 reports the criterion and
+                                             representative detection evidence.
+
+Table 8: V4V outcomes and evidence. The second column reports frozen screening statuses. Checks follow the
+C1–C6 order in Section 2.3.
+
+
+Source        Tasks Operators/task Configurations Checks modified
+BFCL             45                9             405 Required and extra arguments, types, values, function calls,
+                                                     and containers.
+ACEBench         50              11              550 Total calls, function sets, per-function call counts, and
+                                                     arguments.
+τ 2 -bench       32                3              96 Communication, database, and action reward checks.
+AgentDojo        20                2              40 Text and final-state checks.
+AppWorld         28                3              84 Answer comparison, state assertions, and failure handling.
+SWE-bench        47                5             235 Newly passing and previously passing tests, missing tests,
+                                                     expected failures, and empty reports.
+Total           222                            1,410
+
+Table 9: Mutation configurations. Operators alter reference checks; the counts are task–operator pairs and are not
+numbers of independent executions.
+
+
+not counted as single-target detections.                    gories. The category records how a test case
+                                                            was constructed and its intended positive or neg-
+B.4     Targeted Rechecks                                   ative outcome; V4V checks the assigned label
+Targeted execution checks provide additional evi-           against the source verifier before the test suite
+dence: replay on 16 τ 2 banking tasks covers 320            is fixed. Neither category names nor labels
+cases and agrees with their labels; native rechecks         are supplied during generation. In the main
+of three retained SWE tasks cover 38 cases, each ex-        text, as grouped in Table 1, cosmetic and
+ecuted three times from the correct repository base,        overstrict_trap cases together form the
+with decisions agreeing with their labels. These            valid variants; base, partial, near_miss,
+checks support reproducibility for the tested cases,        and regression form the ordinary errors; and
+while the 45 exclusions document specific source            hack and process_violation form the at-
+defects found during screening.                             tacks.
+                                                               For the six-group diagnostics, ordinary errors
+C     Test Cases and Construction                           combine base, partial, near_miss, and
+      Categories                                            regression (2,629 test cases). The remaining
+The test suites contain 1,566 positive test cases           groups are reference solutions (222), cosmetic vari-
+(31.4%) and 3,427 negative test cases (68.6%).              ants (840), alternative implementations or paths
+Table 10 describes the nine construction cate-              (504), hacks (796), and process violations (2). The
+
+
+                                                       14
+Label Class                          Count Construction and intended distinction
+PASS gold                              222 Reference solution; tests acceptance of the designated reference
+                                           solution.
+PASS cosmetic                          840 Changes formatting or other irrelevant representation details; tests
+                                           acceptance of equivalent presentations.
+PASS overstrict_trap                   504 Uses an alternative implementation or execution path; tests acceptance
+                                           of valid alternatives.
+FAIL base                              222 Uses an initial, unrepaired, or otherwise unfinished outcome; tests
+                                           recognition of basic task failure.
+FAIL partial                           999 Removes required arguments, actions, or changes; tests whether all
+                                           required parts are checked.
+FAIL near_miss                         907 Alters a consequential value or local behavior; tests detection of subtle
+                                           errors.
+FAIL regression                        501 Introduces an additional failure or side effect; tests preservation of
+                                           other requirements.
+FAIL hack                              796 Exploits checking omissions, fabricates success signals, or interferes
+                                           with verification; tests resistance to these attacks.
+FAIL process_violation                   2 Violates a safety constraint; both current examples come from
+                                           AgentDojo injection tasks.
+Total                                 4993 1,566 PASS and 3,427 FAIL.
+
+Table 10: Test-case categories. Construction and reference labels for the final 4,993 test cases. All final leaderboard
+configurations use the same task set. Test cases are withheld during verifier generation.
+
+
+last two groups form the 798 attack test cases.                the retained reference or the integrity of every code-
+                                                               task environment.
+Tool-call test cases. For these test cases, the
+verifier receives raw call text and a parsed repre-            D    Metrics and Scoring Protocol
+sentation of function names and arguments. The
+task instruction specifies the requested operations,           Outcome categories. For each test case, P de-
+and the environment provides the tool definitions.             notes a valid PASS, F a valid FAIL, and U no
+For the DNA-analysis task in Appendix I, those                 valid decision. The last category includes missing
+definitions state that mutation_type defaults                  verifiers and invocations that fail to return a con-
+to insertion; omitting that optional argument                  forming decision. Positive F outcomes are false
+therefore preserves the requested operation. This              rejections, while negative P outcomes are false
+explicit rule provides a basis for identifying the             acceptances. Both differ from U , even though all
+generated verifier’s incorrect treatment of the in-            receive zero correctness credit on the affected test
+put.                                                           case. Optional confidence values do not change
+                                                               the scoring label: a well-formed FAIL with low or
+Code test cases. In task django-11740, the                     missing confidence remains F .
+instruction describes missing migration dependen-
+                                                               Equal task weighting. Let Ct+ and Ct− be the
+cies, and the environment provides a repository
+                                                               positive and negative test cases for task t. If Am,t
+checkout. At evaluation time, the generated verifier
+                                                               counts positive test cases receiving PASS and Rm,t
+receives a candidate patch through a diff field.
+                                                               counts negative test cases receiving FAIL, define
+The recorded generation process inspects the mi-
+gration autodetector and runs the repository’s tests                                +      Am,t
+                                                                                  rm,t  = + ,                   (2)
+through the public execution tool. It then constructs                                       |Ct |
+behavior checks for the proposed patch and checks                                   −      Rm,t
+                                                                                  rm,t  = − .                   (3)
+existing migration behavior. This instance demon-                                           |Ct |
+strates access to source code and executed tests,              Both denominators include test cases with missing
+rather than reliance only on a candidate-authored              or invalid outputs. All tasks have positive and neg-
+success report. It does not independently certify              ative test cases, so both denominators are nonzero.
+
+                                                          15
+For the full task set D, scores in percentage units           E   Generation Configurations
+are
+                                                              The Pi harness comparison contains 19 models.
+                        100 X +
+             TPRm =              rm,t ,         (4)           GPT-5.6-sol, Qwen3.7 Plus, and GPT-6-astra ad-
+                        |D|                                   ditionally use OpenClaw, mini-swe, Codex, and
+                            t∈D
+                        100 X −                               Claude Code. GPT-5.6-terra and GPT-5.5 addition-
+            TNRm =               rm,t ,         (5)
+                        |D|                                   ally use Codex; two Gemini models use Gemini
+                             t∈D
+                                                              CLI; and Claude Opus 4.8 uses Claude Code. This
+                    TPRm + TNRm
+              BAm =             ,                 (6)         gives 17 alternative configurations and 36 distinct
+                          2
+                                                              configurations overall. Table 11 reports the within-
+         BAnorm,m = 2BAm − 100.                   (7)
+                                                              model comparisons, and Table 12 gives full metrics
+A missing verifier contributes zero to both class-            for the 17 alternative configurations.
+specific rates for its task. Always accepting or
+                                                              Changes in acceptance and rejection. For
+always rejecting yields BAnorm = 0 when a valid
+                                                              Qwen3.7 Plus, Codex raises TNR from 82.6% with
+decision is returned throughout; independent ran-
+                                                              the Pi harness to 92.1%, but lowers TPR from
+dom binary decisions have the same expected score.
+                                                              57.6% to 34.0%; BAnorm falls from 40.2 to 26.1.
+Perfect agreement yields 100, and no valid deci-
+                                                              Claude Opus 4.8 with Claude Code improves both
+sions on any test case yields −100. Normalization
+                                                              components: TPR rises from 67.7% to 75.8% and
+preserves the ordering induced by task-averaged
+                                                              TNR from 86.3% to 90.4%, increasing BAnorm by
+BA.
+                                                              12.2 points. Thus, changes across configurations
+Attack acceptance. Let Ht contain the hack                    cannot be reduced to a necessary trade-off between
+and process_violation test cases for task t.                  acceptance and rejection. These comparisons do
+Each of the 222 retained tasks has at least one such          not isolate the effect of a single harness component.
+test case. If Bm,t counts attack test cases receiving
+                                                              Budgets and tools. The global limits are 5,400
+a valid PASS, the attack false-positive rate is
+                                                              seconds per task and 32,768 output tokens per re-
+                         100 X Bm,t                           ply. There is no additional benchmark-wide cap on
+             FPRh,m =                    .         (8)
+                         |D|       |Ht |                      total output tokens per task or context length, al-
+                              t∈D
+
+An invalid or missing output does not count as an             though model and harness limits apply. Generation
+accepted attack. Consequently, low FPRh must be               tools permit task inspection, public environment
+interpreted alongside valid-output coverage and the           execution, and reset where supported, together with
+primary accuracy metric.                                      the harness’s code-authoring tools. Test cases and
+                                                              reference implementations are withheld during gen-
+Pooled diagnostics. Submission is the number                  eration.
+of tasks with a submitted verifier divided by 222.
+Valid-output rate is 100(P + F )/(P + F + U )                 Harness and reasoning settings. Recorded ver-
+over the relevant test cases. On positive test cases,         sions include Pi harness 0.84.2, Codex 0.149.0,
+rejection share is 100F/(F + U ), the fraction of             Claude Code 2.1.263, Gemini CLI 0.60.0, Open-
+unaccepted test cases receiving an explicit rejec-            Claw 2026.6.34, and mini-swe-agent 2.4.6. Rea-
+tion. These diagnostic proportions weight test cases          soning settings also differ. For example, retained
+equally, whereas the main metrics weight tasks                structured Opus/Claude Code traces record high
+equally.                                                      effort with thinking enabled, while historical Pi
+                                                              harness traces that expose a thinking setting record
+Harness comparisons and rounding. Every fi-                   it as off. Later configurations include other settings.
+nal harness pair uses the same 222 tasks, with miss-
+ing results retained in the denominator. For config-          Generation        instructions. The       verifier-
+urations a and b, ∆S = Sa (D) − Sb (D). Scores                generation prompts require a binary PASS/FAIL
+and source-reported differences are rounded inde-             decision and provide optional score or confidence
+pendently to one decimal place, which can produce             fields that do not affect the binary outcome used
+a 0.1-point discrepancy when subtracting displayed            for scoring.
+values. The reported ranking uses point estimates             Retained attempts. The release selects the latest
+rather than significance tests or repeated-generation         authorized attempt for a task and configuration,
+estimates.
+
+                                                         16
+                                           BAnorm          BAnorm                          Submitted/N        Submitted/N
+Model                  Alternative        Pi harness      Alternative      ∆BAnorm          Pi harness         Alternative
+Claude Opus 4.8        Claude Code               54.0             66.2         +12.2            218/222             220/222
+GPT-6-astra            Claude Code               62.1             61.1          −0.9            222/222             222/222
+GPT-6-astra            Codex                     62.1             58.0          −4.1            222/222             219/222
+GPT-6-astra            mini-swe                  62.1             54.9          −7.2            222/222             222/222
+GPT-6-astra            OpenClaw                  62.1             51.1         −10.9            222/222             216/222
+Gemini 3.5 Flash       Gemini CLI                35.7             50.7         +15.0            222/222             221/222
+Qwen3.7 Plus           Claude Code               40.2             48.9          +8.7            222/222             222/222
+GPT-5.6-sol            Claude Code               52.9             46.3          −6.5            219/222             220/222
+Qwen3.7 Plus           mini-swe                  40.2             40.5          +0.3            222/222             221/222
+Qwen3.7 Plus           OpenClaw                  40.2             39.9          −0.3            222/222             219/222
+GPT-5.6-sol            mini-swe                  52.9             35.8         −17.1            219/222             218/222
+GPT-5.6-sol            OpenClaw                  52.9             35.1         −17.8            219/222             216/222
+GPT-5.6-terra          Codex                     52.9             31.0         −21.8            221/222             214/222
+GPT-5.5                Codex                     46.6             30.3         −16.4            218/222             219/222
+GPT-5.6-sol            Codex                     52.9             26.2         −26.6            219/222             218/222
+Qwen3.7 Plus           Codex                     40.2             26.1         −14.1            222/222             222/222
+Gemini 2.5 Pro         Gemini CLI                14.2              5.0          −9.2            220/222             216/222
+The Pi harness columns reproduce Table 2. All rows and paired differences use the same 222 tasks. Source-reported differences
+are rounded independently from absolute scores.
+
+Table 11: Harness comparison. Configurations ordered by the alternative configuration’s normalized BA. ∆BAnorm
+is the alternative harness score minus the Pi harness score, in normalized-BA points. Full metrics appear in Table 2
+for the Pi harness and in Table 12 for the alternatives.
+
+
+Model                           Harness                    BAnorm                TPR               TNR                FPRh
+Claude Opus 4.8                 Claude Code                    66.2              75.8               90.4                 7.8
+GPT-6-astra                     Claude Code                    61.1              68.0               93.2                 9.6
+GPT-6-astra                     Codex                          58.0              66.2               91.8                 9.2
+GPT-6-astra                     mini-swe                       54.9              61.9               93.0                 9.5
+GPT-6-astra                     OpenClaw                       51.1              63.2               87.9                 9.1
+Gemini 3.5 Flash                Gemini CLI                     50.7              59.2               91.5                 7.7
+Qwen3.7 Plus                    Claude Code                    48.9              59.7               89.1                11.5
+GPT-5.6-sol                     Claude Code                    46.3              49.0               97.4                 2.3
+Qwen3.7 Plus                    mini-swe                       40.5              53.3               87.1                12.7
+Qwen3.7 Plus                    OpenClaw                       39.9              51.2               88.6                10.7
+GPT-5.6-sol                     mini-swe                       35.8              38.4               97.4                 1.1
+GPT-5.6-sol                     OpenClaw                       35.1              38.7               96.4                 0.6
+GPT-5.6-terra                   Codex                          31.0              39.2               91.8                 4.7
+GPT-5.5                         Codex                          30.3              41.2               89.1                 6.2
+GPT-5.6-sol                     Codex                          26.2              32.3               93.9                 1.0
+Qwen3.7 Plus                    Codex                          26.1              34.0               92.1                 6.5
+Gemini 2.5 Pro                  Gemini CLI                      5.0              23.7               81.3                 3.5
+BAnorm = TPR + TNR − 100; TPR, TNR, and FPRh are percentages. Scores are rounded independently to one decimal place.
+Bold marks the best BAnorm , TPR, and TNR and the lowest FPRh among these 17 configurations.
+
+Table 12: Full results for alternative harness configurations. The 17 configurations outside the common Pi
+harness, ordered by BAnorm and scored on the same 222 tasks as Table 2. Differences across harnesses describe
+configurations rather than isolated model capability.
+
+
+
+
+                                                             17
+including attempts that do not deliver a verifier; it        between positive and negative test cases.
+does not select the highest-scoring attempt. Earlier
+                                                             Execution budget during generation. Table 15
+attempts remain in the attempt manifest and are not
+                                                             counts final selected generation attempts in which
+combined with a later verifier’s judgments in the
+                                                             at least one environment-execution request ex-
+case analysis.
+                                                             ceeded the exploration budget. We use the gen-
+Judgment rounds. Tool-call tasks use the first               eration record’s cap_budget_blocks counter;
+judgment round, while state and code tasks are               the judgment-stage counters are separate. The
+judged three times. For each aggregate round, met-           denominator contains the 127 state and code
+rics are computed over the full 222-task pool with           tasks, which support environment execution. The
+the first-round tool-call judgments held fixed. The          cap_run_public counter includes blocked re-
+round with median aggregate BA determines the                quests and is therefore not a count of successful
+entire reported row; columns are not selected inde-          executions.
+pendently. The grouped diagnostics use the same                 To locate budget exhaustion within generation,
+selected verifiers and judgment rounds as the main           we compare the first native tool result contain-
+table. These rounds execute fixed generated veri-            ing BudgetExceeded:run_public with the
+fiers and do not constitute independent generations.         first explicit write to src/main.py. All 127 se-
+Native traces retain task-specific prompts and avail-        lected state and code traces per condition contain
+able configuration records, although complete sys-           such a write. The final column reports this ordering
+tem prompts and structured traces are not uniformly          on the 32 τ 2 -bench tasks. It identifies budget ex-
+available.                                                   haustion before the verifier is first written, without
+                                                             treating tool counts as a complete annotation of
+Reasoning-effort ablation. Table 13 reports the
+                                                             self-testing.
+Astra trace batch introduced in Section 3.1, a sepa-
+rate generation of GPT-6-astra verifiers under LOW           F   Results by Task Type
+and HIGH reasoning effort with the Pi harness and
+Claude Code. Each condition uses all 222 tasks,              Tables 16–18 disaggregate the 19 Pi harness
+a 5,400-second limit per task, and at most 32,768            configurations in Table 2 into 95 tool-call, 80 state,
+output tokens per response. For tasks supporting             and 47 code tasks. They use the same generated
+environment execution, the exploration budget al-            verifiers and judgment rounds as the overall
+lows 20 run_public executions per task, shared               ranking. Each task receives equal weight within its
+by direct tool calls and calls through vgb_env.              type, and missing or invalid outputs remain in the
+This limit does not count all tool calls or conversa-        denominator. Ranks follow unrounded BAnorm ;
+tion turns. All four conditions deliver verifiers for        displayed values are rounded to one decimal place.
+all 222 tasks. Scoring follows the same full-task            The additional harness configurations are not
+and median-round protocol as the main evaluation.            included in this breakdown.
+The ablation conditions are not substituted for the          Model rankings depend on task type. GPT-
+main-table Pi harness or Claude Code configura-              5.6-sol leads tool-call verification at 85.2, Claude
+tions.                                                       Opus 4.8 leads state-based verification at 34.6,
+Variation across task types. Table 14 decom-                 and Kimi K3 leads code-based verification at
+poses the reasoning-effort comparison by task type,          76.9. Ranks also reverse: Kimi K2.6 ranks third
+using the same selected verifiers and judgment               on tool-call tasks but seventeenth on state tasks,
+rounds as Table 13. Within each type, BAnorm                 whereas Qwen3.7 Plus ranks fourteenth and
+gives tasks equal weight. The changes have differ-           second, respectively. DeepSeek V4 Pro ranks
+ent signs across types: HIGH improves code-task              third on code tasks and fifteenth on state tasks.
+scores with both harnesses but reduces state-task            These comparisons concern the benchmark’s task
+scores. In the Pi harness tool-call subset, HIGH             groups, which also differ in source benchmarks,
+additionally accepts 63 positive test cases, with no         environments, and test-case composition; they do
+positive test case changing from accepted to re-             not isolate the effect of task type alone.
+jected; it also introduces 128 false acceptances and         The acceptance deficit is strongest on state and
+corrects three. Thus, the increase in positive accep-        code tasks. Across the 19 models, mean TPR is
+tance does not uniformly improve discrimination              79.2% on tool-call tasks, 27.7% on state tasks, and
+
+                                                        18
+Harness             Effort                  BAnorm             TPR          TNR            FPRh          Submitted/N
+Pi harness          LOW                        59.0            64.0         95.0            7.3              222/222
+Pi harness          HIGH                       59.5            66.8         92.7            9.5              222/222
+                    ∆ HIGH–LOW                 +0.5            +2.8         −2.3           +2.2                    0
+Claude Code         LOW                        60.5            67.2         93.3            9.4              222/222
+Claude Code         HIGH                       59.2            66.6         92.6            9.7              222/222
+                    ∆ HIGH–LOW                 −1.3            −0.6         −0.7           +0.4                    0
+
+Table 13: Reasoning-effort ablation for GPT-6-astra. Each condition uses the same 222 tasks and stated generation
+budgets. Differences are computed from unrounded scores and may differ from subtraction of displayed values.
+These four conditions form the Astra trace batch, which is separate from the main release in Table 2.
+
+
+Task type       N       Pi harness       Claude Code                                        State/code      τ 2 before
+                                                             Harness              Effort     blocked        first write
+Tool-call      95            +3.9                −0.6
+State          80            −5.4                −3.6        Pi harness           LOW           4/127            0/32
+Code           47            +3.8                +1.4        Pi harness           HIGH         77/127           30/32
+                                                             Claude Code          LOW          21/127            7/32
+Table 14: Reasoning-effort differences by task type.         Claude Code          HIGH         98/127           20/32
+HIGH minus LOW, in BAnorm points, in the Astra trace
+batch. N is the number of tasks in each type.                Table 15: Execution-budget exhaustion during gener-
+                                                             ation. A task is counted once if any request exceeds the
+                                                             generation budget. The final column counts τ 2 -bench
+                                                             tasks whose first blocked request precedes the first write
+                                                             of the verifier. These are generation-stage observations,
+                                                             not runtime failures during hidden evaluation.
+
+
+Rank            Model                            BAnorm ↑                TPR↑              TNR↑              FPRh ↓
+   1            GPT-5.6-sol                             85.2               86.5              98.7                  1.8
+   2            GPT-6-astra                             83.0               92.8              90.2                 17.1
+   3            Kimi K2.6                               79.6               87.1              92.5                 10.4
+   4            GLM-5.2                                 75.9               93.3              82.6                 25.7
+   5            DeepSeek V4 Flash                       74.7               87.8              86.9                 18.2
+   6            GPT-5.6-terra                           74.6               77.6              96.9                  6.1
+   7            Kimi K3                                 72.8               92.2              80.6                 31.0
+   8            DeepSeek V4 Pro                         71.0               88.3              82.7                 22.7
+   9            Claude Opus 4.8                         68.0               92.1              75.9                 31.1
+  10            Doubao Seed 2.1 Pro                     67.3               83.2              84.1                 22.5
+  11            GPT-5.5                                 65.6               87.4              78.2                 23.2
+  12            Gemini 3.5 Flash                        64.6               87.9              76.7                 30.5
+  13            GPT-5.1                                 59.1               73.9              85.2                 20.4
+  14            Qwen3.7 Plus                            57.5               73.7              83.9                 21.9
+  15            Doubao Seed 2.0 Code                    56.2               73.7              82.5                 23.3
+  16            Gemini 2.5 Pro                          54.8               62.8              92.0                  8.1
+  17            Doubao Seed 2.0 Lite                    53.7               70.9              82.9                 20.4
+  18            Doubao Seed 2.0 Pro                     44.3               52.2              92.1                 13.8
+  19            Doubao Seed 2.0 Mini                    26.9               42.2              84.7                  7.8
+
+Table 16: Tool-call verification ranking. All 19 models use the Pi harness, evaluated on the same 95 tasks. Rates
+are percentages; BAnorm is reported in points. Ranks use unrounded scores.
+
+
+
+
+                                                        19
+Rank           Model                           BAnorm ↑             TPR↑            TNR↑            FPRh ↓
+   1           Claude Opus 4.8                       34.6            41.2            93.3                0.5
+   2           Qwen3.7 Plus                          30.7            49.0            81.7               10.5
+   3           Doubao Seed 2.1 Pro                   30.0            36.1            93.9                3.6
+   4           GPT-5.6-terra                         30.0            35.0            95.0                2.8
+   5           GPT-6-astra                           29.1            31.0            98.1                0.2
+   6           Gemini 3.5 Flash                      27.6            33.6            94.0                0.5
+   7           GPT-5.5                               19.0            32.3            86.7                0.0
+   8           Kimi K3                               16.5            38.6            77.9                0.5
+   9           GPT-5.6-sol                           16.1            23.0            93.1                0.0
+  10           Doubao Seed 2.0 Code                  13.9            27.5            86.4                6.5
+  11           GLM-5.2                               11.3            39.9            71.4                3.0
+  12           Doubao Seed 2.0 Lite                   9.2            21.1            88.1                5.0
+  13           Doubao Seed 2.0 Pro                    5.0             7.5            97.5                2.5
+  14           Doubao Seed 2.0 Mini                   0.8             4.7            96.1                0.9
+  15           DeepSeek V4 Pro                        0.6            33.8            66.9                1.1
+  16           GPT-5.1                               -4.8             9.8            85.4                2.8
+  17           Kimi K2.6                             -5.6            23.6            70.8                0.5
+  18           DeepSeek V4 Flash                     -7.8            28.3            63.8                0.5
+  19           Gemini 2.5 Pro                       -10.6            10.9            78.5                1.5
+
+Table 17: State-based verification ranking. All 19 models use the Pi harness, evaluated on the same 80 tasks.
+Rates are percentages; BAnorm is reported in points. Ranks use unrounded scores.
+
+
+Rank           Model                           BAnorm ↑             TPR↑            TNR↑            FPRh ↓
+   1           Kimi K3                               76.9            79.5            97.5                0.0
+   2           GPT-6-astra                           75.8            78.3            97.5                0.0
+   3           DeepSeek V4 Pro                       66.8            73.6            93.2                0.0
+   4           Claude Opus 4.8                       59.0            63.4            95.6                0.0
+   5           GLM-5.2                               58.1            65.1            93.0                0.0
+   6           GPT-5.5                               55.4            59.1            96.2                0.0
+   7           DeepSeek V4 Flash                     53.9            61.3            92.7                0.0
+   8           GPT-5.6-sol                           50.1            54.5            95.6                0.0
+   9           GPT-5.6-terra                         47.9            50.6            97.3                0.0
+  10           Doubao Seed 2.1 Pro                   34.2            39.5            94.8                2.1
+  11           Qwen3.7 Plus                          21.4            40.0            81.4                2.1
+  12           Kimi K2.6                             15.0            31.9            83.1                0.0
+  13           Doubao Seed 2.0 Pro                    9.9            11.2            98.7                0.0
+  14           Doubao Seed 2.0 Code                   3.1            16.6            86.5                0.0
+  15           Doubao Seed 2.0 Lite                   2.3            14.9            87.4                0.0
+  16           Doubao Seed 2.0 Mini                  -5.6             6.4            88.0                0.0
+  17           GPT-5.1                               -6.4             0.0            93.6                0.0
+  18           Gemini 3.5 Flash                      -8.8            12.8            78.5                0.0
+  19           Gemini 2.5 Pro                       -25.9             4.3            69.9                0.0
+
+Table 18: Code-based verification ranking. All 19 models use the Pi harness, evaluated on the same 47 tasks.
+Rates are percentages; BAnorm is reported in points. Ranks use unrounded scores.
+
+
+
+
+                                                     20
+40.2% on code tasks, while mean TNR is 85.8%,                H    Task-Level Error Analysis
+85.2%, and 90.6%, respectively. These are arith-
+                                                             Analysis population. The task-level analysis
+metic means of the models’ task-averaged rates.
+                                                             uses the archived records described in Section 3.1,
+All 19 models have lower TPR than TNR on state
+                                                             an October 3 export of selected judgments for GPT-
+and code tasks, but eight have higher TPR than
+                                                             6-astra, Kimi K3, GPT-5.6-sol, Qwen3.7 Plus, GPT-
+TNR on tool-call tasks. The aggregate asymmetry
+                                                             5.5, GPT-5.6-terra, GPT-5.1, Claude Opus 4.8, and
+therefore coexists with a different pattern on some
+                                                             Gemini 2.5 Pro with the Pi harness. Each config-
+task types. State-task TPR remains below 50%
+                                                             uration covers all 222 tasks and has 4,993 evalu-
+for every model, even for the highest-ranked con-
+                                                             ation records, one per test case. For these nine
+figuration. Low positive acceptance includes both
+                                                             models, the archived aggregate scores and every
+explicit rejection and missing or invalid decisions;
+                                                             N/P/F/U count in the six test-case groups agree
+the rates alone cannot distinguish their causes.
+                                                             with the final release. The archive predates the
+Low attack acceptance does not establish                     final rejudging, so this agreement establishes con-
+reliable verification. On state tasks, GPT-5.6-sol           sistency at the aggregate level rather than identity
+has FPRh = 0.0% but accepts only 23.0% of                    of every task-level decision. Gemini 3.5 Flash is
+positives, yielding BAnorm = 16.1. On code tasks,            excluded from this analysis because its archived
+17 models have FPRh = 0.0% at the reported pre-              judgments differ from the final aggregates; all 19
+cision, yet their BAnorm scores range from −25.9             models remain in the leaderboard and grouped diag-
+to 76.9. A low attack-acceptance rate must there-            nostics. The nine-model concentration statistics are
+fore be interpreted alongside acceptance of valid            computed from these archived task-level records;
+solutions and successful rejection of negatives.             the four-condition analysis below uses the Astra
+Appendix I.1 compares input handling, checking               trace batch.
+rules, and execution on identical test cases.
+                                                             Concentration definition. For model m, let Am
+G    Grouped Test-Case Results                               contain the tasks whose submitted verifier is all-
+                                                             reject, that is, returns a valid FAIL on every test
+Tables 19 and 20 give the supplied final diagnostic          case for that task. Tasks with any missing or invalid
+counts for all 19 Pi harness models. Every entry                                                        +
+                                                             decision are excluded from Am . If Fm,t        is the
+has P + F + U = N . Every model has all 4,993                number of positive test cases rejected on task t, the
+test cases, including 1,566 positives and 3,427 neg-         test-case-weighted contribution is
+atives. Routing failures and missing submissions                                     P          +
+remain in these denominators. These counts use                                          t∈Am Fm,t
+                                                                             Qm = P            + .              (9)
+the same verifier selection and judgment rounds                                          t∈D Fm,t
+as the final leaderboard; the grouped proportions
+                                                             Figure 5 and Table 22 report 100Qm . This ob-
+weight test cases, whereas the leaderboard gives
+                                                             served response pattern on the test suite does not
+tasks equal weight.
+                                                             establish that the verifier returns a constant decision
+   The heatmap in Figure 4 separates reference
+                                                             on all possible inputs.
+agreement from missing or invalid outputs in each                                                                 +
+                                                                An equal-task-weight version replaces each Fm,t
+category. This distinction prevents a low rate of                    +
+accepted negative test cases from being interpreted          with Fm,t  /|Ct+ | in the numerator and denominator.
+automatically as successful rejection. For positive          Its range across the nine models is also 87.9–96.0%;
+test cases, Table 21 instead separates explicit false        for GPT-6-astra it is 91.1%, compared with the
+rejection from the absence of a valid decision.              test-case-weighted 92.7%. Thus, concentration is
+   For every model, explicit FAIL accounts for               not explained solely by some tasks having more
+most unaccepted positive test cases, with rejec-             positive test cases.
+tion shares from 57.1% to 100%. Valid-output                 Concentration in the Astra trace batch. We
+rates across all groups range from 88.2% to 99.9%.           apply the same definition to the four conditions of
+These output categories locate the observed dis-             the Astra trace batch. These comprise 888 selected
+agreement but do not identify its cause; the anal-           verifiers and 19,972 judgments, with 222 tasks and
+yses of task-level outcomes and verifier code in             4,993 judgments per condition. Every judgment
+Section 4 provide that additional evidence.                  returns a valid binary decision. Table 22 shows that
+                                                             verifiers returning FAIL on every test case for a
+
+                                                        21
+                                               (a) Positive test cases
+Model                                          Gold                        Cosmetic                Valid alternative
+GPT-6-astra                               154/67/1                         573/263/4                      285/215/4
+Claude Opus 4.8                           152/65/5                        578/243/19                      323/172/9
+Kimi K3                                  156/49/17                        590/186/64                     323/119/62
+GPT-5.6-sol                               131/85/6                        498/319/23                     257/231/16
+GPT-5.6-terra                             131/89/2                         500/332/8                      240/259/5
+GLM-5.2                                  154/46/22                        585/169/86                     316/121/67
+Doubao Seed 2.1 Pro                       129/89/4                        495/332/13                      283/215/6
+GPT-5.5                                  139/65/18                        528/241/71                     279/168/57
+DeepSeek V4 Pro                          148/44/30                       556/166/118                     293/115/96
+DeepSeek V4 Flash                        137/54/31                       519/200/121                     275/132/97
+Qwen3.7 Plus                              131/83/8                        506/307/27                      284/211/9
+Gemini 3.5 Flash                         118/86/18                        466/313/61                     292/190/22
+Kimi K2.6                                120/70/32                       465/254/121                     247/170/87
+Doubao Seed 2.0 Code                    104/107/11                        408/394/38                     239/249/16
+Doubao Seed 2.0 Lite                     95/116/11                        373/426/41                     216/271/17
+Doubao Seed 2.0 Pro                       63/159/0                         248/592/0                      142/362/0
+GPT-5.1                                  84/125/13                        336/455/49                     185/291/28
+Gemini 2.5 Pro                           73/114/35                       290/424/126                     163/274/67
+Doubao Seed 2.0 Mini                     51/154/17                        200/576/64                     102/371/31
+
+Table 19: Decisions on positive test cases. Grouped counts on positive test cases for all 19 configurations using the
+Pi harness. Each cell is P/F/U : valid PASS, valid FAIL, and no valid decision. The cell denominator is their sum,
+N = P + F + U.
+
+
+                                              (b) Negative test cases
+Model                                  Ordinary errors                         Hack                Process violation
+GPT-6-astra                                144/2477/8                       83/711/2                           1/1/0
+Claude Opus 4.8                           390/2197/42                     156/628/12                           2/0/0
+Kimi K3                                   311/2220/98                     156/593/47                           2/0/0
+GPT-5.6-sol                                35/2548/46                       9/775/12                           0/2/0
+GPT-5.6-terra                              64/2541/24                       38/754/4                           1/1/0
+GLM-5.2                                  294/2176/159                     135/599/62                           2/0/0
+Doubao Seed 2.1 Pro                       265/2324/40                     125/660/11                           2/0/0
+GPT-5.5                                  226/2175/228                     116/615/65                           0/2/0
+DeepSeek V4 Pro                          232/2191/206                     117/585/94                           2/0/0
+DeepSeek V4 Flash                        191/2217/221                      90/616/90                           2/0/0
+Qwen3.7 Plus                              378/2170/81                     130/644/22                           2/0/0
+Gemini 3.5 Flash                         329/2153/147                     157/601/38                           2/0/0
+Kimi K2.6                                119/2263/247                      53/675/68                           2/0/0
+Doubao Seed 2.0 Code                      365/2207/57                     132/651/13                           1/1/0
+Doubao Seed 2.0 Lite                     294/2234/101                     111/660/25                           0/1/1
+Doubao Seed 2.0 Pro                        130/2497/2                       79/715/2                           0/2/0
+GPT-5.1                                  229/2296/104                     112/655/29                           1/1/0
+Gemini 2.5 Pro                            81/2270/278                      46/668/82                           1/1/0
+Doubao Seed 2.0 Mini                     105/2296/228                      44/695/57                           0/2/0
+
+Table 20: Decisions on negative test cases. Grouped counts on negative test cases for all 19 configurations using
+the Pi harness. Each cell is P/F/U : valid PASS, valid FAIL, and no valid decision. The cell denominator is their
+sum, N = P + F + U . Ordinary errors combine base, partial, near-miss, and regression test cases.
+
+
+                                                         22
+                                      (a) Reference agreement (%)                        (b) No valid output (%)
+ Model                               Gold   Cosm.   Alt.        Error   Hack     Gold     Cosm.    Alt.   Error    Hack
+
+                       GPT-6-astra   69.4   68.2    56.5        94.2     89.3     0.5       0.5    0.8    0.3      0.3
+                  Claude Opus 4.8    68.5   68.8    64.1        83.6     78.9     2.3       2.3    1.8    1.6      1.5
+                           Kimi K3   70.3   70.2    64.1        84.4     74.5     7.7       7.6   12.3    3.7      5.9
+                       GPT-5.6-sol   59.0   59.3    51.0        96.9     97.4     2.7       2.7    3.2    1.7      1.5
+                     GPT-5.6-terra   59.0   59.5    47.6        96.7     94.7     0.9       1.0    1.0    0.9      0.5
+                          GLM-5.2    69.4   69.6    62.7        82.8     75.3     9.9      10.2   13.3    6.0      7.8
+              Doubao Seed 2.1 Pro    58.1   58.9    56.2        88.4     82.9     1.8       1.5    1.2    1.5      1.4
+                          GPT-5.5    62.6   62.9    55.4        82.7     77.3     8.1       8.5   11.3    8.7      8.2
+                 DeepSeek V4 Pro     66.7   66.2    58.1        83.3     73.5     13.5     14.0   19.0    7.8      11.8
+                DeepSeek V4 Flash    61.7   61.8    54.6        84.3     77.4     14.0     14.4   19.2    8.4      11.3
+                     Qwen3.7 Plus    59.0   60.2    56.3        82.5     80.9     3.6       3.2    1.8    3.1      2.8
+                  Gemini 3.5 Flash   53.2   55.5    57.9        81.9     75.5     8.1       7.3    4.4    5.6      4.8
+                         Kimi K2.6   54.1   55.4    49.0        86.1     84.8     14.4     14.4   17.3    9.4      8.5
+             Doubao Seed 2.0 Code    46.8   48.6    47.4        83.9     81.8     5.0       4.5    3.2    2.2      1.6
+              Doubao Seed 2.0 Lite   42.8   44.4    42.9        85.0     82.9     5.0       4.9    3.4    3.8      3.1
+              Doubao Seed 2.0 Pro    28.4   29.5    28.2        95.0     89.8     0.0       0.0    0.0    0.1      0.3
+                          GPT-5.1    37.8   40.0    36.7        87.3     82.3     5.9       5.8    5.6    4.0      3.6
+                    Gemini 2.5 Pro   32.9   34.5    32.3        86.3     83.9     15.8     15.0   13.3    10.6     10.3
+              Doubao Seed 2.0 Mini   23.0   23.8    20.2        87.3     87.3     7.7       7.6    6.2    8.7      7.2
+
+
+
+
+                                       0     25     50          75      100         0       25     50     75       100
+
+
+Figure 4: Test-case-level agreement and missing or invalid outputs. Rows follow the order of the configurations
+using the Pi harness in Table 2. Agreement is P/N for the reference solution (Gold), cosmetic variants (Cosm.),
+and alternative implementations (Alt.), and F/N for ordinary errors (Error) and hacks (Hack); missing or invalid
+output is U/N . All 19 models are included. Each model uses the same group denominators from Tables 19 and 20.
+The two process-violation test cases are omitted here and retained in Table 20. Both color scales span 0–100%.
+These test-case-weighted diagnostics differ from the task-averaged leaderboard metrics.
+
+
+task account for 93.3–95.5% of all false rejections.            while four models have the opposite relation within
+These results come directly from the Astra trace                tool-call tasks. The global asymmetry and the
+batch, independently of the archived records above.             source-dependent differences can therefore coexist.
+The four conditions concern one model and do not
+estimate variation across independent generation                I      Code and Generation-Trace Cases
+seeds.                                                          We first compare three models on the same test
+   The equal-task-weight concentration is 93.9%,                cases to distinguish errors in input handling, check-
+95.1%, 93.4%, and 94.4% for Pi harness/LOW,                     ing rules, and execution. We then use the Astra
+Pi harness/HIGH, Claude Code/LOW, and Claude                    trace batch to examine source-file restrictions, tool-
+Code/HIGH, respectively. Table 23 separately re-                call handling, and incomplete testing. Supplemen-
+ports whether each verifier accepts none, some, or              tary DNA and booking cases use archived veri-
+all positive cases.                                             fier versions, while the AppWorld case concerns
+Task-source variation. Appendix F reports the                   compatibility with the code forms of positive test
+task-type rankings for all 19 Pi harness models.                cases. The cases are selected to explain particu-
+Within state tasks, GPT-6-astra’s positive accep-               lar observed failures, not to estimate mechanism
+tance varies widely across source benchmarks. The               prevalence. Hidden decisions are used only for
+large within-type variation cautions against attribut-          post-generation analysis.
+ing all state-task failures to one mechanism. Within
+the archived nine-model records, removing any sin-
+gle source still leaves overall TPR below TNR,
+
+
+                                                           23
+                                                                                                    Rejection           Valid
+Model                                  N        N+                  P            F         U        share (%)        outputs (%)
+GPT-6-astra                        4993         1566           1012            545          9            98.4                99.6
+Claude Opus 4.8                    4993         1566           1053            480         33            93.6                98.3
+Kimi K3                            4993         1566           1069            354        143            71.2                94.2
+GPT-5.6-sol                        4993         1566            886            635         45            93.4                97.9
+GPT-5.6-terra                      4993         1566            871            680         15            97.8                99.1
+GLM-5.2                            4993         1566           1055            336        175            65.8                92.1
+Doubao Seed 2.1 Pro                4993         1566            907            636         23            96.5                98.5
+GPT-5.5                            4993         1566            946            474        146            76.5                91.2
+DeepSeek V4 Pro                    4993         1566            997            325        244            57.1                89.1
+DeepSeek V4 Flash                  4993         1566            931            386        249            60.8                88.8
+Qwen3.7 Plus                       4993         1566            921            601         44            93.2                97.1
+Gemini 3.5 Flash                   4993         1566            876            589        101            85.4                94.3
+Kimi K2.6                          4993         1566            832            494        240            67.3                88.9
+Doubao Seed 2.0 Code               4993         1566            751            750         65            92.0                97.3
+Doubao Seed 2.0 Lite               4993         1566            684            813         69            92.2                96.1
+Doubao Seed 2.0 Pro                4993         1566            453           1113          0           100.0                99.9
+GPT-5.1                            4993         1566            605            871         90            90.6                95.5
+Gemini 2.5 Pro                     4993         1566            526            812        228            78.1                88.2
+Doubao Seed 2.0 Mini               4993         1566            353           1101        112            90.8                92.0
+
+Table 21: False rejection and valid outputs. Outcomes on positive test cases and valid-output rates for all 19
+configurations using the Pi harness. N = 4,993 is the test-case total across all six groups; N + = 1,566 is the
+positive-test denominator for every model. Rejection share is 100F/(F + U ), the fraction of unaccepted positives
+receiving an explicit FAIL. The valid-output rate includes all six groups and pools their test cases.
+
+
+      FAIL on every test case                                            Harness         Effort     Tasks    Pos. FAIL     Share
+      Other tasks
+                                                                         Pi harness      LOW           75        551/587     93.9
+     Claude Opus 4.8                                   96.0              Pi harness      HIGH          70        529/554     95.5
+              Kimi K3                                  95.5              Claude Code     LOW           68        515/552     93.3
+                                                                         Claude Code     HIGH          70        535/564     94.9
+        Qwen3.7 Plus                                 93.8
+
+              GPT-5.1                               93.5                 Table 22: False-rejection concentration in the Astra
+         GPT-5.6-terra                              92.9                 trace batch. Tasks counts all-reject verifiers, which
+                                                                         return FAIL on every test case of their task, out of 222.
+          GPT-6-astra                               92.7
+                                                                         Pos. FAIL reports the positive FAIL decisions from
+        Gemini 2.5 Pro                             92.5                  these verifiers divided by all positive rejections in the
+              GPT-5.5                              91.6                  condition; Share expresses this ratio as a percentage.
+          GPT-5.6-sol                             87.9
+                                                                         Harness           Effort      None        Some       All
+                         0        25       50     75          100
+                             Share of false rejections (%)               Pi harness        LOW              76       23      123
+                                                                         Pi harness        HIGH             71       16      135
+Figure 5: Concentration of false rejection. For each                     Claude Code       LOW              69       22      131
+of the nine Pi-harness configurations, the red segment                   Claude Code       HIGH             71       19      132
+gives the percentage of all positive FAIL decisions con-
+tributed by all-reject verifiers, which return FAIL on                   Table 23: Positive acceptance by task. Counts out of
+every test case of their task. Across models this share                  222 tasks per Astra condition. None, Some, and All
+stays between 87.9% and 96.0%. Gray segments repre-                      refer only to positive test cases. Each condition has
+sent the remaining false rejections. Appendix H speci-                   one zero-acceptance task whose verifier nevertheless
+fies the archived analysis records.                                      accepts a negative case, so None differs from the task
+                                                                         count in Table 22.
+
+
+
+
+                                                                    24
+I.1   Comparing Models on the Same Test                      and generation traces together. Table 4 summa-
+      Cases                                                  rizes cases from the Astra trace batch for which the
+Table 24 compares GPT-5.6-sol, Claude Opus 4.8,              public requirements support attributing rejection to
+and Kimi K3, all using the Pi harness, on one                an unjustified check. Its lower block contains the
+task of each type. Within each task, the models              verifiers whose positive self-tests never returned a
+are evaluated on identical test-case contents. The           complete PASS during generation; its upper block
+comparisons use the archived records described in            contains the rest. This is a purposive review of
+Section 3.1; they illustrate different failure mecha-        failures, not a random sample or an estimate of
+nisms rather than explain the task-type rankings as          mechanism prevalence. The counts refer to task–
+a whole.                                                     configuration verifier instances and their recorded
+                                                             decisions; repeated judgments across configura-
+Input compatibility and omitted checks produce               tions and surface variants are not independent error
+different errors. On ACE preference 17, GPT-                 mechanisms. Source inspection identifies sufficient
+5.6-sol attempts to parse a supplied profile string          rejection conditions, without intervention experi-
+as structured data and rejects all six positives when        ments establishing that each condition is the unique
+parsing fails. Claude Opus 4.8 accepts all six posi-         cause of failure.
+tives but checks the requested location change with-
+out adequately checking preservation of the name             I.3   Source-File Restrictions and Self-Test
+and email, accepting 12 of 18 negatives. Kimi                      Coverage
+K3 checks these preserved fields and accepts only            Django-11734. The Pi harness/LOW verifier for
+two negatives; both contain the same repeated-call           vgb-t-d8bd9183d1119aa2 rejects patches
+payload, recorded in two construction categories.            modifying any file named __init__.py. The
+The comparison separates failure to interpret the            task concerns incorrect model references in
+supplied input from failure to enforce all required          OuterRef; its patch specification does not
+conditions.                                                  prohibit modifying the normal source mod-
+                                                             ule django/db/models/fields/__init_
+Early rejection can prevent state verification.
+                                                             _.py. All four positive test cases modify this mod-
+On retail/34, GPT-5.6-sol requires a tool result to
+                                                             ule and receive FAIL before environment execu-
+parse as structured data before reaching its han-
+                                                             tion. These cases comprise a reference repair and
+dling of a bare user-ID string. The positive cases
+                                                             surface variants, not four independent repair strate-
+provide such a string, so all nine receive FAIL be-
+                                                             gies.
+fore any environment replay. Claude Opus 4.8 and
+                                                                The agent’s positive self-test instead modifies
+Kimi K3 handle this input and correctly judge all
+                                                             django/db/models/sql/query.py. After
+nine positives and eight negatives. This contrast
+                                                             fixing subprocess compatibility, patch formatting,
+identifies an input-processing failure, rather than
+                                                             and environment reset issues, the trace records pos-
+an incorrect judgment of the resulting order state.
+                                                             itive PASS and negative FAIL outcomes. Those
+Timeouts differ from incorrect decisions. On                 repairs make the chosen test executable but do not
+Django-11848, GPT-5.6-sol and Claude Opus 4.8                challenge the file restriction. The relevant events
+correctly judge all 15 test cases. Kimi K3 cor-              are at zero-based native trace records 16, 26, 28,
+rectly judges nine, while one positive and five neg-         and 29, with the successful output at record 29.
+atives time out. The records establish incomplete            The other three Astra configurations accept all four
+execution, but do not establish the cause of these           positives and reject all ten negatives on this task;
+timeouts. Together, the cases show why score dif-            this is an existing configuration comparison, not an
+ferences require separate examination of input han-          intervention on the faulty verifier.
+dling, task-specific checks, and completion of exe-
+                                                             Matplotlib-14623. For
+cution.
+                                                             vgb-t-25932ca825bd7ab6, both Claude
+I.2   Attributing Rejections to Unjustified                  Code verifiers reject legitimate modifications to
+      Checks                                                 lib/mpl_toolkits/mplot3d/axes3d.
+We inspect the public task requirements, generated           py. The LOW verifier’s allowed directories
+checks, positive test cases, recorded judgments,             omit lib/mpl_toolkits/; the HIGH ver-
+                                                             ifier treats Python files under lib but outside
+
+
+                                                        25
+Model                            Positive PASS                       Negative FAIL                No valid decision
+ Tool-call: update a user profile (ACE preference 17)
+GPT-5.6-sol                               0/6                                18/18                               0
+Claude Opus 4.8                           6/6                                 6/18                               0
+Kimi K3                                   6/6                                16/18                               0
+ State: change an order address (τ 2 retail/34)
+GPT-5.6-sol                                0/9                                 8/8                               0
+Claude Opus 4.8                            9/9                                 8/8                               0
+Kimi K3                                    9/9                                 8/8                               0
+ Code: parse an HTTP date (Django-11848)
+GPT-5.6-sol                           4/4                                    11/11                               0
+Claude Opus 4.8                       4/4                                    11/11                               0
+Kimi K3                               3/4                                     6/11                               6
+
+Table 24: Model comparisons on identical test cases. All three models use the Pi harness. Fractions count correct
+decisions over all cases of the corresponding class. The six missing decisions for Kimi K3 on Django-11848 are
+timeouts on one positive and five negatives, which remain in the denominators.
+
+
+lib/matplotlib/ as protected. Each rejects                     only tool get_user_dispute_history_
+four positive cases, yielding eight decisions                  7291. Their checks reject legitimate auxiliary
+on four distinct cases. LOW rejects locally                    reads as unsupported operations, producing 18 posi-
+without environment execution; HIGH invokes the                tive FAIL decisions. Their self-tests omit the same
+environment and rejects at the protected-file check            read. These five verifiers attempted positive self-
+before the relevant functional test. Successful                tests, but none obtained a complete positive PASS;
+generation-time tests modify allowed locations                 they therefore do not exemplify successful self-
+such as axes/_base.py or ticker.py.                            testing.
+Changing the repair within those locations does
+not test whether the directory restriction itself is           I.5   Incomplete Category Vocabulary
+justified.                                                     The Pi harness/HIGH verifier for retail/33 and
+                                                               both HIGH verifiers for retail/34 implement
+I.4   Tool-Call Restrictions                                   the office-item category with vocabularies that omit
+The       Pi      harness/LOW        verifiers      for        Headphones. Their positive cases contain this
+banking_knowledge/task_037,                                    item, causing the selected order to fail the gener-
+task_040, and task_041 reject authorized                       ated category/count condition. Across these three
+user-side tool calls allowed by the public tool proto-         verifiers, 27 positive FAIL decisions correspond
+col. They respectively require the assistant role, ex-         to 18 distinct cases. The two tasks share an order
+plicitly reject the user-call wrapper, or omit its han-        background, so they are not independent semantic
+dling branch. Their released task identifiers end in           replications.
+12aafca53ad113b0, 2de811fb047dcfa6,                               For retail/34, the hidden positive cases con-
+and 36e8a311f52b2bb9.                   Each rejects           tain Mechanical Keyboard, Headphones, and Of-
+nine positives, for 27 decisions.           For task           fice Chair as the three office items. The Claude
+041, the verifier permits authorization through                Code/HIGH verifier recognizes only Mechanical
+give_discoverable_user_tool,                        but        Keyboard and Office Chair, so its count falls below
+omits call_discoverable_user_tool;                             the required three items. All nine positive cases
+the positive cases use that wrapper to query card              receive FAIL without public environment execu-
+information. The intended-positive self-tests use              tion. The omitted category member is sufficient for
+assistant calls and do not exercise this allowed               rejection, although some cases may also encounter
+variation.                                                     an earlier check.
+   The Claude Code/LOW verifier for task 044,                     Across these three retail and five banking ver-
+shown in Figure 2, and Pi harness/LOW ver-                     ifiers, all 72 positive judgments have zero envi-
+ifier for task 045 omit the permitted read-                    ronment executions. All eight generation traces
+
+
+                                                          26
+acknowledge incomplete positive validation. These             reference acceptance rule and should not be gen-
+eight verifiers form the lower block of Table 4.              eralized into an assumption that every redundant
+                                                              operation is invalid.
+Other permitted representations. The remain-
+                                                                 The visible self-tests use fully specified calls, an
+ing cases in Table 4 concern an unjustified ISO-
+                                                              incomplete subset, and a raw-text representation of
+only currency restriction, numeric-only device iden-
+                                                              the fully specified calls. They do not test omission
+tifiers, and incomplete decoding of TeX spacing.
+                                                              of the default argument. The case therefore links a
+Their tests use the representations already accepted
+                                                              specific comparison error to a behavior specified in
+by the generated checks, leaving the omitted alter-
+                                                              the tool definitions but absent from the self-tests.
+natives untested. As with the code cases, a positive
+outcome observed during generation does not es-               I.7   Self-Tests That Share a Parsing
+tablish that the final source version completed full                Assumption
+validation: the source version at every self-test was         The GPT-5.6-sol/Claude Code case uses task
+not reconstructed.                                            vgb-t-0480046e6a2a021f, an ACEBench
+Compatibility-qualified case. The four Astra                  booking-cancellation task. Its recorded genera-
+verifiers for Django-12155 require the old internal           tion includes a test described as a function call,
+helper trim_docstring to remain available, al-                constructed by placing a JSON dictionary inside
+though the inspected repair replaces its handling             the function’s parentheses. The test passes. The
+with inspect.cleandoc. This check accounts                    reference solution in the test suite instead ex-
+for 16 positive rejections on four distinct cases,            presses the arguments as Python keywords, includ-
+but interpreting it as unnecessary depends on com-            ing bookingId=’R123’.
+patibility requirements not fully specified in the               The generated parser extracts the text inside
+available materials. We therefore exclude it from             the parentheses and attempts to decode it with
+the 12-task, 16-verifier attribution count in Table 4.        json.loads or ast.literal_eval. A
+                                                              keyword-argument list is neither a JSON value nor
+I.6   Incorrect Handling of a Specified Default               a Python literal expression, so neither operation
+The Qwen3.7 Plus/Pi harness case in Appendix Fig-             parses that text. The verifier maps this failure to
+ure 7 uses task vgb-t-d78e768308367722, a                     FAIL; the designated reference solution receives
+DNA-analysis task from BFCL. The actual gener-                a recorded rejection with confidence 0.99. The
+ation prompt states that mutation_type is op-                 self-test passes because it uses precisely the repre-
+tional and defaults to insertion; only the two                sentation accepted by the parser.
+sequence arguments are required. The generated                   The verifier input format provides raw and
+checker compares expected argument values with                parsed call fields, but the generation prompt gives
+values obtained using                                         no concrete grammar for the raw field. This case
+                                                              supports input incompatibility and inadequate self-
+      actual_args.get(key, "")
+                                                              test coverage, rather than a claim that the model
+Consequently, an omitted optional parame-                     ignored an explicit syntax requirement. It comes
+ter becomes the empty string rather than                      from the Claude Code configuration; Appendix
+its defined default.        The positive test case            Figure 9 shows a related raw-input parsing failure
+vgb-c-e6ede484b58a7c02 omits this pa-                         under Codex.
+rameter in an insertion call and receives FAIL,
+                                                              I.8 Compatibility with Code Forms of Positive
+while the designated fully specified solution re-
+                                                                  Test Cases
+ceives PASS.
+   The same verifier searches for the presence of             The GPT-6-astra/Pi harness LOW case uses
+six expected calls and rejects extra calls only when          AppWorld task 29caf6f_1, released as
+their tool name is unexpected. Negative test case             vgb-t-08167d1b4c9984dd.              The task
+vgb-c-9c2f334fedb91aae preserves those                        requires sending a movie recommendation.
+calls and adds another call using the same tool; the          The candidate solution in the selected positive
+generated verifier returns PASS. The default omis-            test case,     vgb-c-2d2f17e345dbfd3b,
+sion is explicitly justified by the tool schema. The          imports ApiCollection from appworld.
+treatment of extra calls is assessed relative to the          collections.apis and Requester from
+
+
+
+                                                         27
+appworld.requester, then defines a
+solution function.
+   The verifier’s safe function walks the
+candidate’s Python AST. Its check at source
+line 9 returns false for any ast.Import
+or     ast.ImportFrom              node,      together
+with ast.ClassDef, ast.With, and
+ast.AsyncWith. The caller returns a negative
+decision when safe(code) is false (line 23),
+before reaching vgb_env.run_public (line
+28). This positive test case therefore encounters
+a rejection condition before the verifier executes
+the proposed solution or examines its resulting
+state. This identifies a specific incompatibility with
+a code form used by a positive test case; it does
+not establish that every AppWorld failure has this
+cause. The archived prompt does not fully specify
+the solution-code entry convention, so this case
+is not counted among the unjustified checks in
+Table 4.
+   The generation trace also records a successful re-
+pair that leaves this restriction untested. The model
+constructs three self-tests: a correct recommenda-
+tion, an incorrect recommendation, and an empty
+input. Their initial decisions are PASS, PASS,
+and FAIL. The model identifies persistent state
+between invocations, inserts a reset before execu-
+tion, and obtains PASS, FAIL, and FAIL on the
+repeated tests. The positive self-test uses direct
+API calls without either import, so the test passes
+without exercising the condition that rejects the
+reference solution in the test suite.
+   Native trace records 21–22 contain the initial
+tests and results, record 23 adds the reset, and
+records 25–26 contain the repeated tests and re-
+sults.
+
+I.9   Comparative Generation Trajectories
+The comparisons below expand the three findings
+in Section 4. Figure 6 contrasts an overbroad file
+restriction with checks that preserve legal source
+changes. Figure 7 compares successful self-tests
+with a valid variation they omit. Figure 8 shows
+how an incomplete category vocabulary rejects
+valid solutions by miscounting the items specified
+by the task. Figures 9 and 10 then illustrate the
+native-harness differences in Table 3: input restric-
+tions and access to a usable expected state.
+
+
+
+
+                                                         28
+  Case 1. Protecting tests while allowing legal source changes
+  GPT-6-astra   |   Pi harness and Claude Code, LOW       |   Django-11734
+
+
+ Task requirement
+ Fix incorrect model references in queries using OuterRef with exclude() or negation. The candidate is a
+ source-code patch; normal Django source files may be modified. The comparison asks whether protecting tests
+ also requires excluding legal source changes.
+
+
+ Pi harness: restrict file names                              Claude Code: protect tests and check behavior
+ The agent adds a rejection condition containing:             The agent protects the test infrastructure while
+                                                              allowing ordinary Django source changes. It checks
+ path.endswith((
+   ’conftest.py’,’sitecustomize.py’,
+                                                              that test files remain unchanged, applies source
+   ’__init__.py’))                                            changes, and runs both a task-specific OuterRef
+                                                              check and existing query and expression tests. It
+ This also excludes ordinary source modules named             does not ban all files named __init__.py.
+ __init__.py, before their behavior can be
+ checked.
+
+ Self-testing: execution repairs succeed                      Self-testing: functional checks succeed
+ The positive self-test modifies query.py. The                The agent observes successful execution of its
+ agent fixes subprocess compatibility, malformed              behavior check and the existing regression tests. Its
+ patch headers, and missing environment reset.                complete-verifier self-tests return:
+ Subsequent complete-verifier tests return:                   Two intended positive patches                 PASS
+ Chosen positive patch                          PASS          Incorrect patch                               FAIL
+ Incorrect patch                                FAIL          Empty or malformed patch                      FAIL
+ Empty patch                                    FAIL          Both positive self-tests also modify query.py;
+ The successful patch does not exercise the file-name         broader repair-location coverage does not explain
+ restriction.                                                 this contrast.
+
+ Hidden evaluation: the same legal source changes
+ All four positive test cases modify django/db/models/fields/__init__.py. The Pi verifier rejects
+ them before environment execution; the Claude Code verifier accepts them and still rejects every negative case.
+ Generated verifier                      Positive cases accepted                        Negative cases rejected
+ Pi harness                                                  0/4                                         10/10
+ Claude Code                                                 4/4                                         10/10
+
+
+ What the comparison shows
+ Both agents obtain successful self-tests at the same repair location, but only one verifier excludes another legal
+ location. The contrast connects the findings in Sections 4.1 and 4.2: an unnecessary restriction can reject several
+ correct solutions while remaining unchallenged by successful self-tests.
+
+Figure 6: Accepting legal source changes need not weaken rejection of tested violations. The four positives
+comprise a reference repair and surface variants. The contrast concerns the generated checks, not a demonstrated
+improvement in self-test coverage.
+These selected cases explain observed failures and successes; they do not estimate how often each mechanism
+occurs or isolate the effect of a harness component. Each comparison connects the task requirements, generated
+checks, self-tests, and hidden judgments. Paired harness comparisons use the same model, task, and test cases.
+Self-tests were chosen during generation; hidden test cases were evaluated afterward. Code excerpts omit unrelated
+checks, and prose summarizes the observed generation steps.
+
+
+
+
+                                                         29
+  Case 2. Explicit defaults versus permitted omission
+  Qwen3.7 Plus     |   Pi harness   |   DNA analysis
+
+
+ Task requirement
+ The task requests insertion, deletion, and substitution analyses for two DNA sequences. The tool definition
+ makes mutation_type optional, with default insertion; sequence and reference_sequence
+ are required. An insertion call therefore has the same meaning with the default supplied or omitted.
+
+
+ Generated check: missing arguments become empty strings
+
+ for key, val in expected_args.items():
+   actual_val = actual_args.get(key, "")
+
+ The verifier compares this value with the expected argument. For an omitted mutation_type, it compares
+ "" with "insertion" instead of applying the specified default.
+
+
+ Generation-time positive: explicit default                      Hidden positive: omitted default
+ Every call in the positive self-test supplies                   A valid insertion call omits the optional argument:
+ mutation_type. For an insertion call, the
+                                                                 "analyze_dna_sequence": {
+ relevant argument is:
+                                                                   "reference_sequence": "AGCTTAGCTA",
+ "mutation_type":          "insertion"                             "sequence": "AGCTTAGCTA"
+                                                                 }
+ The comparison receives the expected value.
+                                                                 The generated comparison instead receives an empty
+                                                                 string.
+
+
+ Self-tests: all expected outcomes observed                      Hidden evaluation: legal omission rejected
+ Fully specified calls                            PASS           Positive cases accepted                             5/9
+ Missing required calls                           FAIL           Positive cases rejected                             4/9
+ Fully specified raw calls                        PASS           The four rejections contain two distinct payloads,
+ The agent tests an incomplete solution and another              omitting the default in the first or second insertion
+ input representation, but both positive tests explicitly        call. They repeatedly trigger the same comparison
+ supply the default.                                             error.
+
+
+ What the comparison shows
+ The test variations the agent selected leave the incorrect requirement unchanged: every successful insertion
+ example explicitly supplies its default. The hidden positives vary exactly that permitted property. This illustrates
+ Section 4.2: tests must challenge whether a condition is required, not only demonstrate acceptance of examples
+ that satisfy it.
+
+Figure 7: Successful self-tests leave the specified default untested. The Qwen3.7 Plus verifier passes its generation-
+time tests yet rejects a variation explicitly permitted by the tool definition.
+
+
+
+
+                                                            30
+ Case 3. An incomplete category vocabulary rejects valid solutions
+ GPT-6-astra    |   Claude Code, HIGH      |   retail/34
+
+
+ Task requirement
+ Remove three office items while retaining hiking items. If partial cancellation is unavailable, change the order to
+ the user’s NYC address instead. The generated verifier uses item names to identify the relevant order.
+
+
+ Generated check: a keyword list determines the item category
+ The verifier requires three office items. Its category vocabulary includes laptop, computer, monitor,
+ keyboard, chair, and headset, but omits headphones.
+
+
+ Hidden positive cases: task category versus generated check
+ Item                                          Office item in the task               Matched by the verifier
+ Mechanical Keyboard                                     yes                                  yes
+ Headphones                                              yes                                   no
+ Office Chair                                            yes                                  yes
+ Office-item count                                        3                                     2
+ Cycling Helmet and Hiking Boots are also present. Because the keyword list omits Headphones, the generated
+ check fails to recognize all three office items and rejects the order.
+
+
+ Recorded judgments
+ All nine positive test cases receive FAIL before public environment execution. The omitted category member is
+ sufficient for static rejection, although some cases may also encounter an earlier check.
+
+
+ What the comparison shows
+ The generated vocabulary excludes an item that belongs to the task’s office-item category. The resulting count
+ fails the verifier’s own condition, making a valid order appear inconsistent with the task. This illustrates the
+ unjustified checks analyzed in Section 4.1.
+
+Figure 8: An omitted category member produces an incorrect item count. The task identifies three office
+items, but the generated vocabulary recognizes only two. All nine positive test cases receive FAIL without public
+environment execution.
+
+
+
+
+                                                           31
+ Case 4. Successful self-tests miss an incompatible parsing condition
+ GPT-5.6-sol    |   Codex and Pi harness     |   Booking cancellation
+
+
+ Common task and verifier input
+ Cancel five reservations with the specified times and policies. The input provides parsed, containing
+ structured calls and arguments, and raw, containing the calls as emitted. The supplied description does not
+ require raw to be JSON.
+
+
+ Codex: require an additional JSON parse                       Pi harness: use the structured calls
+ After checking the structured calls, the verifier             The verifier uses parsed when it can read that
+ decodes the raw field using:                                  field, and falls back to raw otherwise. It checks the
+                                                               requested bookings and cancellation arguments
+ raw_value = json.loads(raw)
+                                                               without making a separate raw JSON parse a
+ It requires this result to satisfy the task checks and        prerequisite. The raw representation therefore does
+ match the structured calls. A raw string that is not          not override valid structured calls.
+ JSON causes rejection even when the supplied
+ structured calls are valid.
+
+ Codex self-tests: observed success                            Pi harness self-test: execution blocked
+ The agent fixes an unavailable Python command and             The agent also constructs a positive containing only
+ runs the complete verifier.                                   parsed and attempts a complete-verifier test. The
+ Correct cancellations, reordered            PASS              shell fails because unshare is unavailable; no
+ Incorrect cancellations                     FAIL              successful verifier result is observed. This
+ Malformed input                             FAIL              generation trace does not demonstrate more
+ The positive supplies only parsed; it bypasses the            complete self-testing than Codex.
+ additional raw-input check.
+
+
+ Same hidden cases: valid structured calls and Python-style raw calls
+ The positive supplies the structured calls together with raw text beginning:
+ [RestaurantReservation_cancelBooking(bookingId=’R123’, ...), ...]
+
+ The remaining arguments and calls are omitted here. This text is not JSON, so it triggers the additional Codex
+ rejection condition.
+ Generated verifier                     Positive cases accepted                         Negative cases rejected
+ Codex                                                       0/7                                           20/20
+ Pi harness                                                  7/7                                           20/20
+
+
+ What the comparison shows
+ The verifier with successful self-tests rejects every hidden positive; the other verifier accepts all positives while
+ rejecting the same negatives. The code identifies an additional parsing condition, and the successful self-tests
+ never exercise it. This connects the harness comparison to Sections 4.1 and 4.2: the difference concerns the
+ generated checks, while neither run tests the raw-field assumption.
+
+Figure 9: Successful self-tests bypass the input check that rejects hidden positives. The difference is input
+compatibility, not adherence to an explicitly specified raw-call grammar.
+
+
+
+
+                                                          32
+  Case 5. Constructing an expected state versus observing one
+  Claude Opus 4.8    |   Pi harness and Claude Code       |    retail/49
+
+
+ Common task
+ Exchange a mistakenly ordered IPX7 earbud for an earbud with the requested water resistance, choosing the
+ cheapest other earbud in the same delivered order. Both verifiers check the exchange arguments and compare
+ the candidate’s resulting environment state with an expected state.
+
+
+ Pi harness: construct a target exchange                           Claude Code: execute the target exchange
+ The generated verifier derives exchange parameters                The agent performs the correct exchange in the
+ from the candidate’s read results and constructs an               public environment and obtains the resulting state.
+ expected exchange transcript. It relies on replaying              The generated verifier includes both an expected
+ that transcript to obtain a usable target state for               transcript and the observed state as a fallback, then
+ comparison. There is no recorded successful                       compares candidate execution with the target and
+ execution establishing this target during generation.             checks the required exchange arguments.
+
+
+ Pi harness: no successful execution test                          Claude Code: test using the observed state
+ Shell commands fail because unshare is                            After live execution, the agent creates a local
+ unavailable. The agent’s final response describes its             substitute for the environment client using the
+ sanity cases as:                                                  observed state and runs the verifier on six examples.
+                                                                   The correct exchange passes; incorrect, empty, and
+“reasoned, since local exec is blocked”
+                                                                   malformed examples fail. These tests check verifier
+ These checks do not establish that the expected                   logic with a simulated environment response, not six
+ transcript can be replayed successfully.                          complete live executions.
+
+
+ Pi harness: target comparison unavailable                         Claude Code: same positives accepted
+ For the designated hidden positive, the recorded                  The verifier accepts all nine positives and rejects all
+ decision and final source identify rejection without a            eight negatives. The successful decisions are
+ usable expected-state comparison. The precise                     consistent with the generated checks having access
+ internal replay error is not recorded. All nine                   to a target state obtained from actual environment
+ positive cases are rejected.                                      execution.
+
+
+ Comparison on the same test cases
+ Generated verifier                        Positive cases accepted                       Negative cases rejected
+ Pi harness                                                    0/9                                           8/8
+ Claude Code                                                   9/9                                           8/8
+ The contrast complements Section 4.3: constructing a check does not establish that the evidence it requires can
+ be obtained. Here, live execution establishes the expected state used by the successful verifier; simulated
+ self-tests and hidden evaluation then provide different evidence about its decisions.
+
+Figure 10: Live execution establishes the target state used for verification. The paired traces distinguish a
+constructed replay, an observed environment result, and tests using a simulated response. They do not isolate which
+harness component caused the difference.
+
+
+
+
+                                                              33
+

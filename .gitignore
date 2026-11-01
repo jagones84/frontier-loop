@@ -1,0 +1,31 @@
+# Agent working state — never versioned
+.agent/
+
+# Local backups of curated files
+*.bak-*
+*.bak
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Scratch downloads
+_sources/tmp/
+
+# --- Machine-local pointer trees -------------------------------------------------
+# These are symlinks to content owned elsewhere. They are NOT versioned: git on
+# Windows resolves a symlink into a directory and would commit a copy (duplicating
+# the transcript archive and the external skill repos). Recreate them with
+# `scripts/links.sh` after a clone.
+/Transcriptions
+/_sources/transcripts/
+/.trae/skills/
+/SKILLS/arxiv
+/SKILLS/consulting-analysis
+/SKILLS/perplexity
+/SKILLS/reddit-reading
+/SKILLS/research
+/SKILLS/rss-feeds
+/SKILLS/tavily
+/SKILLS/yt-whisper-skill
