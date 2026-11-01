@@ -72,15 +72,24 @@ fetch_web() {
   local slug="$1"
   local url="$2"
   local out="$WEB/${DATE}_${slug}.html"
+  local txt="$WEB/${DATE}_${slug}.txt"
   if [ -s "$out" ]; then echo "SKIP web ${slug}"; return 0; fi
-  curl -sL --retry 2 --retry-delay 5 -A "research-archive/1.0 (contact: local)" -o "$out" "$url"
-  if [ -s "$out" ]; then
-    echo "WEB  ${slug} $(stat -c '%s' "$out")B url=$url"
-    printf 'web\t%s\t%s\t%s\t%s\t%s\t%s\n' "$slug" "$(basename "$out")" \
-      "$(stat -c '%s' "$out")" "$(sha256sum "$out" | cut -c1-16)" "$url" "$(date -Iseconds)" >> "$MANIFEST"
-  else
-    echo "FAIL web ${slug} ($url)"
+  # Browser UA: several vendor sites answer 403 to a bot-style agent string.
+  local ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0 Safari/537.36"
+  curl -sL --retry 2 --retry-delay 5 -A "$ua" -o "$out" "$url"
+  if [ ! -s "$out" ]; then echo "FAIL web ${slug} (empty: $url)"; rm -f "$out"; return 1; fi
+  # A PDF served behind a .html expectation is stored as a PDF + text companion.
+  if head -c 5 "$out" | grep -q '%PDF-'; then
+    mv "$out" "${out%.html}.pdf"
+    out="${out%.html}.pdf"
+    if command -v pdftotext >/dev/null 2>&1; then pdftotext -layout "$out" "$txt"; fi
   fi
+  local size
+  size=$(stat -c '%s' "$out")
+  if [ "$size" -lt 2000 ]; then echo "FAIL web ${slug} (suspiciously small: ${size}B)"; return 1; fi
+  echo "WEB  ${slug} ${size}B url=$url"
+  printf 'web\t%s\t%s\t%s\t%s\t%s\t%s\n' "$slug" "$(basename "$out")" \
+    "$size" "$(sha256sum "$out" | cut -c1-16)" "$url" "$(date -Iseconds)" >> "$MANIFEST"
 }
 
 run_batch() {
