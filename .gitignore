@@ -37,3 +37,7 @@ Desktop.ini
 /SKILLS/rss-feeds
 /SKILLS/tavily
 /SKILLS/yt-whisper-skill
+
+# Python bytecode
+__pycache__/
+*.pyc
