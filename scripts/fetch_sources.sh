@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Raw-source acquisition for the research archive (idempotent, resumable).
 #
-# Layout: every source lives with the argument that cites it.
-#   data/<domain>/<leaf>/sources/downloads/<name>.pdf|.html
-#   data/<domain>/<leaf>/sources/extractions/<name>.txt
+# The URL is the primary record: every source owns one folder, named after it.
+#   data/<domain>/<leaf>/sources/urls/<stem>/url.txt        canonical URL + recipe (versioned)
+#   data/<domain>/<leaf>/sources/urls/<stem>/download.pdf|.html
+#   data/<domain>/<leaf>/sources/urls/<stem>/extraction.txt pdftotext companion
 #   data/MANIFEST.tsv   (generated: sha256, bytes, url, fetched_at, owning leaf)
 #
 # Batch files live in scripts/batches/*.txt, one acquisition per line:
@@ -16,7 +17,7 @@
 #        no argument -> every batch file, in name order (idempotent: valid files are skipped)
 set -u
 
-# Snapshot date prefix for web files. Defaults to the fetch day; override it
+# Snapshot date prefix for web folders. Defaults to the fetch day; override it
 # (`DATE=2026-11-01 bash scripts/fetch_sources.sh --batch ...`) to recreate a
 # historical path exactly.
 DATE="${DATE:-$(date +%F)}"
@@ -36,22 +37,38 @@ echo "ROOT=$ROOT"
 echo "pdftotext=$(command -v pdftotext || echo MISSING)"
 echo "curl=$(command -v curl || echo MISSING)"
 
+# A URL record is written only when missing; render_indices.py owns the final content
+# (key, title, status) once the source is registered.
+write_url_record() {
+  local file="$1" url="$2" recipe="$3"
+  if [ -s "$file" ]; then return 0; fi
+  {
+    echo "key: unregistered"
+    echo "canonical_url: $url"
+    echo "acquired_via: $recipe"
+    echo "fetched_at: $(date -Iseconds)"
+    echo "status: fetched"
+  } > "$file"
+}
+
 fetch_pdf() {
   local id="$1"
   local slug="$2"
   local leaf="$3"
-  local downloads="$DATA/$leaf/sources/downloads"
-  local extractions="$DATA/$leaf/sources/extractions"
-  local pdf="$downloads/${slug}_${id}.pdf"
-  local txt="$extractions/${slug}_${id}.txt"
-  mkdir -p "$downloads" "$extractions"
+  local batch="${4:-}"
+  local stem="${slug}_${id}"
+  local folder="$DATA/$leaf/sources/urls/$stem"
+  local pdf="$folder/${stem}.pdf"
+  local txt="$folder/${stem}.txt"
+  mkdir -p "$folder"
+  write_url_record "$folder/url.txt" "https://arxiv.org/abs/${id}" "${batch:-scripts/batches/}"
   if [ -s "$pdf" ] && head -c 5 "$pdf" | grep -q '%PDF-'; then
-    echo "SKIP ${slug}_${id} (pdf already valid)"
+    echo "SKIP ${stem} (pdf already valid)"
   else
     curl -sL --retry 3 --retry-delay 5 -A "research-archive/1.0 (contact: local)" \
       -o "$pdf" "https://arxiv.org/pdf/${id}"
     if ! head -c 5 "$pdf" | grep -q '%PDF-'; then
-      echo "FAIL ${slug}_${id} (not a PDF; first bytes: $(head -c 80 "$pdf" | tr -d '\n'))"
+      echo "FAIL ${stem} (not a PDF; first bytes: $(head -c 80 "$pdf" | tr -d '\n'))"
       rm -f "$pdf"
       return 1
     fi
@@ -59,48 +76,50 @@ fetch_pdf() {
   fi
   if [ ! -s "$txt" ] || [ "$pdf" -nt "$txt" ]; then
     if command -v pdftotext >/dev/null 2>&1; then
-      pdftotext -layout "$pdf" "$txt" && echo "TXT  ${slug}_${id} ($(wc -l < "$txt") lines)"
+      pdftotext -layout "$pdf" "$txt" && echo "TXT  ${stem} ($(wc -l < "$txt") lines)"
     else
-      echo "WARN ${slug}_${id}: pdftotext missing, no .txt companion"
+      echo "WARN ${stem}: pdftotext missing, no extraction"
     fi
   fi
   local bytes sha
   bytes=$(stat -c '%s' "$pdf")
   sha=$(sha256sum "$pdf" | cut -c1-16)
-  if grep -q "$(basename "$pdf")" "$MANIFEST" 2>/dev/null; then
-    echo "OK   ${slug}_${id} ${bytes}B sha=${sha} (manifest row exists)"
+  if grep -q "${stem}/${stem}.pdf" "$MANIFEST" 2>/dev/null; then
+    echo "OK   ${stem} ${bytes}B sha=${sha} (manifest row exists)"
     return 0
   fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$slug" "$(basename "$pdf")" "$bytes" "$sha" \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$slug" "${stem}/${stem}.pdf" "$bytes" "$sha" \
     "https://arxiv.org/pdf/${id}" "$(date -Iseconds)" "$leaf" >> "$MANIFEST"
-  echo "OK   ${slug}_${id} ${bytes}B sha=${sha}"
+  echo "OK   ${stem} ${bytes}B sha=${sha}"
 }
 
 fetch_web() {
   local slug="$1"
   local url="$2"
   local leaf="$3"
-  local downloads="$DATA/$leaf/sources/downloads"
-  local extractions="$DATA/$leaf/sources/extractions"
-  local out="$downloads/${DATE}_${slug}.html"
-  local txt="$extractions/${DATE}_${slug}.txt"
-  mkdir -p "$downloads" "$extractions"
-  if [ -s "$out" ]; then echo "SKIP web ${slug}"; return 0; fi
+  local batch="${4:-}"
+  local stem="${DATE}_${slug}"
+  local folder="$DATA/$leaf/sources/urls/$stem"
+  local out="$folder/${stem}.html"
+  local txt="$folder/${stem}.txt"
+  mkdir -p "$folder"
+  write_url_record "$folder/url.txt" "$url" "${batch:-scripts/batches/}"
+  if [ -s "$out" ]; then echo "SKIP web ${stem}"; return 0; fi
   # Browser UA: several vendor sites answer 403 to a bot-style agent string.
   local ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0 Safari/537.36"
   curl -sL --retry 2 --retry-delay 5 -A "$ua" -o "$out" "$url"
-  if [ ! -s "$out" ]; then echo "FAIL web ${slug} (empty: $url)"; rm -f "$out"; return 1; fi
+  if [ ! -s "$out" ]; then echo "FAIL web ${stem} (empty: $url)"; rm -f "$out"; return 1; fi
   # A PDF served behind a .html expectation is stored as a PDF + text companion.
   if head -c 5 "$out" | grep -q '%PDF-'; then
-    mv "$out" "${out%.html}.pdf"
-    out="${out%.html}.pdf"
+    mv "$out" "$folder/${stem}.pdf"
+    out="$folder/${stem}.pdf"
     if command -v pdftotext >/dev/null 2>&1; then pdftotext -layout "$out" "$txt"; fi
   fi
   local size
   size=$(stat -c '%s' "$out")
-  if [ "$size" -lt 2000 ]; then echo "FAIL web ${slug} (suspiciously small: ${size}B)"; return 1; fi
-  echo "WEB  ${slug} ${size}B url=$url"
-  printf 'web\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$slug" "$(basename "$out")" \
+  if [ "$size" -lt 2000 ]; then echo "FAIL web ${stem} (suspiciously small: ${size}B)"; return 1; fi
+  echo "WEB  ${stem} ${size}B url=$url"
+  printf 'web\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$slug" "${stem}/$(basename "$out")" \
     "$size" "$(sha256sum "$out" | cut -c1-16)" "$url" "$(date -Iseconds)" "$leaf" >> "$MANIFEST"
 }
 
@@ -112,11 +131,11 @@ run_batch() {
       ""|"#"*) continue ;;
       web)
         if [ -z "$fourth" ]; then echo "FAIL web $second: missing leaf"; continue; fi
-        fetch_web "$second" "$third" "$fourth"
+        fetch_web "$second" "$third" "$fourth" "scripts/batches/$(basename "$file")"
         ;;
       *)
         if [ -z "$third" ]; then echo "FAIL $first: missing leaf"; continue; fi
-        fetch_pdf "$first" "$second" "$third"
+        fetch_pdf "$first" "$second" "$third" "scripts/batches/$(basename "$file")"
         ;;
     esac
   done < "$file"
@@ -131,10 +150,13 @@ else
 fi
 
 echo "--- counts ---"
-echo "downloads=$(find "$DATA" -path '*/sources/downloads/*' -type f | wc -l) extractions=$(find "$DATA" -path '*/sources/extractions/*' -type f | wc -l)"
+echo "url_folders=$(find "$DATA" -path '*/sources/urls/*/url.txt' | wc -l) downloads=$(find "$DATA" -path '*/sources/urls/*/*.pdf' -o -path '*/sources/urls/*/*.html' | wc -l) extractions=$(find "$DATA" -path '*/sources/urls/*/*.txt' ! -name url.txt | wc -l)"
 echo "manifest_rows=$(wc -l < "$MANIFEST")"
 
-# Keep the single reconstruction document current (SOURCES.md byte ledger).
+# Keep the generated views and the single reconstruction document current.
+if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/scripts/render_indices.py" ]; then
+  python3 "$ROOT/scripts/render_indices.py"
+fi
 if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/scripts/render_sources.py" ]; then
   python3 "$ROOT/scripts/render_sources.py"
 fi

@@ -14,10 +14,16 @@ Reserach/
 │   ├── AI/Harness/<leaf>/
 │   │   ├── reports/              YYYY-MM-DD_<slug>.md + the run's _index.md
 │   │   └── sources/
-│   │       ├── urls.tsv          one row per cited source: URL, recipe, files
-│   │       ├── downloads/        pdf / html — one physical copy per source
-│   │       ├── extractions/      pdftotext companions
-│   │       └── _SOURCES.md       generated table for this leaf
+│   │       ├── urls/<stem>/      one folder per source — the URL is the record
+│   │       │   ├── url.txt       canonical URL + recipe (rendered from the registry)
+│   │       │   ├── <stem>.pdf|.html     the bytes, downloaded name
+│   │       │   ├── <stem>.txt           pdftotext companion
+│   │       │   ├── <stem>.md            docling structure, tables inline (optional)
+│   │       │   ├── images/              figures as PNG, page-numbered (optional)
+│   │       │   ├── tables/              one Markdown fragment per table (optional)
+│   │       │   └── index.json           pages, outline, tables, figures (optional)
+│   │       ├── _SOURCES.md       generated human table for this leaf
+│   │       └── _INDEX.tsv        generated machine table — what an agent greps
 │   ├── AI/LLMs/…  AI/ML_Methods/…
 │   ├── Medical/…  Software_Engineering/…  Robotics_Physical_AI/…
 │   ├── Data_Knowledge_Systems/…  Systems_Infrastructure/…
@@ -27,6 +33,7 @@ Reserach/
 │   └── _kb/weknora/              KB mirrors: index versioned, payload gitignored
 ├── scripts/                      tooling — outside data/
 │   ├── fetch_sources.sh          reads scripts/batches/*.txt (idempotent acquisition)
+│   ├── pdf_to_md.py              docling: tables, figures and LaTeX next to one source PDF
 │   ├── batches/                  `<arxiv-id> <slug> <leaf>` or `web <slug> <url> <leaf>`
 │   ├── discover_arxiv.py         arXiv discovery + sweep of data/ (NEW vs PRESENT)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
@@ -36,7 +43,7 @@ Reserach/
 │   ├── check_links.py            internal link + symlink validator
 │   ├── check_sources.py          registry: cited keys, local copies, duplicates
 │   ├── render_sources.py         SOURCES.md byte ledger
-│   └── render_indices.py         per-leaf urls.tsv/_SOURCES.md + per-run _index.md
+│   └── render_indices.py         per-leaf url.txt/_SOURCES.md/_INDEX.tsv + run _index.md
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
@@ -44,7 +51,9 @@ Reserach/
 ```
 
 There is no global `data/sources/`: a source sits in the leaf that owns it, and a source cited by
-more than one leaf is a relative symlink in the others. No bytes are duplicated.
+more than one leaf is a relative symlink to that folder in the others. No bytes are duplicated.
+The folder is named after the source (`<slug>_<id>`, or `<fetch-date>_<slug>` for a web page) and
+its `url.txt` is the primary record — the download is only the bytes that URL produced.
 
 ## Where the raw sources are
 
@@ -55,19 +64,42 @@ Below is where the bytes physically sit.
 
 | layer | path | what it is | current |
 |---|---|---|---|
-| downloads | `data/<domain>/<leaf>/sources/downloads/` | pdf / html, one physical copy per source | 140 |
-| extractions | `data/<domain>/<leaf>/sources/extractions/` | `pdftotext -layout` companions | 111 |
-| URLs | `data/<domain>/<leaf>/sources/urls.tsv` | key, type, title, URL, recipe, status, files | 14 files |
+| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 172 |
+| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 172 |
+| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 172 |
+| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 143 |
+| structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
+| leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
 | transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 35 |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 140 rows |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 141 rows |
-| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 8 files |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 172 rows |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 173 rows |
+| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 9 files |
 
-**Versioned vs reproducible.** Reports, `urls.tsv`, `_SOURCES.md`, `data/MANIFEST.tsv` and
-the batch files are versioned. `sources/downloads/` and `sources/extractions/` are
-**gitignored**: they are payload, rebuilt with `bash scripts/fetch_sources.sh`. On a fresh
-clone the gates count them as absent instead of failing, but a dangling symlink still fails.
+**Versioned vs reproducible.** Reports, `_SOURCES.md`, `_INDEX.tsv`, `data/MANIFEST.tsv` and the
+batch files are versioned. The whole `sources/urls/` tree — `url.txt`, the bytes and the docling
+output — is **gitignored** payload: `bash scripts/fetch_sources.sh` recreates the bytes and
+`python3 scripts/render_indices.py` recreates `url.txt` from the registry. On a fresh clone the
+gates count the missing payload as absent instead of failing, but a dangling symlink still fails.
+
+### When text is not enough
+
+`pdftotext` is the default reading copy: fast and exact for prose, but it loses tables,
+figures and equations. `python3 scripts/pdf_to_md.py <source folder> [--pages 1-6]
+[--formulas]` runs docling and writes, next to the PDF:
+
+- `<stem>.md` — headings, paragraphs and real Markdown tables, figures referenced;
+- `images/pNNN_KK.png` — every figure, named by page;
+- `tables/pNNN_tKK.md` — every table as its own fragment, named by page, with rows/cols;
+- `index.json` — pages, heading outline, the figure and table list, PDF sha256.
+
+That is what makes retrieval cheap for an agent: grep the leaf `_INDEX.tsv` to choose a source,
+read `<stem>/index.json` to pick the page, open `tables/p014_t01.md` or `images/p009_02.png`,
+and cite the page. `--formulas` adds LaTeX, produced by a model rather than a parser: it garbles dense
+notation, so check every equation on the page. All of it is derived payload; the PDF and
+`url.txt` remain the artifacts. Measured 2026-11-03 on a 33-page paper: 2 figures, 3 tables,
+139 equations left as explicit placeholders without `--formulas`; markitdown produced no
+images, no math and no headings, and rendered the title page as a one-word-per-cell table.
 
 `SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
 recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`
@@ -78,7 +110,7 @@ edit the ledger by hand; never edit `MANIFEST.tsv` at all.
 grep '^| S-' SOURCES.md                                   # the curated registry
 sed -n '/BEGIN GENERATED/,/END GENERATED/p' SOURCES.md    # the byte ledger
 python3 scripts/render_sources.py                         # refresh the ledger
-python3 scripts/render_indices.py                         # refresh urls.tsv/_SOURCES.md
+python3 scripts/render_indices.py                         # refresh url.txt records/_SOURCES.md
 ```
 
 ## Repository
@@ -93,8 +125,8 @@ validator, the ledger check, the index check and the manifest check on every pus
 - **Machine-local and gitignored**: `data/_transcripts/`, the WeKnora payload, `.trae/skills/`
   and the symlinked `SKILLS/*`. Recreate them with `scripts/links.sh`,
   `scripts/link_transcripts.py` and the `weknora_export.py` commands in
-  `data/_kb/weknora/README.md`. The source payload under `sources/downloads|extractions` is
-  also gitignored and comes back from `scripts/fetch_sources.sh`.
+  `data/_kb/weknora/README.md`. The whole `sources/urls/` tree is also gitignored: the bytes come
+  back from `scripts/fetch_sources.sh` and `url.txt` from `scripts/render_indices.py`.
 - `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
 
 ## Report contract
@@ -109,8 +141,8 @@ Every report is one Markdown file at
 - **Negative and contradicting evidence** — mandatory, never empty
 - **Open questions** and a **Coverage** note (new / reused / excluded, WeKnora used or not)
 - a generated run index `YYYY-MM-DD_<slug>_index.md` with every retrieved and generated path
-- the leaf view: `sources/downloads/`, `sources/extractions/`, `sources/urls.tsv` and
-  `sources/_SOURCES.md`, all generated by `scripts/render_indices.py`
+- the leaf view: `sources/urls/<stem>/{url.txt,<stem>.pdf|.html,<stem>.txt}` plus the
+  generated `sources/_SOURCES.md` (human) and `sources/_INDEX.tsv` (machine)
 
 ## Transcripts
 
@@ -136,11 +168,11 @@ data/_transcripts/_INDEX.tsv          -> versioned index (leaf, file, target)
    is never modified.
 5. WeKnora ingestion is opt-in only, on explicit request. Mirroring *out* of WeKnora is allowed.
 6. Downloads and extractions are append-only and gitignored: corrections create a new dated
-   file, never an in-place edit; the batch file is the durable recipe.
+   folder, never an in-place edit; `url.txt` and the batch file are the durable recipe.
 7. Every source row in `SOURCES.md` is **rebuildable from zero**: a resolvable `canonical url`, the
    in-repo `local copy`, and the `acquired via` batch file or script that recreates it.
-8. A source is physical in exactly one leaf; other citing leaves hold relative symlinks. The URL
-   index (`urls.tsv`) and the table (`_SOURCES.md`) are generated, never hand-edited.
+8. A source is physical in exactly one leaf; other citing leaves hold a relative symlink to that
+   `urls/<stem>/` folder. `url.txt` and `_SOURCES.md` are generated, never hand-edited.
 9. `README.md` and `.trae/rules/project_rules.md` are updated in the same commit as any change to
    layout, scripts or policy.
 
@@ -166,7 +198,7 @@ python3 scripts/link_transcripts.py --apply
 python3 scripts/weknora_export.py download --kb <kb-id> --dest data/_kb/weknora/<slug> \
     --dedupe-roots /home/jagones/Repositories /home/jagones/Transcriptions
 
-# 6. per-leaf URL indexes and source tables
+# 6. per-source url.txt records and the per-leaf source table
 python3 scripts/render_indices.py
 
 # 7. prove the archive is consistent

@@ -51,12 +51,14 @@ ssh dgx "bash /home/jagones/Repositories/Reserach/scripts/fetch_sources.sh"
 ```
 
 A batch line carries the owning leaf: `<arxiv-id> <slug> <leaf>` or
-`web <slug> <url> <leaf>`. The script downloads `https://arxiv.org/pdf/<id>`, rejects a
-response without a `%PDF-` signature, extracts `pdftotext -layout` text into
-`data/<domain>/<leaf>/sources/extractions/`, snapshots official pages into `sources/downloads/`,
-and writes `data/MANIFEST.tsv`. It is idempotent — add new lines to the batch instead of
-downloading by hand. The payload is gitignored: `bash scripts/fetch_sources.sh` is what puts it
-back after a clone.
+`web <slug> <url> <leaf>`. One source is one folder, because the URL is the primary record:
+`data/<domain>/<leaf>/sources/urls/<stem>/url.txt` (canonical URL + recipe, rendered from the
+registry), `<stem>.pdf|.html` and `<stem>.txt` (downloaded name). The script downloads
+`https://arxiv.org/pdf/<id>`, rejects a response without a `%PDF-` signature, extracts
+`pdftotext -layout` text and writes `data/MANIFEST.tsv`. It is idempotent — add new lines to
+the batch instead of downloading by hand. The whole `urls/` tree is gitignored:
+`bash scripts/fetch_sources.sh` puts the bytes back and `python3 scripts/render_indices.py`
+re-renders `url.txt` and the leaf `_INDEX.tsv`.
 
 Some corpora arrive as a knowledge base rather than as URLs. Mirror it with
 `scripts/weknora_export.py download --kb <id> --dest data/_kb/weknora/<kb-slug> --dedupe-roots …`:
@@ -64,6 +66,12 @@ it orders the files, writes `_INDEX.md`, and turns byte-identical files into sym
 copies. That mirror is a cache, not a curated reading copy.
 
 ## 5. Verify in the local copy
+
+When the claim you need is a table, a figure or an equation, `pdftotext` is not enough:
+`python3 scripts/pdf_to_md.py <source folder> [--pages 1-6] [--formulas]` writes `<stem>.md`,
+`images/pNNN_KK.png`, `tables/pNNN_tKK.md` and `index.json` next to the PDF. Read `index.json`
+to pick the page, open the fragment or figure you need, and with `--formulas` check every LaTeX
+block against the page — the model mis-transcribes dense notation.
 
 Open the PDF text and spot-check the number you intend to quote; an abstract is not the paper.
 Record the label (`[author]`, `[board]`, `[first-party]`, `[local]`) and the locator. Actively
@@ -78,7 +86,7 @@ carries its `S-…` key. Markdown in English.
 ## 7. Register and archive
 
 1. Add the `SOURCES.md` rows (`new`, with the owning leaf's local path and status `verified`).
-2. Run `python3 scripts/render_indices.py` (writes `urls.tsv` and `_SOURCES.md` for the leaf)
+2. Run `python3 scripts/render_indices.py` (writes `urls/<stem>/url.txt`, `_SOURCES.md`, `_INDEX.tsv`)
    and `python3 scripts/render_sources.py` (byte ledger).
 3. Generate the run index:
    `python3 scripts/render_indices.py --run --report <report> --batch <batch>`.
@@ -90,7 +98,7 @@ carries its `S-…` key. Markdown in English.
 
 | symptom | cause | fix |
 |---|---|---|
-| report cites a number the PDF does not contain | number taken from a search snippet | re-check in the leaf's `sources/extractions/*.txt`, or drop the claim |
+| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `sources/urls/<stem>/extraction.txt`, or drop the claim |
 | two PDFs disagree | different benchmark revisions / protocols | report both, name the revision |
 | download is 3 KB and starts with `<` | arXiv returned HTML (abs/TeX) | use the `/pdf/` endpoint; the `%PDF-` gate catches it |
 | `unbound variable` in the fetch script | multi-assignment `local a="$1" b="$2"` under `set -u` | declare one variable per line |

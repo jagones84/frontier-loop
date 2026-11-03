@@ -24,13 +24,13 @@ failures: list[str] = []
 
 
 def walk_markdown() -> list[str]:
-    """Curated markdown only: downloads and extractions are third-party content, not ours."""
+    """Curated markdown only: the payload under sources/urls/ is third-party content."""
     found = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [
             d
             for d in dirnames
-            if d not in SKIP_DIRS and d not in {"downloads", "extractions", "_kb", "_transcripts"}
+            if d not in SKIP_DIRS and d not in {"urls", "_kb", "_transcripts"}
         ]
         for name in filenames:
             if name.endswith(".md"):
@@ -58,7 +58,7 @@ def check_markdown() -> None:
             checked += 1
             if not os.path.exists(resolved):
                 absolute = os.path.abspath(resolved)
-                if "/sources/downloads/" in absolute or "/sources/extractions/" in absolute:
+                if "/sources/urls/" in absolute and os.path.basename(absolute) != "url.txt":
                     payload_absent += 1
                     continue
                 failures.append(f"markdown: {os.path.relpath(path, ROOT)} -> {target}")

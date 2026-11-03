@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Render the per-argument source view and the per-run retrieval index.
+"""Render the per-argument source view, the agent index and the per-run retrieval index.
 
-Layout contract (rules §4):
+Layout contract (rules §4) — the URL is the primary record, so one folder per source:
 
-    data/<domain>/<leaf>/reports/…                    the reports
-    data/<domain>/<leaf>/sources/downloads/…          pdf / html (one physical copy)
-    data/<domain>/<leaf>/sources/extractions/…        pdftotext companions
-    data/<domain>/<leaf>/sources/urls.tsv             canonical URLs, one row per source
-    data/<domain>/<leaf>/sources/_SOURCES.md          human table
+    data/<domain>/<leaf>/reports/…                        the reports
+    data/<domain>/<leaf>/sources/urls/<stem>/url.txt      canonical URL + recipe (rendered)
+    data/<domain>/<leaf>/sources/urls/<stem>/<stem>.pdf|.html  the bytes, downloaded name
+    data/<domain>/<leaf>/sources/urls/<stem>/<stem>.txt   pdftotext companion
+    data/<domain>/<leaf>/sources/urls/<stem>/<stem>.md    docling structure (optional, on demand)
+    data/<domain>/<leaf>/sources/urls/<stem>/images/      figures (optional)
+    data/<domain>/<leaf>/sources/urls/<stem>/tables/      table fragments (optional)
+    data/<domain>/<leaf>/sources/urls/<stem>/index.json   inventory of the above (optional)
+    data/<domain>/<leaf>/sources/_SOURCES.md              human table for the leaf
+    data/<domain>/<leaf>/sources/_INDEX.tsv               machine table for an agent
 
-A source cited by more than one leaf lives physically in the first leaf (sorted) and is
-symlinked into the others. This script creates and verifies those links and the two indexes.
+A source cited by more than one leaf lives physically in the first leaf (sorted) and its whole
+`urls/<stem>/` folder is symlinked into the others. This script creates and verifies those folder
+links, the `url.txt` record, `_SOURCES.md` and `_INDEX.tsv`.
 
 Usage:
     python3 scripts/render_indices.py                 # rebuild every leaf view
@@ -30,7 +36,7 @@ DATA = os.path.join(ROOT, "data")
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 KEY = re.compile(r"S-\d{4}-\d{2}-\d{2}-\d{3}")
 RANGE = re.compile(r"(S-\d{4}-\d{2}-\d{2}-)(\d{3})\s*…\s*(S-\d{4}-\d{2}-\d{2}-)(\d{3})")
-VIEW_KINDS = ("downloads", "extractions")
+LEGACY_DIRS = ("downloads", "extractions")
 
 
 def read(path: str) -> str:
@@ -43,11 +49,16 @@ def repo_path(path: str) -> str:
 
 
 def leaf_of_source(path: str) -> str:
-    """`data/AI/Harness/X/sources/downloads/f.pdf` -> `AI/Harness/X`."""
+    """`data/AI/Harness/X/sources/urls/<stem>/<file>` -> `AI/Harness/X`."""
     marker = "/sources/"
     if path.startswith("data/") and marker in path:
         return path[len("data/"):].split(marker, 1)[0]
     return ""
+
+
+def stem_of(path: str) -> str:
+    """`data/AI/Harness/X/sources/urls/<stem>/<file>` -> `<stem>`."""
+    return os.path.basename(os.path.dirname(path))
 
 
 def registry() -> dict[str, dict[str, object]]:
@@ -101,7 +112,23 @@ def taxonomy(leaf: str) -> str:
     return os.path.relpath(leaf, DATA).replace(os.sep, "/")
 
 
-def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]]):
+def url_record(row: dict[str, object], users: str) -> str:
+    files = [os.path.basename(p) for p in row["paths"]]
+    lines = [
+        f"key: {row['key']}",
+        f"type: {row['type']}",
+        f"title: {row['title']}",
+        f"canonical_url: {row['url']}",
+        f"acquired_via: {row['via']}",
+        f"status: {row['status']}",
+        f"local: {', '.join(files) if files else '—'}",
+        f"cited_by: {users}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]],
+             global_cited: dict[str, set[str]]):
     keys: set[str] = set()
     cited: dict[str, list[str]] = {}
     for report in reports:
@@ -111,42 +138,45 @@ def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]]):
                 cited.setdefault(key, []).append(os.path.basename(report))
 
     links: dict[str, str] = {}
-    urls: list[str] = [
-        "key\ttype\tsource\tcanonical_url\tacquired_via\tstatus\tdownload\textraction\tcited_by"
-    ]
+    records: dict[str, str] = {}
     table: list[str] = []
+    index_rows: list[str] = [
+        "key\ttype\ttitle\tcanonical_url\tprose\tstatus\tcited_by"
+    ]
 
     for key in sorted(keys):
         row = rows[key]
-        download = extraction = "-"
+        stems: dict[str, list[str]] = {}
         for path in row["paths"]:
-            owner = leaf_of_source(path)
-            kind = os.path.basename(os.path.dirname(path))
-            name = os.path.basename(path)
-            if kind not in VIEW_KINDS:
+            if "/sources/urls/" not in path:
                 continue
-            physical = os.path.join(ROOT, path)
-            if owner != taxonomy(leaf) and os.path.exists(physical):
-                link = os.path.join(leaf, "sources", kind, name)
+            stems.setdefault(stem_of(path), []).append(path)
+        files: list[str] = []
+        all_users = ", ".join(sorted(global_cited.get(key, set())))
+        for stem, paths in stems.items():
+            owner = leaf_of_source(paths[0])
+            physical = os.path.join(ROOT, "data", owner, "sources", "urls", stem)
+            if owner != taxonomy(leaf) and os.path.isdir(physical):
+                link = os.path.join(leaf, "sources", "urls", stem)
                 links[os.path.relpath(link, leaf)] = physical
-            if kind == "downloads":
-                download = f"downloads/{name}"
             else:
-                extraction = f"extractions/{name}"
+                records[physical] = url_record(row, all_users)
+            for path in paths:
+                files.append(f"[{os.path.basename(path)}](urls/{stem}/{os.path.basename(path)})")
+
+            # Registry-derived only: the payload is gitignored, so a filesystem probe would make
+            # this file differ on a clone. Per-source page/table/figure counts live in index.json.
+            txt = next((p for p in paths if p.endswith(".txt")), "")
+            prose = f"urls/{stem}/{os.path.basename(txt)}" if txt else "-"
+            index_rows.append(
+                f"{key}\t{row['type']}\t{row['title']}\t{row['url']}\t{prose}\t"
+                f"{row['status']}\t{', '.join(sorted(set(cited.get(key, []))))}"
+            )
 
         users = ", ".join(sorted(set(cited.get(key, []))))
-        title = str(row["title"]).replace("\t", " ")
-        urls.append(
-            f"{key}\t{row['type']}\t{title}\t{row['url']}\t{row['via']}\t"
-            f"{row['status']}\t{download}\t{extraction}\t{users}"
-        )
-        files = []
-        if download != "-":
-            files.append(f"[pdf/html]({download})")
-        if extraction != "-":
-            files.append(f"[txt]({extraction})")
+        title = str(row["title"]).replace("|", "\\|")
         table.append(
-            f"| {key} | {row['type']} | {title.replace('|', chr(92) + '|')} | "
+            f"| {key} | {row['type']} | {title} | "
             f"{'<br>'.join(files) or '—'} | {row['url']} | {users} |"
         )
 
@@ -155,9 +185,10 @@ def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]]):
             f"# Sources for {taxonomy(leaf)}",
             "",
             "Generated by `scripts/render_indices.py` — do not edit by hand.",
-            "Downloads (`pdf`/`html`) and extractions (`txt`) live in this leaf; a source shared",
-            "with another leaf is a relative symlink to the leaf that owns the physical copy.",
-            "Canonical URLs are in [`urls.tsv`](urls.tsv).",
+            "Each source is one folder, `urls/<stem>/`, whose `url.txt` is the primary record",
+            "(canonical URL + recipe). The payload keeps its downloaded name (`<stem>.pdf|.html`",
+            "plus `<stem>.txt`); a source shared with another leaf is a relative symlink to the folder.",
+            "`_INDEX.tsv` is the machine-readable view of this table.",
             "",
             "| key | type | source | files | canonical url | cited by |",
             "|---|---|---|---|---|---|",
@@ -165,20 +196,26 @@ def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]]):
             "",
         ]
     )
-    return markdown, "\n".join(urls) + "\n", links
+    return markdown, "\n".join(index_rows) + "\n", records, links
 
 
-def apply(leaf: str, markdown: str, urls: str, links: dict[str, str], check: bool) -> list[str]:
+def apply(leaf: str, markdown: str, index_tsv: str, records: dict[str, str],
+          links: dict[str, str], check: bool) -> list[str]:
     problems: list[str] = []
     sources = os.path.join(leaf, "sources")
+    urls_dir = os.path.join(sources, "urls")
     if not check:
-        for kind in VIEW_KINDS:
-            os.makedirs(os.path.join(sources, kind), exist_ok=True)
+        os.makedirs(urls_dir, exist_ok=True)
+
+    for kind in LEGACY_DIRS:
+        legacy = os.path.join(sources, kind)
+        if os.path.isdir(legacy):
+            problems.append(f"legacy folder {repo_path(legacy)} (sources are urls/<stem>/ now)")
 
     for rel, target in sorted(links.items()):
         path = os.path.join(leaf, rel)
         if check:
-            if not os.path.islink(path) or os.path.realpath(path) != target:
+            if not os.path.islink(path) or os.path.realpath(path) != os.path.realpath(target):
                 problems.append(f"missing/stale link {repo_path(path)}")
             continue
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -188,24 +225,35 @@ def apply(leaf: str, markdown: str, urls: str, links: dict[str, str], check: boo
                 continue
             os.unlink(path)
         elif os.path.exists(path):
-            problems.append(f"refusing to replace real file {repo_path(path)}")
+            problems.append(f"refusing to replace real folder {repo_path(path)}")
             continue
         os.symlink(relative, path)
 
     expected_links = {os.path.normpath(os.path.join(leaf, rel)) for rel in links}
-    for kind in VIEW_KINDS:
-        folder = os.path.join(sources, kind)
-        if not os.path.isdir(folder):
-            continue
-        for name in os.listdir(folder):
-            path = os.path.join(folder, name)
+    if os.path.isdir(urls_dir):
+        for name in os.listdir(urls_dir):
+            path = os.path.join(urls_dir, name)
             if os.path.islink(path) and os.path.normpath(path) not in expected_links:
                 if check:
                     problems.append(f"stale link {repo_path(path)}")
                 else:
                     os.unlink(path)
 
-    for name, text in (("urls.tsv", urls), ("_SOURCES.md", markdown)):
+    for folder, text in records.items():
+        path = os.path.join(folder, "url.txt")
+        if check:
+            # The whole urls/ tree is gitignored payload: on a clone without it, url.txt is
+            # absent by design. Only a missing record *inside an existing folder* is a defect.
+            if not os.path.isdir(folder):
+                continue
+            if not os.path.exists(path) or read(path) != text:
+                problems.append(f"stale {repo_path(path)}")
+        else:
+            os.makedirs(folder, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+
+    for name, text in (("_SOURCES.md", markdown), ("_INDEX.tsv", index_tsv)):
         path = os.path.join(sources, name)
         if check:
             if not os.path.exists(path) or read(path) != text:
@@ -213,16 +261,47 @@ def apply(leaf: str, markdown: str, urls: str, links: dict[str, str], check: boo
         else:
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(text)
+
+    legacy_table = os.path.join(sources, "urls.tsv")
+    if os.path.exists(legacy_table):
+        if check:
+            problems.append(f"legacy {repo_path(legacy_table)} (one url.txt per source now)")
+        else:
+            os.unlink(legacy_table)
     return problems
 
 
 def rebuild(check: bool) -> int:
     rows = registry()
+    tree = leaves()
+    global_cited: dict[str, set[str]] = {}
+    for reports in tree.values():
+        for report in reports:
+            for key in report_keys(report):
+                global_cited.setdefault(key, set()).add(os.path.basename(report))
+
+    records_all: dict[str, str] = {}
+    for key, row in rows.items():
+        groups: dict[str, list[str]] = {}
+        for path in row["paths"]:
+            if "/sources/urls/" not in path:
+                continue
+            groups.setdefault(stem_of(path), []).append(path)
+        users = ", ".join(sorted(global_cited.get(key, set())))
+        for stem, paths in groups.items():
+            folder = os.path.join(ROOT, "data", leaf_of_source(paths[0]), "sources", "urls", stem)
+            records_all[folder] = url_record(row, users)
+
     problems: list[str] = []
     link_count = 0
-    for leaf, reports in sorted(leaves().items()):
-        markdown, urls, links = expected(leaf, reports, rows)
-        problems += apply(leaf, markdown, urls, links, check)
+    for leaf, reports in sorted(tree.items()):
+        markdown, index_tsv, _records, links = expected(leaf, reports, rows, global_cited)
+        records = {
+            path: text
+            for path, text in records_all.items()
+            if leaf_of_source(repo_path(path)) == taxonomy(leaf)
+        }
+        problems += apply(leaf, markdown, index_tsv, records, links, check)
         link_count += len(links)
     if problems:
         for item in problems:
@@ -283,7 +362,7 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
     generated = [destination, *reports]
     for leaf in sorted({os.path.dirname(os.path.dirname(r)) for r in reports}):
         generated.append(os.path.join(leaf, "sources", "_SOURCES.md"))
-        generated.append(os.path.join(leaf, "sources", "urls.tsv"))
+        generated.append(os.path.join(leaf, "sources", "_INDEX.tsv"))
     if batch:
         generated.append(os.path.abspath(batch))
     generated.append(REGISTRY)

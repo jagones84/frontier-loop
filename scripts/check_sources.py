@@ -121,7 +121,7 @@ def main() -> int:
             if rel.startswith("data/_transcripts/"):
                 absent_pointers += 1
                 continue
-            if "/sources/downloads/" in rel or "/sources/extractions/" in rel:
+            if "/sources/urls/" in rel and os.path.basename(rel) != "url.txt":
                 absent_payload += 1
                 continue
             problems.append(f"{key}: local copy missing: {rel}")

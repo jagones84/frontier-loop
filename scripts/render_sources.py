@@ -54,14 +54,15 @@ def ledger_rows() -> list[str]:
                 if len(cells) < 8:
                     continue
                 ident, slug, filename, size, sha, url, fetched, leaf = cells[:8]
-                base = f"data/{leaf}/sources"
-                stem = os.path.splitext(filename)[0]
+                base = f"data/{leaf}/sources/urls"
+                stem = os.path.dirname(filename) or os.path.splitext(filename)[0]
+                extraction = f"`{base}/{stem}/{stem}.txt`"
                 if ident == "web":
-                    files = f"`{base}/downloads/{filename}`"
+                    files = f"`{base}/{filename}`"
                     if filename.endswith(".pdf"):
-                        files += f" + `{base}/extractions/{stem}.txt`"
+                        files += f" + {extraction}"
                 else:
-                    files = f"`{base}/downloads/{filename}` + `{base}/extractions/{stem}.txt`"
+                    files = f"`{base}/{filename}` + {extraction}"
                 recipe = "`scripts/batches/` → `fetch_sources.sh`"
                 rows.append(f"| {files} | {size} | `{sha}` | {url} | {fetched[:10]} | {recipe} |")
 
