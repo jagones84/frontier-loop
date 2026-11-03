@@ -5,7 +5,7 @@ The archive rule is "check every subfolder of `data/` before retrieving a source
 script makes that mechanical:
 
 1. Build the *present set*: every arXiv id found in a filename under `data/`, in
-   `data/sources/papers/MANIFEST.tsv`, in the WeKnora `_INDEX.*` files, and in `SOURCES.md`.
+   `data/MANIFEST.tsv`, in the WeKnora `_INDEX.*` files, and in `SOURCES.md`.
 2. Query the public arXiv API for each requested query, restricted to a date window.
 3. Print one TSV line per paper with `NEW` or `PRESENT`, so the operator only fetches `NEW`.
 
@@ -40,7 +40,7 @@ def present_ids() -> set[str]:
         for name in files:
             if name.endswith((".pdf", ".txt", ".html", ".md", ".json", ".tsv")):
                 found.update(ID_RE.findall(name))
-    for rel in ("SOURCES.md", "data/sources/papers/MANIFEST.tsv"):
+    for rel in ("SOURCES.md", "data/MANIFEST.tsv"):
         path = os.path.join(ROOT, rel)
         if os.path.isfile(path):
             with open(path, encoding="utf-8", errors="replace") as fh:

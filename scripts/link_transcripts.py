@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Link the YouTube transcript archive into the research tree — symlinks only, never copies.
 
-**One** location, inside the sources store:
+**One** machine-local pointer tree, outside the argument folders:
 
-    data/sources/transcripts/<leaf>/<file>.txt   -> /home/jagones/Transcriptions/<Category>/<file>.txt
+    data/_transcripts/<leaf>/<file>.txt   -> /home/jagones/Transcriptions/<Category>/<file>.txt
 
-Nothing is created under `data/reports/`: a report cites the transcript by that path. Transcripts
-whose topic is not classified land in `data/sources/transcripts/_inbox/`.
+Reports cite the transcript by that path; `data/_transcripts/_INDEX.tsv` is the versioned index.
+Transcripts whose topic is not classified land in `data/_transcripts/_inbox/`.
 
 The canonical archive `~/Transcriptions` keeps its own category folders and is never touched.
 
@@ -25,8 +25,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SOURCE = "/home/jagones/Transcriptions"
-TREE = os.path.join(ROOT, "data", "sources", "transcripts")
-REPORTS = os.path.join(ROOT, "data", "reports")
+TREE = os.path.join(ROOT, "data", "_transcripts")
+REPORTS = os.path.join(ROOT, "data")
 MAP_FILE = os.path.join(ROOT, "config", "transcripts_map.json")
 SKIP_DIRS = {".agent", "Scripts", "trash"}
 INBOX = "_inbox"

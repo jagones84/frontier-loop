@@ -14,23 +14,23 @@ Desktop.ini
 .env
 
 # Scratch downloads
-/data/sources/tmp/
+/data/tmp/
 
 # --- WeKnora collections ---------------------------------------------------------
 # Each collection directory holds a regenerable payload: mirrored files for a document KB,
 # checkout symlinks for a code KB. Only the collection index is versioned (git cannot
 # re-include a file whose parent directory is excluded, hence one rule per collection).
-/data/sources/weknora/ai-harness-research-wiki/*
-!/data/sources/weknora/ai-harness-research-wiki/_INDEX.md
-!/data/sources/weknora/ai-harness-research-wiki/_INDEX.json
-/data/sources/weknora/ai-harness-code-rag/*
-!/data/sources/weknora/ai-harness-code-rag/_INDEX.md
+/data/_kb/weknora/ai-harness-research-wiki/*
+!/data/_kb/weknora/ai-harness-research-wiki/_INDEX.md
+!/data/_kb/weknora/ai-harness-research-wiki/_INDEX.json
+/data/_kb/weknora/ai-harness-code-rag/*
+!/data/_kb/weknora/ai-harness-code-rag/_INDEX.md
 
 # --- Machine-local pointer trees -------------------------------------------------
 # Symlinks to content owned elsewhere. A Windows `git add` would turn them into copies.
-/data/sources/transcripts/*
+/data/_transcripts/*
 # the pointer index is versioned: it is what makes SOURCES.md rebuildable on another machine
-!/data/sources/transcripts/_INDEX.tsv
+!/data/_transcripts/_INDEX.tsv
 /.trae/skills/
 /SKILLS/arxiv
 /SKILLS/consulting-analysis

@@ -22,5 +22,5 @@ jobs:
         run: python3 scripts/render_indices.py --check
       - name: Validate raw-source manifest
         run: |
-          test -f data/sources/papers/MANIFEST.tsv
-          awk -F'\t' 'NR>1 && NF<7 {print "malformed row " NR; exit 1}' data/sources/papers/MANIFEST.tsv
+          test -f data/MANIFEST.tsv
+          awk -F'\t' 'NR>1 && NF<7 {print "malformed row " NR; exit 1}' data/MANIFEST.tsv

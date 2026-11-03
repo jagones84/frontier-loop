@@ -19,9 +19,9 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
-MANIFEST = os.path.join(ROOT, "data", "sources", "papers", "MANIFEST.tsv")
-TRANSCRIPTS = os.path.join(ROOT, "data", "sources", "transcripts")
-WEKNORA = os.path.join(ROOT, "data", "sources", "weknora")
+MANIFEST = os.path.join(ROOT, "data", "MANIFEST.tsv")
+TRANSCRIPTS = os.path.join(ROOT, "data", "_transcripts")
+WEKNORA = os.path.join(ROOT, "data", "_kb", "weknora")
 
 BEGIN = "<!-- BEGIN GENERATED: byte ledger (scripts/render_sources.py) -->"
 END = "<!-- END GENERATED: byte ledger -->"
@@ -51,16 +51,19 @@ def ledger_rows() -> list[str]:
             next(fh, None)
             for line in fh:
                 cells = line.rstrip("\n").split("\t")
-                if len(cells) < 7:
+                if len(cells) < 8:
                     continue
-                ident, slug, filename, size, sha, url, fetched = cells[:7]
+                ident, slug, filename, size, sha, url, fetched, leaf = cells[:8]
+                base = f"data/{leaf}/sources"
+                stem = os.path.splitext(filename)[0]
                 if ident == "web":
-                    files = f"`data/sources/web/{filename}`"
-                    recipe = "`scripts/batches/` → `fetch_sources.sh`"
+                    files = f"`{base}/downloads/{filename}`"
+                    txt = os.path.join(ROOT, base, "extractions", f"{stem}.txt")
+                    if os.path.exists(txt):
+                        files += f" + `{base}/extractions/{stem}.txt`"
                 else:
-                    stem = os.path.splitext(filename)[0]
-                    files = f"`data/sources/papers/{filename}` + `data/sources/papers/{stem}.txt`"
-                    recipe = "`scripts/batches/` → `fetch_sources.sh`"
+                    files = f"`{base}/downloads/{filename}` + `{base}/extractions/{stem}.txt`"
+                recipe = "`scripts/batches/` → `fetch_sources.sh`"
                 rows.append(f"| {files} | {size} | `{sha}` | {url} | {fetched[:10]} | {recipe} |")
 
     # 2. transcript pointers: read the versioned index when it exists, so the ledger is identical on
@@ -75,7 +78,7 @@ def ledger_rows() -> list[str]:
                 video = name.rsplit("_", 1)[-1].replace(".txt", "")
                 url = f"https://www.youtube.com/watch?v={video}" if len(video) == 11 else "—"
                 rows.append(
-                    f"| `data/sources/transcripts/{leaf}/{name}` → `{target}` | 0 (symlink) | — | "
+                    f"| `data/_transcripts/{leaf}/{name}` → `{target}` | 0 (symlink) | — | "
                     f"{url} | — | `scripts/link_transcripts.py` (leaf `{leaf}`) |"
                 )
     elif os.path.isdir(TRANSCRIPTS):

@@ -19,11 +19,10 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
-REPORTS = os.path.join(ROOT, "data", "reports")
-
+DATA = os.path.join(ROOT, "data")
 KEY_RE = re.compile(r"S-\d{4}-\d{2}-\d{2}-\d{3}")
 RANGE_RE = re.compile(r"(S-\d{4}-\d{2}-\d{2}-)(\d{3})\s*…\s*(S-\d{4}-\d{2}-\d{2}-)(\d{3})")
-PATH_RE = re.compile(r"`(data/sources/[^`]+)`")
+PATH_RE = re.compile(r"`(data/[^`]+)`")
 SHORTHAND_RE = re.compile(r"^(.*\.[A-Za-z0-9]+)/(\.[A-Za-z0-9]+)$")
 ROW_RE = re.compile(r"^\|\s*(S-\d{4}-\d{2}-\d{2}-\d{3})\s*\|")
 
@@ -93,7 +92,7 @@ def main() -> int:
     problems.extend(f"duplicate registry key: {k}" for k in duplicates)
 
     # 2. every registered local copy exists
-    # `data/sources/transcripts/` is a machine-local pointer tree (gitignored by rule), so absence
+    # `data/_transcripts/` is a machine-local pointer tree (gitignored by rule), so absence
     # on a fresh clone is expected; a *dangling* symlink is still a failure.
     checked_paths = 0
     absent_pointers = 0
@@ -118,7 +117,7 @@ def main() -> int:
             if os.path.islink(full):
                 problems.append(f"{key}: dangling symlink: {rel}")
                 continue
-            if rel.startswith("data/sources/transcripts/"):
+            if rel.startswith("data/_transcripts/"):
                 absent_pointers += 1
                 continue
             problems.append(f"{key}: local copy missing: {rel}")
@@ -126,9 +125,12 @@ def main() -> int:
     # 3. every key cited by a report exists in the registry
     reports = 0
     cited = 0
-    for base, _dirs, files in os.walk(REPORTS):
+    for base, dirs, files in os.walk(DATA):
+        dirs[:] = [d for d in dirs if not d.startswith("_")]
+        if os.path.basename(base) != "reports":
+            continue
         for name in files:
-            if not name.endswith(".md"):
+            if not name.endswith(".md") or name.endswith("_index.md"):
                 continue
             reports += 1
             path = os.path.join(base, name)

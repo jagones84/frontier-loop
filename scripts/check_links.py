@@ -3,7 +3,7 @@
 
 Checks:
   1. every relative Markdown link `[..](path)` that points inside the repo resolves;
-  2. every symlink under data/sources/ and SKILLS/ resolves to an existing target;
+  2. every symlink under data/ and SKILLS/ resolves to an existing target;
   3. no tracked file references the old `_sources/` layout.
 
 Usage: python3 scripts/check_links.py
@@ -24,14 +24,14 @@ failures: list[str] = []
 
 
 def walk_markdown() -> list[str]:
-    """Curated markdown only: payload under data/sources/ is third-party content, not ours to fix."""
+    """Curated markdown only: downloads and extractions are third-party content, not ours."""
     found = []
-    payload = os.path.join(ROOT, "data", "sources")
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        if os.path.abspath(dirpath).startswith(payload):
-            dirnames[:] = []
-            continue
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in SKIP_DIRS and d not in {"downloads", "extractions", "_kb", "_transcripts"}
+        ]
         for name in filenames:
             if name.endswith(".md"):
                 found.append(os.path.join(dirpath, name))
@@ -62,7 +62,7 @@ def check_markdown() -> None:
 
 def check_symlinks() -> None:
     checked = 0
-    for base in ("data/sources", "data/reports", "SKILLS", ".trae/skills"):
+    for base in ("data", "SKILLS", ".trae/skills"):
         start = os.path.join(ROOT, base)
         if not os.path.isdir(start) and not os.path.islink(start):
             continue

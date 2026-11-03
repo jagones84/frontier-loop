@@ -52,12 +52,12 @@ ssh dgx "bash /home/jagones/Repositories/Reserach/scripts/fetch_sources.sh"
 
 The script downloads `https://arxiv.org/pdf/<id>`, rejects a response without a `%PDF-`
 signature, extracts `pdftotext -layout` text, snapshots official web pages, writes
-`MANIFEST.tsv`, and links an already-transcribed file into `data/sources/transcripts/<leaf>/`.
+`data/MANIFEST.tsv`, and links an already-transcribed file into `data/_transcripts/<leaf>/`.
 It is idempotent — add
 new IDs to its list instead of downloading by hand.
 
 Some corpora arrive as a knowledge base rather than as URLs. Mirror it with
-`scripts/weknora_export.py download --kb <id> --dest data/sources/weknora/<kb-slug> --dedupe-roots …`:
+`scripts/weknora_export.py download --kb <id> --dest data/_kb/weknora/<kb-slug> --dedupe-roots …`:
 it orders the files, writes `_INDEX.md`, and turns byte-identical files into symlinks instead of
 copies. That mirror is a cache, not a curated reading copy.
 
@@ -69,7 +69,7 @@ hunt for contradicting or negative evidence — a synthesis that lists only addi
 
 ## 6. Write one report
 
-Path: `<taxonomy leaf>/YYYY-MM-DD_<slug>.md`. Contract: project rules §3 (front-matter plus the
+Path: `data/<domain>/<leaf>/reports/YYYY-MM-DD_<slug>.md`. Contract: project rules §3 (front-matter plus the
 eight mandatory sections, including the negative-evidence and coverage sections). Every number
 carries its `S-…` key. Markdown in English.
 
@@ -84,7 +84,7 @@ carries its `S-…` key. Markdown in English.
 
 | symptom | cause | fix |
 |---|---|---|
-| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `data/sources/papers/*.txt`, or drop the claim |
+| report cites a number the PDF does not contain | number taken from a search snippet | re-check in the leaf's `sources/extractions/*.txt`, or drop the claim |
 | two PDFs disagree | different benchmark revisions / protocols | report both, name the revision |
 | download is 3 KB and starts with `<` | arXiv returned HTML (abs/TeX) | use the `/pdf/` endpoint; the `%PDF-` gate catches it |
 | `unbound variable` in the fetch script | multi-assignment `local a="$1" b="$2"` under `set -u` | declare one variable per line |
