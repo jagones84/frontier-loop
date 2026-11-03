@@ -132,17 +132,19 @@ def expected_view(leaf: str, reports: list[str], rows: dict[str, dict[str, objec
         files = []
         for path in row["local"]:
             absolute = os.path.join(ROOT, path)
-            if not os.path.exists(absolute):
-                continue
-            if path.startswith(VIEW_DIRS):
+            exists = os.path.exists(absolute)
+            if path.startswith(VIEW_DIRS) and exists:
                 name = os.path.basename(path)
                 if name in links and links[name] != absolute:
                     name = f"{key}_{name}"
                 links[name] = absolute
                 files.append(f"[{name}](sources/{name})")
+            elif path.startswith(("data/sources/transcripts/", "data/sources/weknora/")):
+                # Gitignored machine-local trees: list the path, never link it, so the
+                # generated index is identical on a fresh clone.
+                files.append(f"`{path}` (machine-local)")
             else:
-                target = os.path.relpath(absolute, leaf)
-                files.append(f"[{os.path.basename(path)}]({target})")
+                files.append(f"`{path}`" + ("" if exists else " (missing)"))
         if not files:
             continue
         users = ", ".join(os.path.basename(p) for p in cited.get(key, []))
