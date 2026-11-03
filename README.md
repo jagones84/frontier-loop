@@ -65,17 +65,17 @@ Below is where the bytes physically sit.
 
 | layer | path | what it is | current |
 |---|---|---|---|
-| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 172 |
-| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 172 |
-| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 172 |
-| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 143 |
+| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 193 |
+| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 193 |
+| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 193 |
+| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 164 |
 | structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
-| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 36 |
+| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 40 |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 172 rows |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 173 rows (+7 legacy leads) |
-| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 9 files |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 193 rows |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 194 rows (+7 legacy leads) |
+| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 10 files |
 
 **Versioned vs reproducible.** Reports, `_SOURCES.md`, `_INDEX.tsv`, `data/MANIFEST.tsv` and the
 batch files are versioned. The whole `sources/urls/` tree — `url.txt`, the bytes and the docling
@@ -114,6 +114,29 @@ python3 scripts/render_sources.py                         # refresh the ledger
 python3 scripts/render_indices.py                         # refresh url.txt records/_SOURCES.md
 ```
 
+## Finding new sources
+
+Discovery is a filesystem sweep first — never a re-download. For the AI harness the canonical entry
+point is **saved, not retyped** (project rules §6.1): the arXiv advanced search for title
+`harness AI` (computer science, past 12 months, **newest first**):
+
+```text
+https://arxiv.org/search/advanced?advanced=1&terms-0-operator=AND&terms-0-term=harness+AI&terms-0-field=title&classification-computer_science=y&classification-physics_archives=all&classification-include_cross_list=include&date-filter_by=past_12&date-date_type=submitted_date&abstracts=show&size=50&order=-announced_date_first
+```
+
+```bash
+# reproduce it mechanically over the same 12-month window; keep only NEW ids
+python3 scripts/discover_arxiv.py --from 2025-11-03 --to 2026-11-03 \
+    --query 'ti:harness AND ti:AI' --new-only
+# wider net: "harness as the object" (drop the "harnessing X for domain Y" hits)
+python3 scripts/discover_arxiv.py --from <today-per-12m> --to <today> \
+    --query 'ti:harness' --query 'abs:"agent harness"' --new-only
+```
+
+`discover_arxiv.py` prints `NEW` / `PRESENT` per candidate by sweeping every id already under `data/`
+and in `SOURCES.md`; only `NEW` ids go into a batch file. The current harness corpus came from this
+sweep (batch `scripts/batches/2026-11-03_harness-engineering.txt`).
+
 ## Repository
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
@@ -123,6 +146,8 @@ validator, the ledger check, the index check and the manifest check on every pus
 - **Git writes run on the DGX**, never from Windows:
   `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`
   resolves symlinks into copies and would pull the transcript archive and the skill repos in.
+- **Every run ends with a commit and a push** to `origin/main` (gates first, git from the
+  DGX), and the commit hash is reported to the operator — a standing instruction, not a request.
 - **Machine-local and gitignored**: `data/_transcripts/`, the WeKnora payload, `.trae/skills/`
   and the symlinked `SKILLS/*`. Recreate them with `scripts/links.sh`,
   `scripts/link_transcripts.py` and the `weknora_export.py` commands in
