@@ -38,6 +38,7 @@ Reserach/
 │   ├── discover_arxiv.py         arXiv discovery + sweep of data/ (NEW vs PRESENT)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
 │   ├── links.sh                  recreate the machine-local skill symlinks
+│   ├── push.sh                   push to origin using the token in ~/.hermes/.env
 │   ├── link_transcripts.py       link ~/Transcriptions into data/_transcripts/
 │   ├── check_skills.sh           SKILLS/ validator
 │   ├── check_links.py            internal link + symlink validator
@@ -50,8 +51,8 @@ Reserach/
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
 
-There is no global `data/sources/`: a source sits in the leaf that owns it, and a source cited by
-more than one leaf is a relative symlink to that folder in the others. No bytes are duplicated.
+Each source sits in the leaf that owns it, and a source cited by more than one leaf is a
+relative symlink to that folder in the others. No bytes are duplicated.
 The folder is named after the source (`<slug>_<id>`, or `<fetch-date>_<slug>` for a web page) and
 its `url.txt` is the primary record — the download is only the bytes that URL produced.
 
@@ -70,10 +71,10 @@ Below is where the bytes physically sit.
 | extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 143 |
 | structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
-| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 35 |
+| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 36 |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
 | byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 172 rows |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 173 rows |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 173 rows (+7 legacy leads) |
 | recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 9 files |
 
 **Versioned vs reproducible.** Reports, `_SOURCES.md`, `_INDEX.tsv`, `data/MANIFEST.tsv` and the
@@ -167,12 +168,12 @@ data/_transcripts/_INDEX.tsv          -> versioned index (leaf, file, target)
 4. Transcripts are read in place through `data/_transcripts/` symlinks; `~/Transcriptions`
    is never modified.
 5. WeKnora ingestion is opt-in only, on explicit request. Mirroring *out* of WeKnora is allowed.
-6. Downloads and extractions are append-only and gitignored: corrections create a new dated
-   folder, never an in-place edit; `url.txt` and the batch file are the durable recipe.
+6. The payload is append-only and gitignored: a correction creates a new dated folder, never an
+   in-place edit; the batch line is the durable recipe and `url.txt` is rendered from the registry.
 7. Every source row in `SOURCES.md` is **rebuildable from zero**: a resolvable `canonical url`, the
    in-repo `local copy`, and the `acquired via` batch file or script that recreates it.
 8. A source is physical in exactly one leaf; other citing leaves hold a relative symlink to that
-   `urls/<stem>/` folder. `url.txt` and `_SOURCES.md` are generated, never hand-edited.
+   `urls/<stem>/` folder. `url.txt`, `_SOURCES.md` and `_INDEX.tsv` are generated, never hand-edited.
 9. `README.md` and `.trae/rules/project_rules.md` are updated in the same commit as any change to
    layout, scripts or policy.
 
