@@ -154,7 +154,7 @@ bash scripts/check_skills.sh && python3 scripts/check_links.py && python3 script
 
 To add a source: append one line to a batch file (`<arxiv-id> <slug>` or `web <slug> <url>`), run
 step 3, then add the `S-…` row. Never download by hand — a source with no batch line cannot be
-rebuilt.
+rebuilt. Web snapshots are dated by their fetch day; set `DATE=YYYY-MM-DD` to recreate a historical filename.
 
 ## Documentation is a deliverable
 

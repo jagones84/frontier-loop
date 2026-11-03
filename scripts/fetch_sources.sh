@@ -14,7 +14,10 @@
 #        no argument -> every batch file, in name order (idempotent: valid files are skipped)
 set -u
 
-DATE="2026-11-01"
+# Snapshot date prefix for web files. Defaults to the fetch day; override it
+# (`DATE=2026-11-01 bash scripts/fetch_sources.sh --batch ...`) to recreate a
+# historical path exactly.
+DATE="${DATE:-$(date +%F)}"
 ROOT=""
 for d in /home/jagones/Repositories/Reserach /home/Repositories/Reserach; do
   if [ -d "$d" ]; then ROOT="$d"; break; fi
