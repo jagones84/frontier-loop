@@ -64,6 +64,11 @@ Below is where the bytes physically sit.
 | registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 141 rows |
 | recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 8 files |
 
+**Versioned vs reproducible.** Reports, `urls.tsv`, `_SOURCES.md`, `data/MANIFEST.tsv` and
+the batch files are versioned. `sources/downloads/` and `sources/extractions/` are
+**gitignored**: they are payload, rebuilt with `bash scripts/fetch_sources.sh`. On a fresh
+clone the gates count them as absent instead of failing, but a dangling symlink still fails.
+
 `SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
 recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`
 writes the ledger from it, CI runs `render_sources.py --check` and fails on a stale block. Never
@@ -85,10 +90,11 @@ validator, the ledger check, the index check and the manifest check on every pus
 - **Git writes run on the DGX**, never from Windows:
   `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`
   resolves symlinks into copies and would pull the transcript archive and the skill repos in.
-- **Pointer trees are machine-local and gitignored** (`data/_transcripts/`, `.trae/skills/`, the
-  symlinked `SKILLS/*`, the WeKnora payload). Recreate them with `scripts/links.sh`,
-  `scripts/link_transcripts.py` and the two `weknora_export.py` commands in
-  `data/_kb/weknora/README.md`.
+- **Machine-local and gitignored**: `data/_transcripts/`, the WeKnora payload, `.trae/skills/`
+  and the symlinked `SKILLS/*`. Recreate them with `scripts/links.sh`,
+  `scripts/link_transcripts.py` and the `weknora_export.py` commands in
+  `data/_kb/weknora/README.md`. The source payload under `sources/downloads|extractions` is
+  also gitignored and comes back from `scripts/fetch_sources.sh`.
 - `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
 
 ## Report contract
@@ -129,8 +135,8 @@ data/_transcripts/_INDEX.tsv          -> versioned index (leaf, file, target)
 4. Transcripts are read in place through `data/_transcripts/` symlinks; `~/Transcriptions`
    is never modified.
 5. WeKnora ingestion is opt-in only, on explicit request. Mirroring *out* of WeKnora is allowed.
-6. Downloads and extractions are append-only: corrections create a new dated file, never an
-   in-place edit.
+6. Downloads and extractions are append-only and gitignored: corrections create a new dated
+   file, never an in-place edit; the batch file is the durable recipe.
 7. Every source row in `SOURCES.md` is **rebuildable from zero**: a resolvable `canonical url`, the
    in-repo `local copy`, and the `acquired via` batch file or script that recreates it.
 8. A source is physical in exactly one leaf; other citing leaves hold relative symlinks. The URL

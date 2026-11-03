@@ -43,3 +43,9 @@ Desktop.ini
 # Python bytecode
 __pycache__/
 *.pyc
+
+# --- Reproducible payload ---------------------------------------------------------
+# Downloads and extractions are rebuilt from scripts/batches/*.txt; the registry,
+# urls.tsv, _SOURCES.md and data/MANIFEST.tsv stay versioned.
+/data/**/sources/downloads/
+/data/**/sources/extractions/

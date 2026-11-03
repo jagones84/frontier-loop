@@ -96,6 +96,7 @@ def main() -> int:
     # on a fresh clone is expected; a *dangling* symlink is still a failure.
     checked_paths = 0
     absent_pointers = 0
+    absent_payload = 0
     for key, row in rows.items():
         if row.get("status") == "cited-only":
             continue
@@ -120,6 +121,9 @@ def main() -> int:
             if rel.startswith("data/_transcripts/"):
                 absent_pointers += 1
                 continue
+            if "/sources/downloads/" in rel or "/sources/extractions/" in rel:
+                absent_payload += 1
+                continue
             problems.append(f"{key}: local copy missing: {rel}")
 
     # 3. every key cited by a report exists in the registry
@@ -142,7 +146,7 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} key_citations={cited} pointer_paths_absent={absent_pointers}")
+    print(f"reports_scanned={reports} key_citations={cited} pointer_paths_absent={absent_pointers} payload_paths_absent={absent_payload}")
 
     if problems:
         print("== problems ==")

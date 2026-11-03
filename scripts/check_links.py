@@ -40,6 +40,7 @@ def walk_markdown() -> list[str]:
 
 def check_markdown() -> None:
     checked = 0
+    payload_absent = 0
     for path in walk_markdown():
         try:
             with open(path, encoding="utf-8", errors="replace") as fh:
@@ -56,8 +57,12 @@ def check_markdown() -> None:
             resolved = os.path.normpath(os.path.join(os.path.dirname(path), clean))
             checked += 1
             if not os.path.exists(resolved):
+                absolute = os.path.abspath(resolved)
+                if "/sources/downloads/" in absolute or "/sources/extractions/" in absolute:
+                    payload_absent += 1
+                    continue
                 failures.append(f"markdown: {os.path.relpath(path, ROOT)} -> {target}")
-    print(f"markdown_links_checked={checked}")
+    print(f"markdown_links_checked={checked} payload_links_absent={payload_absent}")
 
 
 def check_symlinks() -> None:

@@ -126,9 +126,7 @@ def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]]):
             if kind not in VIEW_KINDS:
                 continue
             physical = os.path.join(ROOT, path)
-            if not os.path.exists(physical):
-                continue
-            if owner != taxonomy(leaf):
+            if owner != taxonomy(leaf) and os.path.exists(physical):
                 link = os.path.join(leaf, "sources", kind, name)
                 links[os.path.relpath(link, leaf)] = physical
             if kind == "downloads":

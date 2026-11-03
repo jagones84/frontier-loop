@@ -58,8 +58,7 @@ def ledger_rows() -> list[str]:
                 stem = os.path.splitext(filename)[0]
                 if ident == "web":
                     files = f"`{base}/downloads/{filename}`"
-                    txt = os.path.join(ROOT, base, "extractions", f"{stem}.txt")
-                    if os.path.exists(txt):
+                    if filename.endswith(".pdf"):
                         files += f" + `{base}/extractions/{stem}.txt`"
                 else:
                     files = f"`{base}/downloads/{filename}` + `{base}/extractions/{stem}.txt`"
