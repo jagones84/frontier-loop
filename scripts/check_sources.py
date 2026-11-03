@@ -3,7 +3,7 @@
 
 Checks, in this order:
 
-1. Every `S-YYYY-MM-DD-NNN` key cited by a report under `data/reports/` exists in `SOURCES.md`.
+1. Every `S-YYYY-MM-DD-NNN` key cited by a report under `data/**/reports/` exists in `SOURCES.md`.
 2. Every local-copy path registered in `SOURCES.md` resolves on disk, except for rows whose
    status is `cited-only` (legacy citation, no local copy by definition).
 3. Every registered key appears in exactly one registry row (no duplicate keys).
