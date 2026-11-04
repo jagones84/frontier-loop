@@ -102,4 +102,5 @@ carries its `S-…` key. Markdown in English.
 | two PDFs disagree | different benchmark revisions / protocols | report both, name the revision |
 | download is 3 KB and starts with `<` | arXiv returned HTML (abs/TeX) | use the `/pdf/` endpoint; the `%PDF-` gate catches it |
 | `unbound variable` in the fetch script | multi-assignment `local a="$1" b="$2"` under `set -u` | declare one variable per line |
+| `grep` says "binary file matches" on a `.txt` reading copy | a `pdftotext` extraction can carry a stray control byte (seen on `artifact_to_capability_2611.04952`) | read it with `grep -a` / `sed -n`; the text is intact, only grep's guess is wrong |
 | transcript modified during research | a copy was "cleaned up" | read in place, symlink only, never write |
