@@ -233,9 +233,9 @@ bash scripts/check_skills.sh && python3 scripts/check_links.py && python3 script
 
 To add a source: append one line to a batch file (`<arxiv-id> <slug> <leaf>` or
 `web <slug> <url> <leaf>`), run step 3, then add the `S-…` row and re-run step 6. Never download by
-hand — a source with no batch line cannot be rebuilt. **A batch file must be LF-terminated**: a
-CRLF saved from Windows makes `fetch_sources.sh` create a sibling directory named `<Leaf>\r` and the
-download lands outside its leaf (check with `file scripts/batches/<f>`). Web snapshots are dated by their fetch day;
+hand — a source with no batch line cannot be rebuilt. `fetch_sources.sh` strips a stray CR from every
+batch line and warns, so a Windows-saved batch cannot create a `<Leaf>\r` directory; still fix the
+warning with `sed -i 's/\r$//'` (check `file scripts/batches/<f>`). Web snapshots are dated by their fetch day;
 set `DATE=YYYY-MM-DD` to recreate a historical filename.
 
 ## Documentation is a deliverable

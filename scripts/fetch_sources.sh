@@ -126,6 +126,9 @@ fetch_web() {
 run_batch() {
   local file="$1"
   echo "--- batch $(basename "$file") ---"
+  if grep -q $'\r' "$file" 2>/dev/null; then
+    echo "WARN $(basename "$file"): CRLF line endings - stripping CR from every line (save batches with LF)"
+  fi
   while read -r first second third fourth; do
     case "$first" in
       ""|"#"*) continue ;;
@@ -138,7 +141,7 @@ run_batch() {
         fetch_pdf "$first" "$second" "$third" "scripts/batches/$(basename "$file")"
         ;;
     esac
-  done < "$file"
+  done < <(tr -d '\r' < "$file")
 }
 
 if [ "${1:-}" = "--batch" ]; then
