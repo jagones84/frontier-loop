@@ -82,6 +82,10 @@ batch files are versioned. The whole `sources/urls/` tree — `url.txt`, the byt
 output — is **gitignored** payload: `bash scripts/fetch_sources.sh` recreates the bytes and
 `python3 scripts/render_indices.py` recreates `url.txt` from the registry. On a fresh clone the
 gates count the missing payload as absent instead of failing, but a dangling symlink still fails.
+`check_sources.py` applies the same treatment to an `acquired via` recipe that names a script
+inside a skill the repository does not own (`SKILLS/yt-whisper-skill/scripts/yt-transcribe.sh`):
+that skill is a symlink to another checkout, gitignored, so the file cannot exist on a CI runner —
+absence is counted in `recipe_paths_absent`, not failed.
 
 ### When text is not enough
 

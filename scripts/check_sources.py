@@ -7,6 +7,10 @@ Checks, in this order:
 2. Every local-copy path registered in `SOURCES.md` resolves on disk, except for rows whose
    status is `cited-only` (legacy citation, no local copy by definition).
 3. Every registered key appears in exactly one registry row (no duplicate keys).
+4. Every `acquired via` recipe exists, except a recipe under `SKILLS/<name>/` when the repository
+   does not own that skill: `SKILLS/<name>` is a symlink to the checkout that owns it and
+   `.gitignore` excludes it, so on a fresh clone the script is legitimately absent (counted, not
+   failed).
 
 Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
 """
@@ -77,6 +81,20 @@ def cited_keys(text: str) -> set[str]:
     return keys
 
 
+def machine_local_recipe(target: str) -> bool:
+    """True when an `acquired via` path is expected to be absent on a fresh clone.
+
+    `SKILLS/<name>` is either a directory owned here or a symlink to the checkout that owns it
+    (the symlinks are gitignored). A recipe under a skill the repository does not own therefore
+    cannot resolve on a clean clone: the absence is a property of the machine, not a defect.
+    """
+    parts = target.split("/")
+    if len(parts) >= 2 and parts[0] == "SKILLS":
+        skill = os.path.join(ROOT, "SKILLS", parts[1])
+        return not (os.path.isdir(skill) and not os.path.islink(skill))
+    return False
+
+
 def main() -> int:
     if not os.path.isfile(REGISTRY):
         print(f"FAIL: missing {REGISTRY}")
@@ -97,6 +115,7 @@ def main() -> int:
     checked_paths = 0
     absent_pointers = 0
     absent_payload = 0
+    absent_recipes = 0
     for key, row in rows.items():
         if row.get("status") == "cited-only":
             continue
@@ -109,7 +128,10 @@ def main() -> int:
         else:
             target = via.split(" (")[0].strip()
             if target and not os.path.exists(os.path.join(ROOT, target)):
-                problems.append(f"{key}: acquired via missing file: {target}")
+                if machine_local_recipe(target):
+                    absent_recipes += 1
+                else:
+                    problems.append(f"{key}: acquired via missing file: {target}")
         for rel in expand_local_cells(row.get("local copy", "")):
             checked_paths += 1
             full = os.path.join(ROOT, rel)
@@ -146,7 +168,7 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} key_citations={cited} pointer_paths_absent={absent_pointers} payload_paths_absent={absent_payload}")
+    print(f"reports_scanned={reports} key_citations={cited} pointer_paths_absent={absent_pointers} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 
     if problems:
         print("== problems ==")
