@@ -26,6 +26,7 @@ for k in arxiv consulting-analysis perplexity reddit-reading rss-feeds tavily; d
   link "$UP/$k" "$S/$k"
 done
 link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"
+link "$A/scientist-world/skills/scientist-world" "$S/scientist-world"
 link "$A/SKILLS/ingest-arxiv-pdfs" "$A/.trae/skills/ingest-arxiv-pdfs"
 
 echo "--- state ---"

@@ -70,7 +70,11 @@ for name in $(grep -oE '`[a-z0-9-]+`' "$A/.trae/rules/project_rules.md" | tr -d 
 done
 
 echo "== duplicate skill copies inside this repo =="
-dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' 2>/dev/null)
+# The nested scientist-world/ project is a repository of its own: its SKILL.md is the single
+# physical copy of that skill, reached from here through the SKILLS/scientist-world symlink, so it
+# is not a second copy inside this repo and is excluded. Any other SKILL.md outside SKILLS/ still
+# fails — the check still catches a skill duplicated into this archive or an agent directory.
+dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' -not -path "*/scientist-world/*" 2>/dev/null)
 if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
 
 echo "== result =="

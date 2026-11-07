@@ -48,6 +48,8 @@ Reserach/
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
+├── .trae/rules/scientist-world.md  the nested project's boundaries: where an agent may write
+├── scientist-world/              NESTED PROJECT — own git, gitignored here; the environment factory
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
 ```
 

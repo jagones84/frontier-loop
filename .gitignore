@@ -39,6 +39,8 @@ Desktop.ini
 /SKILLS/rss-feeds
 /SKILLS/tavily
 /SKILLS/yt-whisper-skill
+# a symlink into the nested scientist-world project (its owner is that repository, not this one)
+/SKILLS/scientist-world
 
 # Python bytecode
 __pycache__/
@@ -50,3 +52,9 @@ __pycache__/
 # docling markdown/images/tables are regenerated on demand. What stays versioned is the registry
 # (SOURCES.md), the two generated leaf tables (_SOURCES.md, _INDEX.tsv) and data/MANIFEST.tsv.
 /data/**/sources/urls/
+
+# --- Nested project: scientist-world ----------------------------------------------
+# One folder that lives inside the archive but is NOT part of this repository: it carries its own
+# `.git` and its own history, and the archive holds only the report about it. The protocol that
+# governs it is `.trae/rules/scientist-world.md`. Ignoring it here is what keeps gate 13 green.
+/scientist-world/
