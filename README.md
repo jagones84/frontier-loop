@@ -10,6 +10,8 @@ readable copy next to the report that cites it.
 Reserach/
 ├── README.md                     this file
 ├── SOURCES.md                    source registry + dedupe ledger (read before any research)
+├── .env.template                 the keys the scripts read at runtime, with empty values (copy to
+│                                 .env locally; the filled file is never committed)
 ├── data/                         argument-first tree: each leaf owns its reports and sources
 │   ├── AI/Harness/<leaf>/
 │   │   ├── reports/              YYYY-MM-DD_<slug>.md + the run's _index.md
@@ -65,19 +67,30 @@ whole archive: [`SOURCES.md`](SOURCES.md).** It holds the curated registry (one 
 as its last section, a generated **byte ledger** (path, size, sha256, URL, fetch date, recipe).
 Below is where the bytes physically sit.
 
-| layer | path | what it is | current |
+| layer | path | what it is | counted 2026-11-07 |
 |---|---|---|---|
-| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 193 |
-| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 193 |
-| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 193 |
-| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 164 |
+| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 264 (+90 symlinks elsewhere) |
+| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 264 |
+| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 264 |
+| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 235 |
 | structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
-| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 40 |
+| transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 49 pointers |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 193 rows |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 194 rows (+7 legacy leads) |
-| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 10 files |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 264 rows |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 269 rows (+7 legacy leads) |
+| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 16 files |
+
+Those counts are a **measurement, not an invariant** — they rotted once (this table was four reports
+and ~70 sources out of date on 2026-11-07). Recompute them rather than trusting them, and correct
+the table in the same commit as any run that moves one:
+
+```bash
+find data -path '*/sources/urls/*/url.txt' | wc -l   # physical sources, and url.txt records
+grep -c '^| S-' SOURCES.md                           # registry rows, legacy leads included
+wc -l < data/MANIFEST.tsv                            # byte manifest (one row is the header)
+python3 scripts/check_sources.py                     # prints registry_rows and the cited-key count
+```
 
 **Versioned vs reproducible.** Reports, `_SOURCES.md`, `_INDEX.tsv`, `data/MANIFEST.tsv` and the
 batch files are versioned. The whole `sources/urls/` tree — `url.txt`, the bytes and the docling
