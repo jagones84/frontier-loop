@@ -240,7 +240,9 @@ To add a source: append one line to a batch file (`<arxiv-id> <slug> <leaf>` or
 hand — a source with no batch line cannot be rebuilt. `fetch_sources.sh` strips a stray CR from every
 batch line and warns, so a Windows-saved batch cannot create a `<Leaf>\r` directory; still fix the
 warning with `sed -i 's/\r$//'` (check `file scripts/batches/<f>`). Web snapshots are dated by their fetch day;
-set `DATE=YYYY-MM-DD` to recreate a historical filename.
+set `DATE=YYYY-MM-DD` to recreate a historical filename. A batch `slug` must not repeat the
+arXiv id — the stem is `<slug>_<id>`, so the slug `scientist_world_2611.08478` creates a
+doubled folder and the fix is to write `scientist_world`.
 
 ## Documentation is a deliverable
 
