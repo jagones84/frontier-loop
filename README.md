@@ -83,9 +83,9 @@ output — is **gitignored** payload: `bash scripts/fetch_sources.sh` recreates 
 `python3 scripts/render_indices.py` recreates `url.txt` from the registry. On a fresh clone the
 gates count the missing payload as absent instead of failing, but a dangling symlink still fails.
 `check_sources.py` applies the same treatment to an `acquired via` recipe that names a script
-inside a skill the repository does not own (`SKILLS/yt-whisper-skill/scripts/yt-transcribe.sh`):
-that skill is a symlink to another checkout, gitignored, so the file cannot exist on a CI runner —
-absence is counted in `recipe_paths_absent`, not failed.
+inside a skill `.gitignore` marks machine-local (`SKILLS/yt-whisper-skill/scripts/yt-transcribe.sh`):
+that skill is a symlink to another checkout, so the file cannot exist on a CI runner — absence is
+counted in `recipe_paths_absent`, not failed. A misspelled skill name still fails.
 
 ### When text is not enough
 

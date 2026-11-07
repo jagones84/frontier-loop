@@ -7,10 +7,10 @@ Checks, in this order:
 2. Every local-copy path registered in `SOURCES.md` resolves on disk, except for rows whose
    status is `cited-only` (legacy citation, no local copy by definition).
 3. Every registered key appears in exactly one registry row (no duplicate keys).
-4. Every `acquired via` recipe exists, except a recipe under `SKILLS/<name>/` when the repository
-   does not own that skill: `SKILLS/<name>` is a symlink to the checkout that owns it and
-   `.gitignore` excludes it, so on a fresh clone the script is legitimately absent (counted, not
-   failed).
+4. Every `acquired via` recipe exists, except a recipe under `SKILLS/<name>/` when `.gitignore`
+   marks that skill machine-local: it is then a symlink to the checkout that owns it, so on a
+   fresh clone the script is legitimately absent (counted, not failed). A misspelled skill name
+   still fails.
 
 Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
 """
@@ -29,6 +29,7 @@ RANGE_RE = re.compile(r"(S-\d{4}-\d{2}-\d{2}-)(\d{3})\s*…\s*(S-\d{4}-\d{2}-\d{
 PATH_RE = re.compile(r"`(data/[^`]+)`")
 SHORTHAND_RE = re.compile(r"^(.*\.[A-Za-z0-9]+)/(\.[A-Za-z0-9]+)$")
 ROW_RE = re.compile(r"^\|\s*(S-\d{4}-\d{2}-\d{2}-\d{3})\s*\|")
+MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
 
 def registry_rows() -> dict[str, dict[str, str]]:
@@ -81,18 +82,24 @@ def cited_keys(text: str) -> set[str]:
     return keys
 
 
-def machine_local_recipe(target: str) -> bool:
+def machine_local_skills() -> set[str]:
+    """Skill names `.gitignore` declares machine-local (symlinks to the checkout that owns them)."""
+    try:
+        with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as fh:
+            return set(MACHINE_LOCAL_SKILL_RE.findall(fh.read()))
+    except OSError:
+        return set()
+
+
+def machine_local_recipe(target: str, unowned: set[str]) -> bool:
     """True when an `acquired via` path is expected to be absent on a fresh clone.
 
-    `SKILLS/<name>` is either a directory owned here or a symlink to the checkout that owns it
-    (the symlinks are gitignored). A recipe under a skill the repository does not own therefore
-    cannot resolve on a clean clone: the absence is a property of the machine, not a defect.
+    Only a recipe naming a skill `.gitignore` marks machine-local qualifies: those are symlinks to
+    the checkout that owns them, so the file cannot exist on a clean clone. A misspelled skill name,
+    or a recipe inside a skill owned here, still fails.
     """
     parts = target.split("/")
-    if len(parts) >= 2 and parts[0] == "SKILLS":
-        skill = os.path.join(ROOT, "SKILLS", parts[1])
-        return not (os.path.isdir(skill) and not os.path.islink(skill))
-    return False
+    return len(parts) >= 2 and parts[0] == "SKILLS" and parts[1] in unowned
 
 
 def main() -> int:
@@ -116,6 +123,7 @@ def main() -> int:
     absent_pointers = 0
     absent_payload = 0
     absent_recipes = 0
+    unowned = machine_local_skills()
     for key, row in rows.items():
         if row.get("status") == "cited-only":
             continue
@@ -128,7 +136,7 @@ def main() -> int:
         else:
             target = via.split(" (")[0].strip()
             if target and not os.path.exists(os.path.join(ROOT, target)):
-                if machine_local_recipe(target):
+                if machine_local_recipe(target, unowned):
                     absent_recipes += 1
                 else:
                     problems.append(f"{key}: acquired via missing file: {target}")
