@@ -357,7 +357,7 @@ at the next context reset.
 | `README.md` (this file) | the map: tree, every script and its command, rebuild-from-zero, this promise | the step-by-step research procedure |
 | `.trae/rules/project_rules.md` | the contract: T0→T8, gates, evidence and registry policy | command reference, file tree |
 | `.trae/rules/anchored-research.md` | the artifact-first track: A0→A6, anchor brief, seed portfolio, cycle gates | storage, dedupe and the report contract |
-| `SKILLS/anchored-research/SKILL.md` | the A0→A6 procedure, the templates and the stage checklist | policy, gates and storage rules |
+| `SKILLS/anchored-research/SKILL.md` | the A0→A6 procedure, the templates and the stage checklists | policy, gate definitions and storage rules |
 | `SOURCES.md` | the registry: one rebuildable row per source | findings |
 | `.agent/HANDOFF.md` | state of the last run: done, failed, next | anything needed to *re-do* the work |
 
