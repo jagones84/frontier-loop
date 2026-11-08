@@ -8,6 +8,14 @@ description: Investigate a question against high-trust primary sources, preserve
 This skill is the procedure behind [project_rules.md](../../.trae/rules/project_rules.md) §2.
 The rules own the policy; this file owns the order of operations. Both apply.
 
+**Where the store is.** The archive is one repository: `/home/jagones/Repositories/Reserach`
+(Windows `Z:\Repositories\Reserach`, same bytes). The links in this file are relative and assume the
+reader is already inside it. If you are an agent running from another project, open by absolute path
+`<R>/.trae/rules/project_rules.md` and `<R>/WORKFLOW.md`, and write to `<R>/data/<leaf>/reports/`
+(report), `<R>/data/<leaf>/sources/urls/<stem>/` (source), `<R>/SOURCES.md` (registry row). Run the
+six gates from `<R>`; the exact commands and their expected `PASS:` lines are in
+`<R>/SKILLS/anchored-research/SKILL.md` §10.
+
 ## 0. If the input is an artifact
 
 When the operator points at a codebase, a document, a dataset, a folder, a transcript or an earlier
