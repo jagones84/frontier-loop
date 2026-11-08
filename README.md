@@ -216,7 +216,7 @@ becomes the next anchor.
 | **A1 Ideate** | 5-9 research seeds | diversity guard + a falsifier each |
 | **A2 Ground** | corpus + retrieval log | keyed, deduped, saturated or explicitly partial |
 | **A3 Synthesize** | anchored report + novelty ledger | nearest prior work per surviving seed |
-| **A4 Propose** | proposal set for the target | located subject in its class grammar + impact map + rollback |
+| **A4 Propose** | one proposal page: rows, ranking, decision, plan path | located subject in its class grammar + impact map + rollback + recorded decision |
 | **A5 Implement** | change + raw measurement | protocol and raw result on disk |
 | **A6 Return** | closure note | surviving/refuted hypothesis named |
 
