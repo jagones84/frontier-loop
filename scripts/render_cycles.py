@@ -6,6 +6,10 @@ report, anchor, target, proposal and status. It records what the archive handed 
 what the target later measured; the target owns the closure note. Rendered by `render_indices.py`
 after the report views, checked in CI, never edited by hand.
 
+Malformed handoffs are reported as warnings, not hidden: a `proposal:` without an `anchor:` would
+otherwise be invisible, and an anchored report without a `target:` would reach the ledger as `—`
+with no named receiver.
+
 Usage:
     python3 scripts/render_cycles.py            # rewrite data/CYCLES.tsv
     python3 scripts/render_cycles.py --check    # exit 1 when it is stale (CI)
@@ -31,8 +35,10 @@ def field(front: str, name: str) -> str:
     return match.group(1).strip().strip('"').strip("'")
 
 
-def rows() -> list[list[str]]:
+def scan() -> tuple[list[list[str]], list[str]]:
+    """Return the valid rows and the handoff defects found while reading the reports."""
     found: list[list[str]] = []
+    problems: list[str] = []
     for base, dirs, files in os.walk(DATA):
         dirs[:] = [d for d in dirs if not d.startswith("_")]
         if os.path.basename(base) != "reports":
@@ -41,26 +47,37 @@ def rows() -> list[list[str]]:
             if not name.endswith(".md") or name.endswith("_index.md"):
                 continue
             path = os.path.join(base, name)
+            rel = os.path.relpath(path, ROOT)
             with open(path, encoding="utf-8", errors="replace") as fh:
                 text = fh.read()
             match = FRONT.match(text)
             if not match:
                 continue
             front = match.group(1)
+            proposal = field(front, "proposal") or "none"
             anchor = field(front, "anchor")
             if not anchor or anchor.lower() == "none":
+                if proposal.lower() != "none":
+                    problems.append(f"{rel}: proposal without anchor")
                 continue
+            target_value = field(front, "target")
+            target = target_value or "—"
+            if not target_value:
+                problems.append(f"{rel}: anchor without target")
             date = field(front, "date") or "1970-01-01"
-            target = field(front, "target") or "—"
-            proposal = field(front, "proposal") or "none"
             status = "proposed" if proposal.lower() != "none" else "report-only"
-            found.append([date, os.path.relpath(path, ROOT), anchor, target, proposal, status])
+            found.append([date, rel, anchor, target, proposal, status])
     found.sort(key=lambda row: (row[0], row[1]))
-    return found
+    return found, problems
 
 
-def build() -> str:
-    return "\n".join([HEADER, *("\t".join(row) for row in rows())]) + "\n"
+def rows() -> list[list[str]]:
+    return scan()[0]
+
+
+def build(found: list[list[str]] | None = None) -> str:
+    data = rows() if found is None else found
+    return "\n".join([HEADER, *("\t".join(row) for row in data)]) + "\n"
 
 
 def current() -> str:
@@ -71,8 +88,11 @@ def current() -> str:
 
 
 def write_cycles() -> int:
-    text = build()
-    count = len(rows())
+    found, problems = scan()
+    for problem in problems:
+        print(f"WARN {problem}")
+    text = build(found)
+    count = len(found)
     if current() == text:
         print(f"PASS: CYCLES.tsv already current ({count} rows)")
         return 0
@@ -84,8 +104,11 @@ def write_cycles() -> int:
 
 def main() -> int:
     if "--check" in sys.argv:
-        count = len(rows())
-        if current() == build():
+        found, problems = scan()
+        for problem in problems:
+            print(f"WARN {problem}")
+        count = len(found)
+        if current() == build(found):
             print(f"PASS: CYCLES.tsv is current ({count} rows)")
             return 0
         print(f"FAIL: CYCLES.tsv is stale ({count} rows would be written)")
