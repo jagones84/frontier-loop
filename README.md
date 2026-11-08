@@ -48,6 +48,7 @@ Reserach/
 │   ├── check_links.py            internal link + symlink validator
 │   ├── check_sources.py          registry: cited keys, local copies, duplicates
 │   ├── render_sources.py         SOURCES.md byte ledger
+│   ├── render_manifest.py        data/MANIFEST.tsv, rendered from the source folders
 │   └── render_indices.py         per-leaf url.txt/_SOURCES.md/_INDEX.tsv + run _index.md
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
@@ -85,7 +86,7 @@ Below is where the bytes physically sit.
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
 | transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 49 pointers |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 269 rows |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` — rendered from the folders | 269 rows |
 | registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 274 rows (+7 legacy leads) |
 | recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 18 files |
 
@@ -147,9 +148,15 @@ run and an unnormalised docling export are not a stored copy. A copy that only l
 repaired by the normaliser, not by another GPU run.
 
 `SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
-recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`
-writes the ledger from it, CI runs `render_sources.py --check` and fails on a stale block. Never
-edit the ledger by hand; never edit `MANIFEST.tsv` at all.
+recipe in every row. Both generated tables come from the folders:
+`scripts/render_manifest.py` rebuilds `MANIFEST.tsv` from `sources/urls/*/` (bytes, sha256,
+`url.txt`, the previous `fetched_at`, leaf) and `scripts/render_sources.py` writes the ledger from
+`MANIFEST.tsv`. CI runs `render_manifest.py --check` and `render_sources.py --check`; never edit
+either by hand.
+
+`_INDEX.tsv` is the other generated table, and a different function: it comes from `SOURCES.md` and
+the reports (`key, type, title, canonical_url, prose, status, cited_by`), needs no payload, and says
+what a leaf owns. `MANIFEST.tsv` is the bytes. The two share only the source folder name.
 
 ```bash
 grep '^| S-' SOURCES.md                                   # the curated registry

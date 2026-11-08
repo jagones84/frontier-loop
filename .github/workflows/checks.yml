@@ -24,3 +24,5 @@ jobs:
         run: |
           test -f data/MANIFEST.tsv
           awk -F'\t' 'NR>1 && NF<7 {print "malformed row " NR; exit 1}' data/MANIFEST.tsv
+      - name: Validate that MANIFEST.tsv is a render of the source folders
+        run: python3 scripts/render_manifest.py --check
