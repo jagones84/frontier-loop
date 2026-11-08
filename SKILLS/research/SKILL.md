@@ -12,9 +12,10 @@ The rules own the policy; this file owns the order of operations. Both apply.
 
 When the operator points at a codebase, a document, a dataset, a folder, a transcript or an earlier
 report and asks what to research or build from it, this skill runs inside the **A2-A3** stage of
-[`anchored-research.md`](../../.trae/rules/anchored-research.md). Read that rule first: A0 produces
-the anchor brief and its gap ledger, A1 the seed portfolio, and only then does §1 below frame a
-scope. An anchored report carries `anchor:` and `proposal:` in its front matter and a novelty
+[`anchored-research.md`](../../.trae/rules/anchored-research.md), and
+[`SKILLS/anchored-research/SKILL.md`](../anchored-research/SKILL.md) for the step-by-step. Read the
+rule first: A0 produces the anchor brief and its gap ledger, A1 the seed portfolio, and only then
+does §1 below frame a scope. An anchored report carries `anchor:` and `proposal:` in its front matter and a novelty
 ledger. Derive the question from a gap-ledger row; never invent one from the artifact's title.
 
 ## 1. Frame before searching
@@ -76,8 +77,10 @@ copies. That mirror is a cache, not a curated reading copy.
 
 ## 5. Verify in the local copy
 
-When the claim you need is a table, a figure or an equation, `pdftotext` is not enough:
-`python3 scripts/pdf_to_md.py <source folder> [--pages 1-6] [--formulas]` writes `<stem>.md`,
+Every stored PDF already has a structural copy (rules §4.3). When the claim you need is a table,
+a figure or an equation, `pdftotext` is not enough: read the structural copy. The storage step is
+`python3 scripts/pdf_to_md.py <source folder>` (add `--pages 1-6` only for a narrow re-read,
+`--formulas` opt-in); it writes `<stem>.md`,
 `images/pNNN_KK.png`, `tables/pNNN_tKK.md` and `index.json` next to the PDF, and normalises the
 markdown to `archive-markdown/1` (YAML front matter, `#` title, page-cited figure and table
 captions, visible equation placeholders) with `scripts/md_format.py`. Read `index.json` to pick the
@@ -113,7 +116,7 @@ carries its `S-…` key. Markdown in English.
 
 | symptom | cause | fix |
 |---|---|---|
-| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `sources/urls/<stem>/extraction.txt`, or drop the claim |
+| report cites a number the PDF does not contain | number taken from a search snippet | re-check in `sources/urls/<stem>/<stem>.txt`, or drop the claim |
 | two PDFs disagree | different benchmark revisions / protocols | report both, name the revision |
 | download is 3 KB and starts with `<` | arXiv returned HTML (abs/TeX) | use the `/pdf/` endpoint; the `%PDF-` gate catches it |
 | `unbound variable` in the fetch script | multi-assignment `local a="$1" b="$2"` under `set -u` | declare one variable per line |

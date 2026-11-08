@@ -11,10 +11,10 @@ For a source folder `data/<domain>/<leaf>/sources/urls/<stem>/` this writes
 All of it is derived payload (gitignored), like `<stem>.txt`: the PDF and `url.txt` stay the
 primary artifacts and everything here can be regenerated.
 
-`pdftotext` (`<stem>.txt`) remains the default reading copy: it is fast and exact for prose.
-Use this helper when an agent or a report needs a table, a figure or an equation that plain text
-loses. `index.json` is what makes retrieval cheap: an agent can decide which page to open without
-reading the paper.
+`pdftotext` (`<stem>.txt`) is the prose reading copy. This structural copy is part of storage, not
+an optional extra (rules §4.3): it is what keeps a table, a figure or an equation from disappearing
+in plain text. `--pages` is for a narrow re-read, not for a stored article. `index.json` is what
+makes retrieval cheap: an agent can decide which page to open without reading the paper.
 
 Formulas: `--formulas` enables docling's formula enrichment, which emits LaTeX in `$$…$$`.
 It is a model, not a parser — it garbles dense notation, so every equation you quote must be

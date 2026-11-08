@@ -3,8 +3,8 @@
 #
 # The URL is the primary record: every source owns one folder, named after it.
 #   data/<domain>/<leaf>/sources/urls/<stem>/url.txt        canonical URL + recipe (versioned)
-#   data/<domain>/<leaf>/sources/urls/<stem>/download.pdf|.html
-#   data/<domain>/<leaf>/sources/urls/<stem>/extraction.txt pdftotext companion
+#   data/<domain>/<leaf>/sources/urls/<stem>/<stem>.pdf|.html
+#   data/<domain>/<leaf>/sources/urls/<stem>/<stem>.txt       pdftotext companion
 #   data/MANIFEST.tsv   (generated: sha256, bytes, url, fetched_at, owning leaf)
 #
 # Batch files live in scripts/batches/*.txt, one acquisition per line:

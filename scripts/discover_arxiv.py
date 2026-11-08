@@ -45,7 +45,7 @@ def present_ids() -> set[str]:
         if os.path.isfile(path):
             with open(path, encoding="utf-8", errors="replace") as fh:
                 found.update(ID_RE.findall(fh.read()))
-    for base, _dirs, files in os.walk(os.path.join(DATA, "sources", "weknora")):
+    for base, _dirs, files in os.walk(os.path.join(DATA, "_kb", "weknora")):
         for name in files:
             if name.startswith("_INDEX"):
                 with open(os.path.join(base, name), encoding="utf-8", errors="replace") as fh:

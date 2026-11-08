@@ -97,14 +97,17 @@ def leaves() -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
     for base, dirs, files in os.walk(DATA):
         dirs[:] = [d for d in dirs if not d.startswith("_")]
-        if os.path.basename(base) != "reports":
-            continue
-        leaf = os.path.dirname(base)
-        found[leaf] = [
-            os.path.join(base, name)
-            for name in sorted(files)
-            if name.endswith(".md") and not name.endswith("_index.md")
-        ]
+        if os.path.basename(base) == "reports":
+            leaf = os.path.dirname(base)
+            found.setdefault(leaf, []).extend(
+                os.path.join(base, name)
+                for name in sorted(files)
+                if name.endswith(".md") and not name.endswith("_index.md")
+            )
+        elif os.path.basename(base) == "urls":
+            # A leaf that owns a stored source gets its generated views even before a report
+            # exists: data/<domain>/<leaf>/sources/urls -> the leaf is two levels up.
+            found.setdefault(os.path.dirname(os.path.dirname(base)), [])
     return found
 
 

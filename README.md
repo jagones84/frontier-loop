@@ -51,6 +51,7 @@ Reserach/
 │   ├── render_manifest.py        data/MANIFEST.tsv, rendered from the source folders
 │   └── render_indices.py         per-leaf url.txt/_SOURCES.md/_INDEX.tsv + run _index.md
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
+│   └── anchored-research/        the A0→A6 procedure and its templates
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
 ├── .trae/rules/anchored-research.md  artifact-first track: codebase/document → research → proposal
@@ -60,7 +61,9 @@ Reserach/
 ```
 
 Each source sits in the leaf that owns it, and a source cited by more than one leaf is a
-relative symlink to that folder in the others. No bytes are duplicated.
+relative symlink to that folder in the others. No bytes are duplicated. A leaf can exist with
+`sources/` before its first report; `render_indices.py` still writes its `_SOURCES.md` and
+`_INDEX.tsv`, and `reports/` appears with the first report.
 The folder is named after the source (`<slug>_<id>`, or `<fetch-date>_<slug>` for a web page) and
 its `url.txt` is the primary record — the download is only the bytes that URL produced.
 
@@ -193,11 +196,13 @@ sweep (batch `scripts/batches/2026-11-03_harness-engineering.txt`).
 
 The archive has two entry tracks. The question-first track is T0→T8 (rules §2). The
 **artifact-first** track is A0→A6 and is owned by
-[`.trae/rules/anchored-research.md`](.trae/rules/anchored-research.md): a codebase, a document, a
-dataset, a folder, a transcript or an earlier report becomes an anchor brief with a gap ledger,
-then a diversity-guarded seed portfolio, then a grounded report, then a proposal for one named
-target (for example `longrun`, `scientist-world/`, or this archive), then an implementation
-measured under that target's rules, then a closure note that becomes the next anchor.
+[`.trae/rules/anchored-research.md`](.trae/rules/anchored-research.md), with the step-by-step
+procedure and templates in `SKILLS/anchored-research/SKILL.md`: a codebase, a document, a dataset,
+a folder, a transcript or an earlier report becomes an anchor brief with a gap ledger, then a
+diversity-guarded seed portfolio, then a grounded report, then a proposal for one named target
+(any codebase, document set or running system; `longrun`, `scientist-world/` and this archive are
+examples), then an implementation measured under that target's rules, then a closure note that
+becomes the next anchor.
 
 | stage | leaves | gate |
 |---|---|---|
@@ -236,12 +241,15 @@ validator, the ledger check, the index check and the manifest check on every pus
 Every report is one Markdown file at
 `data/<domain>/<leaf>/reports/YYYY-MM-DD_<slug>.md` and carries:
 
-- front-matter: `title, date, topic, question, type, sources, confidence, supersedes`
+- front-matter: `title, date, topic, question, type, sources, confidence, supersedes` (plus
+  `anchor, proposal` on an anchored run)
 - **Scope and method** — what was searched, what was excluded, and why
 - **Findings** — prose, every claim carrying its `S-…` key
 - **Evidence table** — one row per source, with the metric name next to every number
 - **Negative and contradicting evidence** — mandatory, never empty
 - **Open questions** and a **Coverage** note (new / reused / excluded, WeKnora used or not)
+- on an anchored run: the anchor in **Scope**, a **novelty ledger**, and a **cycle-position** close
+  (`anchored-research.md` §5)
 - a generated run index `YYYY-MM-DD_<slug>_index.md` with every retrieved and generated path
 - the leaf view: `sources/urls/<stem>/{url.txt,<stem>.pdf|.html,<stem>.txt}` plus the
   generated `sources/_SOURCES.md` (human) and `sources/_INDEX.tsv` (machine)
@@ -274,7 +282,8 @@ data/_transcripts/_INDEX.tsv          -> versioned index (leaf, file, target)
 7. Every source row in `SOURCES.md` is **rebuildable from zero**: a resolvable `canonical url`, the
    in-repo `local copy`, and the `acquired via` batch file or script that recreates it.
 8. A source is physical in exactly one leaf; other citing leaves hold a relative symlink to that
-   `urls/<stem>/` folder. `url.txt`, `_SOURCES.md` and `_INDEX.tsv` are generated, never hand-edited.
+   `urls/<stem>/` folder. `url.txt`, `_SOURCES.md`, `_INDEX.tsv` and `MANIFEST.tsv` are generated,
+   never hand-edited.
 9. `README.md`, `.trae/rules/project_rules.md`, the companion rules and any touched
    `SKILLS/*/SKILL.md` are updated in the same commit as any change to layout, scripts or policy.
 10. Every run answers the sync question in writing: *"Did you maintain skills, READMEs and rules
@@ -305,11 +314,17 @@ python3 scripts/link_transcripts.py --apply
 python3 scripts/weknora_export.py download --kb <kb-id> --dest data/_kb/weknora/<slug> \
     --dedupe-roots /home/jagones/Repositories /home/jagones/Transcriptions
 
-# 6. per-source url.txt records and the per-leaf source table
+# 6. per-source url.txt records, the per-leaf source tables and the byte ledger
 python3 scripts/render_indices.py
+python3 scripts/render_sources.py
 
 # 7. prove the archive is consistent
-bash scripts/check_skills.sh && python3 scripts/check_links.py && python3 scripts/check_sources.py
+bash scripts/check_skills.sh
+python3 scripts/check_links.py
+python3 scripts/check_sources.py
+python3 scripts/render_sources.py --check
+python3 scripts/render_indices.py --check
+python3 scripts/render_manifest.py --check
 ```
 
 To add a source — the official storage workflow, rules §4.3:
@@ -342,6 +357,7 @@ at the next context reset.
 | `README.md` (this file) | the map: tree, every script and its command, rebuild-from-zero, this promise | the step-by-step research procedure |
 | `.trae/rules/project_rules.md` | the contract: T0→T8, gates, evidence and registry policy | command reference, file tree |
 | `.trae/rules/anchored-research.md` | the artifact-first track: A0→A6, anchor brief, seed portfolio, cycle gates | storage, dedupe and the report contract |
+| `SKILLS/anchored-research/SKILL.md` | the A0→A6 procedure, the templates and the stage checklist | policy, gates and storage rules |
 | `SOURCES.md` | the registry: one rebuildable row per source | findings |
 | `.agent/HANDOFF.md` | state of the last run: done, failed, next | anything needed to *re-do* the work |
 

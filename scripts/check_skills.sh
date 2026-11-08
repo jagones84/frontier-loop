@@ -59,7 +59,7 @@ echo "== rules <-> skills cross-check =="
 for rule in "$A"/.trae/rules/*.md; do
   for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
     case "$name" in
-      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research)
+      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research|anchored-research)
         if [ -e "$S/$name" ]; then
           echo "ok   $(basename "$rule")->$name"
         elif is_pointer "$name"; then

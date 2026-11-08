@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce registry gates 3, 6 and 7 of the research rules.
+"""Enforce the registry half of the quality gates (rules §12 gates 2 and 12).
 
 Checks, in this order:
 
