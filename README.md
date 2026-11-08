@@ -36,6 +36,7 @@ Reserach/
 ├── scripts/                      tooling — outside data/
 │   ├── fetch_sources.sh          reads scripts/batches/*.txt (idempotent acquisition)
 │   ├── pdf_to_md.py              docling: tables, figures and LaTeX next to one source PDF
+│   ├── md_format.py              normalise a structural copy to archive-markdown/1 (--all/--check)
 │   ├── backfill_docling.py       re-run docling wherever the structural copy is missing/stale
 │   ├── batches/                  `<arxiv-id> <slug> <leaf>` or `web <slug> <url> <leaf>`
 │   ├── discover_arxiv.py         arXiv discovery + sweep of data/ (NEW vs PRESENT)
@@ -121,6 +122,14 @@ docling and writes, next to the PDF:
 - `tables/pNNN_tKK.md` — every table as its own fragment, named by page, with rows/cols;
 - `index.json` — pages, heading outline, the figure and table list, PDF sha256.
 
+The `.md` is then rewritten by `scripts/md_format.py` into **`archive-markdown/1`**, the format the
+archive stores: YAML front matter (`title, source, arxiv, canonical_url, pages, sha256, figures,
+tables, formulas, extractor, docling_version, format`), an `#` title with a visible
+`> **Source:** …` line, figures as `![Figure N — p. NNN]` pointing at `images/pNNN_KK.png`, with their caption
+`*Figure N (p. NNN): …*`, tables under `**Table N (p. NNN):**`, and equations as a visible
+`> _Equation not decoded …_` line instead of docling's invisible HTML comment. `--all` normalises
+every copy, `--check` proves the format; the pass is deterministic and idempotent.
+
 That is what makes retrieval cheap for an agent: grep the leaf `_INDEX.tsv` to choose a source,
 read `<stem>/index.json` to pick the page, open `tables/p014_t01.md` or `images/p009_02.png`,
 and cite the page. `--formulas` adds LaTeX, produced by a model rather than a parser: it garbles dense
@@ -132,8 +141,10 @@ images, no math and no headings, and rendered the title page as a one-word-per-c
 `python3 scripts/backfill_docling.py --status` inventories the archive; without `--status` the same
 script re-runs every folder that is not adequate — the 2026-11-08 repair brought the 235 PDFs
 stored before this rule up to the same shape. Adequate means `<stem>.md` exists, `index.json` names
-the same PDF and its `sha256` matches the bytes, `extractor.page_range` is `all`, and every figure
-and table fragment it lists exists; a `--pages` run is a partial copy, not a stored one.
+the same PDF and its `sha256` matches the bytes, `extractor.page_range` is `all`, every figure and
+table fragment it lists exists, and the markdown carries `format: archive-markdown/1`; a `--pages`
+run and an unnormalised docling export are not a stored copy. A copy that only lacks the format is
+repaired by the normaliser, not by another GPU run.
 
 `SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
 recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`

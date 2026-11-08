@@ -189,6 +189,14 @@ def main() -> int:
         json.dump(index, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 
+    # A whole-document copy is stored in the archive Markdown format (rules §4.2); a --pages run is
+    # a reading aid, so it stays as docling wrote it.
+    if pages is None:
+        from md_format import normalize as normalize_markdown
+
+        normalize_markdown(folder)
+        markdown = open(md_path, encoding="utf-8").read()
+
     print(f"md={md_path} bytes={len(markdown)}")
     print(f"figures={len(figures)} tables={len(tables)} pages={index['pages']} index={index_path}")
     return 0

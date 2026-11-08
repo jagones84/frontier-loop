@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Backfill the docling structural copy for every stored PDF (rules §4.2 and §4.3).
 
-A source folder counts as *adequately* processed only when all of this holds:
+A source folder counts as *adequately* processed only when all of this holds (rules §4.2):
 
 - `<stem>.md` exists and is non-empty;
 - `index.json` parses, names the same PDF, and its `sha256` matches the bytes on disk;
 - `extractor.page_range` is `all` (a `--pages` run is a partial copy, not a stored one);
-- every figure and table path listed in `index.json` exists on disk.
+- every figure and table path listed in `index.json` exists on disk;
+- the markdown is in the archive format (`format: archive-markdown/1`, produced by
+  `scripts/md_format.py`), which is what makes figures, tables and equations visible in a preview.
 
 Anything else — no index at all, an old `<stem>.assets/` layout, a stale hash after a re-download,
 a page-limited run, a missing fragment — is re-run with `scripts/pdf_to_md.py` (whole document).
@@ -85,6 +87,10 @@ def problem(folder: str, pdf: str) -> str:
     for entry in index.get("figures", []) + index.get("tables", []):
         if not os.path.exists(os.path.join(folder, entry.get("path", ""))):
             return f"missing fragment {entry.get('path')}"
+    with open(md, encoding="utf-8") as fh:
+        head = fh.read(800)
+    if "format: archive-markdown/1" not in head:
+        return "not archive-markdown/1"
     return ""
 
 
@@ -132,6 +138,16 @@ def main() -> int:
     for position, (folder, pdf, why) in enumerate(bad, 1):
         stem = os.path.splitext(os.path.basename(pdf))[0]
         print(f"[{position}/{len(bad)}] {stem} ({why})", flush=True)
+        if why == "not archive-markdown/1":
+            from md_format import normalize as normalize_markdown
+
+            try:
+                normalize_markdown(folder)
+                print(f"FMT  {stem}: normalized", flush=True)
+            except SystemExit as exc:
+                failures += 1
+                print(f"FAIL {stem}: {exc}")
+            continue
         result = subprocess.run(
             [sys.executable, TOOL, folder],
             capture_output=True,

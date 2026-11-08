@@ -69,9 +69,12 @@ copies. That mirror is a cache, not a curated reading copy.
 
 When the claim you need is a table, a figure or an equation, `pdftotext` is not enough:
 `python3 scripts/pdf_to_md.py <source folder> [--pages 1-6] [--formulas]` writes `<stem>.md`,
-`images/pNNN_KK.png`, `tables/pNNN_tKK.md` and `index.json` next to the PDF. Read `index.json`
-to pick the page, open the fragment or figure you need, and with `--formulas` check every LaTeX
-block against the page — the model mis-transcribes dense notation.
+`images/pNNN_KK.png`, `tables/pNNN_tKK.md` and `index.json` next to the PDF, and normalises the
+markdown to `archive-markdown/1` (YAML front matter, `#` title, page-cited figure and table
+captions, visible equation placeholders) with `scripts/md_format.py`. Read `index.json` to pick the
+page, open the fragment or figure you need, and with `--formulas` check every LaTeX block against
+the page — the model mis-transcribes dense notation. `python3 scripts/md_format.py --all` repairs
+an older copy's format in seconds; never hand-edit a structural copy.
 
 Open the PDF text and spot-check the number you intend to quote; an abstract is not the paper.
 Record the label (`[author]`, `[board]`, `[first-party]`, `[local]`) and the locator. Actively
