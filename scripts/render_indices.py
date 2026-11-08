@@ -315,9 +315,12 @@ def rebuild(check: bool) -> int:
         link_count += len(links)
     if not check:
         from render_manifest import write_manifest
+        from render_cycles import write_cycles
 
         if write_manifest() != 0:
             problems.append("render_manifest.py could not render MANIFEST.tsv")
+        if write_cycles() != 0:
+            problems.append("render_cycles.py could not render CYCLES.tsv")
 
     if problems:
         for item in problems:

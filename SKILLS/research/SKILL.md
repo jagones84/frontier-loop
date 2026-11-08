@@ -105,7 +105,7 @@ carries its `S-…` key. Markdown in English.
    and `python3 scripts/render_sources.py` (byte ledger).
 3. Generate the run index:
    `python3 scripts/render_indices.py --run --report <report> --batch <batch>`.
-4. Re-read the report against the seventeen quality gates in project rules §12.
+4. Re-read the report against the eighteen quality gates in project rules §12.
 5. Update `.agent/HANDOFF.md` with what was done, what failed, and where the artifacts are.
 6. Deliver the `computer://` link to the operator, plus a 5-line summary of the answer.
 7. **Close the cycle.** If the run was anchored, the report is not the end: hand it to A4

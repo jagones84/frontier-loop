@@ -20,6 +20,8 @@ jobs:
         run: python3 scripts/render_sources.py --check
       - name: Validate leaf source views and run indexes
         run: python3 scripts/render_indices.py --check
+      - name: Validate the anchored-report cycle ledger
+        run: python3 scripts/render_cycles.py --check
       - name: Validate raw-source manifest
         run: |
           test -f data/MANIFEST.tsv

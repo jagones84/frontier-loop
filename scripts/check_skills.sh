@@ -9,40 +9,59 @@ S=$A/SKILLS
 fail=0
 
 # A pointer skill is a symlink declared in .gitignore: it is machine-local, so its absence in a
-# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check.
+# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check. The
+# `external/` container holds the runtime procedures the anchored loop uses; it is ignored as a
+# whole, so its children count as pointers too.
 is_pointer() {
-  grep -qx "/SKILLS/$1" "$A/.gitignore" 2>/dev/null
+  grep -qx "/SKILLS/$1" "$A/.gitignore" 2>/dev/null \
+    || grep -qx "/SKILLS/external/$1" "$A/.gitignore" 2>/dev/null \
+    || grep -qx "/SKILLS/external" "$A/.gitignore" 2>/dev/null
+}
+
+check_one() {
+  entry="$1"
+  label="$2"
+  skill_name="$3"
+  if [ -L "$entry" ] && [ ! -e "$entry" ]; then
+    echo "FAIL $label : dangling symlink"
+    fail=1
+    return
+  fi
+  if [ ! -e "$entry" ]; then
+    echo "WARN $label : pointer not present (run scripts/links.sh)"
+    return
+  fi
+  if [ ! -f "$entry/SKILL.md" ]; then
+    echo "FAIL $label : no SKILL.md"
+    fail=1
+    return
+  fi
+  fm_name=$(sed -n 's/^name: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
+  fm_desc=$(sed -n 's/^description: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
+  if [ -z "$fm_name" ] || [ -z "$fm_desc" ]; then
+    echo "FAIL $label : front-matter missing name/description"
+    fail=1
+    return
+  fi
+  if [ "$fm_name" != "$skill_name" ] && [ "$skill_name" != "yt-whisper-skill" ]; then
+    echo "WARN $label : front-matter name is '$fm_name'"
+  fi
+  origin=$( [ -L "$entry" ] && echo "link" || echo "owned" )
+  echo "ok   $label ($origin)"
 }
 
 echo "== resolution + front-matter =="
 for entry in "$S"/*; do
   name=$(basename "$entry")
-  if [ -L "$entry" ] && [ ! -e "$entry" ]; then
-    echo "FAIL $name : dangling symlink"
-    fail=1
+  if [ "$name" = "external" ] && [ -d "$entry" ]; then
+    for ext in "$entry"/*; do
+      [ -e "$ext" ] || [ -L "$ext" ] || continue
+      base=$(basename "$ext")
+      check_one "$ext" "external/$base" "$base"
+    done
     continue
   fi
-  if [ ! -e "$entry" ]; then
-    echo "WARN $name : pointer not present (run scripts/links.sh)"
-    continue
-  fi
-  if [ ! -f "$entry/SKILL.md" ]; then
-    echo "FAIL $name : no SKILL.md"
-    fail=1
-    continue
-  fi
-  fm_name=$(sed -n 's/^name: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
-  fm_desc=$(sed -n 's/^description: *//p' "$entry/SKILL.md" | head -1 | tr -d '\r')
-  if [ -z "$fm_name" ] || [ -z "$fm_desc" ]; then
-    echo "FAIL $name : front-matter missing name/description"
-    fail=1
-    continue
-  fi
-  if [ "$fm_name" != "$name" ] && [ "$name" != "yt-whisper-skill" ]; then
-    echo "WARN $name : front-matter name is '$fm_name'"
-  fi
-  origin=$( [ -L "$entry" ] && echo "link" || echo "owned" )
-  echo "ok   $name ($origin)"
+  check_one "$entry" "$name" "$name"
 done
 
 echo "== script syntax =="
@@ -59,8 +78,8 @@ echo "== rules <-> skills cross-check =="
 for rule in "$A"/.trae/rules/*.md; do
   for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
     case "$name" in
-      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research|anchored-research)
-        if [ -e "$S/$name" ]; then
+      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research|anchored-research|brainstorming|writing-plans|systematic-debugging|verification-before-completion|source-driven-development)
+        if [ -e "$S/$name" ] || [ -e "$S/external/$name" ]; then
           echo "ok   $(basename "$rule")->$name"
         elif is_pointer "$name"; then
           echo "WARN $(basename "$rule")->$name : pointer absent here (expected on a fresh clone)"

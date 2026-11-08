@@ -29,5 +29,13 @@ link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"
 link "$A/scientist-world/skills/scientist-world" "$S/scientist-world"
 link "$A/SKILLS/ingest-arxiv-pdfs" "$A/.trae/skills/ingest-arxiv-pdfs"
 
+# Runtime procedures used by the anchored loop. They are procedures, not archive sources; the
+# symlinks are machine-local and the .gitignore excludes the whole container.
+EXT="$A/../superpowers/skills"
+for k in brainstorming writing-plans systematic-debugging verification-before-completion; do
+  link "$EXT/$k" "$S/external/$k"
+done
+link "$A/../agent-skills/skills/source-driven-development" "$S/external/source-driven-development"
+
 echo "--- state ---"
 ls -l "$A/SKILLS" | sed 's/^/  /'
