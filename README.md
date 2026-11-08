@@ -60,6 +60,12 @@ relative symlink to that folder in the others. No bytes are duplicated.
 The folder is named after the source (`<slug>_<id>`, or `<fetch-date>_<slug>` for a web page) and
 its `url.txt` is the primary record — the download is only the bytes that URL produced.
 
+`scientist-world/` is a nested, gitignored repository with its own history: its procedure is
+`SKILLS/scientist-world`, its boundaries are `.trae/rules/scientist-world.md`. It ships a driver
+also named `sw`, whose commands (`export`, `validate`, `official-check`) are **not** the
+published `pip install sciworld` CLI; run it as
+`PYTHONPATH=scientist-world/src python3 scientist-world/src/sw/cli.py ...`.
+
 ## Where the raw sources are
 
 "Raw source" means the bytes of a primary document, not a citation. **One file reconstructs the
