@@ -73,19 +73,19 @@ whole archive: [`SOURCES.md`](SOURCES.md).** It holds the curated registry (one 
 as its last section, a generated **byte ledger** (path, size, sha256, URL, fetch date, recipe).
 Below is where the bytes physically sit.
 
-| layer | path | what it is | counted 2026-11-07 |
+| layer | path | what it is | counted 2026-11-08 |
 |---|---|---|---|
-| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 264 (+90 symlinks elsewhere) |
-| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 264 |
-| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 264 |
-| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 235 |
+| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 265 (+90 symlinks elsewhere) |
+| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 265 |
+| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 265 |
+| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 236 |
 | structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
 | transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 49 pointers |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 264 rows |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 269 rows (+7 legacy leads) |
-| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 16 files |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` | 265 rows |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 270 rows (+7 legacy leads) |
+| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 17 files |
 
 Those counts are a **measurement, not an invariant** — they rotted once (this table was four reports
 and ~70 sources out of date on 2026-11-07). Recompute them rather than trusting them, and correct
