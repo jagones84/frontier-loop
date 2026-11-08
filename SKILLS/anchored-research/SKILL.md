@@ -137,7 +137,7 @@ The report stops at "what the corpus supports". It is not the proposal.
 **A-G4 checklist:** every surviving seed has a nearest prior work; every engineering fix is
 labelled; the next stage and the falsifier are named.
 
-## 5. A4 — proposal, for one target
+## 5. A4 — the proposal, for one target
 
 Name the target adapter before writing a single row:
 
@@ -146,25 +146,85 @@ Name the target adapter before writing a single row:
 | target | the project that could implement it |
 | root | path to the target |
 | rules | the target's own rules/procedure |
-| proposal format | where the target expects proposals |
-| implementation protocol | how the target changes code/config |
+| proposal store | where the target expects proposals |
+| implementation protocol | how the target changes code/config/prose |
 | acceptance proof | the measurement that closes the item |
-| closure store | where the result is recorded |
+| closure store | where the result and its verdict are recorded |
 
-A codebase with no formal rules uses its `CONTRIBUTING`, plan, issue tracker or design docs as the
-adapter. A document-only target has no implementation stage: its proposal is a revision plan and
-its closure is a new document version. `longrun` and `scientist-world/` are examples, not
-special cases.
+Then pick the format, in this order:
 
-**Proposal row:** title naming the object; subject (`file:line` or `location not found — grep`);
-impact map (every consumer); what/why; proof (report section + `S-…` or `not verified`); success
-metric and protocol; size/risk; rollback.
+1. **The target has a proposal format** → follow it, and copy nothing back into the archive.
+2. **The target already holds a report for this topic** → append a *round* to that report: new rows,
+   a ranking table for the new rows only, a reconciliation table for every prior row touched, one
+   decision line, and the plan file. No repeated bibliography, no repeated ranking, no second
+   appendix. A parallel page is a defect.
+3. **The target has neither** → use the default format below, written into the adapter's
+   `proposal store`.
 
-Rank by value × evidence × feasibility. A proposal without a located subject is a research
-question; send it back to A2.
+### Row block (copy this)
 
-**A-G5 checklist:** every row has a subject, an impact map, a proof cell, a success metric and a
-rollback; the operator has chosen what to implement.
+```markdown
+### <id> · <imperative title: the object that changes, not the paper>
+- **status**: new | carried | expanded | narrowed | superseded | parked
+- **subject**: <locator in the artifact's grammar>; or "location not found — grep <term>"
+- **impact map**: <every consumer, from a grep of the changed object>
+- **what / why**: <the change> — <the cost of not doing it, in operator terms>
+- **proof**: <report section + S-key | locator | measurement | not verified>
+- **evidence level**: R<current> → R<target>
+- **success metric + protocol**: <the measurement, and how it is taken>
+- **entropy ledger**: files 0 · symbols 0 · config 0 · API 0 · UI 0 · events 0 · states 0 ·
+  branches 0 · deps 0 · second truths 0 → reduces | neutral | adds-low | adds-high
+- **size / risk**: S | M | L — <what can break>
+- **depends / blocks**: <ids or none>
+- **rollback**: <named revert, flag, checkpoint or migration-down>
+```
+
+### Subject grammar
+
+| class | subject | acceptance |
+|---|---|---|
+| code | `file:line` + symbol | a test that fails before and passes after |
+| document | heading, page or quoted sentence | a re-read against the source, plus the diff |
+| dataset / schema | `table.column`, row range, schema version | dry-run migration + count before/after |
+| running system | config key, endpoint, job id | before/after measurement + rollback rehearsal |
+| docs site / web | route, template, component | rendered check at two widths + link gate |
+
+If the subject cannot be located, the row is a research question: return it to A2, never "locate it
+later".
+
+### Ranking table (copy this)
+
+| rank | id | title | impact | evidence | reversible | entropy | blast | depends | total | why this position |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+`total = (impact + evidence + reversible) − (entropy + blast + depends)`. A prerequisite is never
+outranked by the row that depends on it.
+
+### Decision record (draft at proposal time, complete at execution)
+
+```markdown
+Decision: <title>
+Status: proposed | accepted | rejected | superseded
+Context: <problem, source claim, constraints>
+Decision: <what will change, and what will not>
+Alternatives: <option → why rejected>
+Consequences: <expected return, entropy added/removed, risks>
+Evidence: <source keys, local locators, R-levels>
+Rollback: <named revert / flag / checkpoint>
+Traceability: <row ids>
+Date / commit: <filled at execution>
+```
+
+### Fidelity and traceability (one row per source claim)
+
+| claim / mechanism | source key | disposition (preserved / adapted / dropped) | local adaptation | row id |
+|---|---|---|---|---|
+
+End A4 by asking the operator to choose rows; do not implement. A5 belongs to the target.
+
+**A-G5 checklist:** every row has a status, a subject in its class's grammar, an impact map, a
+proof cell or `not verified`, an evidence level, a success metric with a protocol, a rollback and a
+located home (the page or round it lands in); the operator has chosen what to implement.
 
 ## 6. A5 — implementation and measurement
 

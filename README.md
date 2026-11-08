@@ -216,12 +216,14 @@ becomes the next anchor.
 | **A1 Ideate** | 5-9 research seeds | diversity guard + a falsifier each |
 | **A2 Ground** | corpus + retrieval log | keyed, deduped, saturated or explicitly partial |
 | **A3 Synthesize** | anchored report + novelty ledger | nearest prior work per surviving seed |
-| **A4 Propose** | proposal set for the target | located subject + impact map |
+| **A4 Propose** | proposal set for the target | located subject in its class grammar + impact map + rollback |
 | **A5 Implement** | change + raw measurement | protocol and raw result on disk |
 | **A6 Return** | closure note | surviving/refuted hypothesis named |
 
-The archive stores the sources and the report; the target project owns the proposal and the
-implementation. The two are joined by `anchor:` and `proposal:` in the report's front matter.
+The archive stores the sources, the report and the proposal **method** (twelve fields, an
+entropy ledger, a six-axis ranking, R0-R5 levels and a subject grammar for code, document,
+dataset, running system and docs site); the target owns the proposal **store**, its local
+values and the implementation. The two are joined by `anchor:` and `proposal:` in the report's front matter.
 A cycle that stops at the report is a **landscape**, not a proposal — label it, do not sell it.
 
 ## Repository
