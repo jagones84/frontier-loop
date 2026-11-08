@@ -51,6 +51,10 @@ Before pulling upstream changes: commit or stash the real edits, then `git merge
 Same session as the work:
 - `HANDOFF.md` - current goal, done steps, next steps, and every failed path so the next agent does not repeat it.
 - `README-<domain>.md` - frozen, tested procedures only (root cause, golden rules, diagnosis commands, rollback). Never current bugs.
+- **Skills, READMEs and rules** - answer the sync question in writing: *"Did you maintain skills,
+  READMEs and rules all synced with what you update?"* For every changed behaviour, path, count,
+  command or gate, name the file that now says it. A document that still describes the old
+  behaviour is a failing gate, not a note for next time.
 
 ## Red flags
 

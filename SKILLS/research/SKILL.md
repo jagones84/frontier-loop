@@ -8,6 +8,15 @@ description: Investigate a question against high-trust primary sources, preserve
 This skill is the procedure behind [project_rules.md](../../.trae/rules/project_rules.md) §2.
 The rules own the policy; this file owns the order of operations. Both apply.
 
+## 0. If the input is an artifact
+
+When the operator points at a codebase, a document, a dataset, a folder, a transcript or an earlier
+report and asks what to research or build from it, this skill runs inside the **A2-A3** stage of
+[`anchored-research.md`](../../.trae/rules/anchored-research.md). Read that rule first: A0 produces
+the anchor brief and its gap ledger, A1 the seed portfolio, and only then does §1 below frame a
+scope. An anchored report carries `anchor:` and `proposal:` in its front matter and a novelty
+ledger. Derive the question from a gap-ledger row; never invent one from the artifact's title.
+
 ## 1. Frame before searching
 
 Write down, before any search:
@@ -93,9 +102,12 @@ carries its `S-…` key. Markdown in English.
    and `python3 scripts/render_sources.py` (byte ledger).
 3. Generate the run index:
    `python3 scripts/render_indices.py --run --report <report> --batch <batch>`.
-4. Re-read the report against the fifteen quality gates in project rules §12.
+4. Re-read the report against the seventeen quality gates in project rules §12.
 5. Update `.agent/HANDOFF.md` with what was done, what failed, and where the artifacts are.
 6. Deliver the `computer://` link to the operator, plus a 5-line summary of the answer.
+7. **Close the cycle.** If the run was anchored, the report is not the end: hand it to A4
+   (proposal) and record the `proposal:` path and the A6 closure note when the target implements
+   it. See [`anchored-research.md`](../../.trae/rules/anchored-research.md).
 
 ## Failure modes seen in practice
 

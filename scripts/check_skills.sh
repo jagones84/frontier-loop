@@ -54,19 +54,23 @@ while IFS= read -r f; do
 done < <(find "$S" -maxdepth 3 -type f -name '*.sh' 2>/dev/null)
 
 echo "== rules <-> skills cross-check =="
-for name in $(grep -oE '`[a-z0-9-]+`' "$A/.trae/rules/project_rules.md" | tr -d '`' | sort -u); do
-  case "$name" in
-    arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research)
-      if [ -e "$S/$name" ]; then
-        echo "ok   rule->$name"
-      elif is_pointer "$name"; then
-        echo "WARN rule->$name : pointer absent here (expected on a fresh clone)"
-      else
-        echo "FAIL rules reference $name, not in SKILLS/"
-        fail=1
-      fi
-      ;;
-  esac
+# Every rule file is scanned, not only project_rules.md: a companion rule that names a skill must
+# resolve it too. The archive's rules are one contract split across files.
+for rule in "$A"/.trae/rules/*.md; do
+  for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
+    case "$name" in
+      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research)
+        if [ -e "$S/$name" ]; then
+          echo "ok   $(basename "$rule")->$name"
+        elif is_pointer "$name"; then
+          echo "WARN $(basename "$rule")->$name : pointer absent here (expected on a fresh clone)"
+        else
+          echo "FAIL $(basename "$rule") references $name, not in SKILLS/"
+          fail=1
+        fi
+        ;;
+    esac
+  done
 done
 
 echo "== duplicate skill copies inside this repo =="

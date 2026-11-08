@@ -53,6 +53,7 @@ Reserach/
 ├── SKILLS/                       canonical procedures (owned here or symlinked to their owner)
 ├── config/                       weknora_map.json (harness → local checkout)
 ├── .trae/rules/project_rules.md  the rules an agent must follow
+├── .trae/rules/anchored-research.md  artifact-first track: codebase/document → research → proposal
 ├── .trae/rules/scientist-world.md  the nested project's boundaries: where an agent may write
 ├── scientist-world/              NESTED PROJECT — own git, gitignored here; the environment factory
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
@@ -188,6 +189,30 @@ python3 scripts/discover_arxiv.py --from <today-per-12m> --to <today> \
 and in `SOURCES.md`; only `NEW` ids go into a batch file. The current harness corpus came from this
 sweep (batch `scripts/batches/2026-11-03_harness-engineering.txt`).
 
+## From an artifact to a proposal
+
+The archive has two entry tracks. The question-first track is T0→T8 (rules §2). The
+**artifact-first** track is A0→A6 and is owned by
+[`.trae/rules/anchored-research.md`](.trae/rules/anchored-research.md): a codebase, a document, a
+dataset, a folder, a transcript or an earlier report becomes an anchor brief with a gap ledger,
+then a diversity-guarded seed portfolio, then a grounded report, then a proposal for one named
+target (for example `longrun`, `scientist-world/`, or this archive), then an implementation
+measured under that target's rules, then a closure note that becomes the next anchor.
+
+| stage | leaves | gate |
+|---|---|---|
+| **A0 Anchor** | anchor brief + gap ledger | every claim has a locator |
+| **A1 Ideate** | 5-9 research seeds | diversity guard + a falsifier each |
+| **A2 Ground** | corpus + retrieval log | keyed, deduped, saturated or explicitly partial |
+| **A3 Synthesize** | anchored report + novelty ledger | nearest prior work per surviving seed |
+| **A4 Propose** | proposal set for the target | located subject + impact map |
+| **A5 Implement** | change + raw measurement | protocol and raw result on disk |
+| **A6 Return** | closure note | surviving/refuted hypothesis named |
+
+The archive stores the sources and the report; the target project owns the proposal and the
+implementation. The two are joined by `anchor:` and `proposal:` in the report's front matter.
+A cycle that stops at the report is a **landscape**, not a proposal — label it, do not sell it.
+
 ## Repository
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
@@ -250,8 +275,10 @@ data/_transcripts/_INDEX.tsv          -> versioned index (leaf, file, target)
    in-repo `local copy`, and the `acquired via` batch file or script that recreates it.
 8. A source is physical in exactly one leaf; other citing leaves hold a relative symlink to that
    `urls/<stem>/` folder. `url.txt`, `_SOURCES.md` and `_INDEX.tsv` are generated, never hand-edited.
-9. `README.md` and `.trae/rules/project_rules.md` are updated in the same commit as any change to
-   layout, scripts or policy.
+9. `README.md`, `.trae/rules/project_rules.md`, the companion rules and any touched
+   `SKILLS/*/SKILL.md` are updated in the same commit as any change to layout, scripts or policy.
+10. Every run answers the sync question in writing: *"Did you maintain skills, READMEs and rules
+    all synced with what you update?"* — with the file that now says each new thing, never a nod.
 
 ## Rebuild from zero
 
@@ -305,16 +332,23 @@ doubled folder and the fix is to write `scientist_world`.
 
 ## Documentation is a deliverable
 
-Both `README.md` and `.trae/rules/project_rules.md` are **outputs of every research run**, updated
-from what the run actually taught. A lesson that stays only in `.agent/HANDOFF.md` is lost at the
-next context reset.
+`README.md`, `.trae/rules/project_rules.md`, the companion rules (`anchored-research.md`,
+`scientist-world.md`) and every touched `SKILLS/*/SKILL.md` are **outputs of every research run**,
+updated from what the run actually taught. A lesson that stays only in `.agent/HANDOFF.md` is lost
+at the next context reset.
 
 | file | owns | does not hold |
 |---|---|---|
 | `README.md` (this file) | the map: tree, every script and its command, rebuild-from-zero, this promise | the step-by-step research procedure |
 | `.trae/rules/project_rules.md` | the contract: T0→T8, gates, evidence and registry policy | command reference, file tree |
+| `.trae/rules/anchored-research.md` | the artifact-first track: A0→A6, anchor brief, seed portfolio, cycle gates | storage, dedupe and the report contract |
 | `SOURCES.md` | the registry: one rebuildable row per source | findings |
 | `.agent/HANDOFF.md` | state of the last run: done, failed, next | anything needed to *re-do* the work |
+
+**The sync question.** Before declaring a run done, answer in writing: *"Did you maintain skills,
+READMEs and rules all synced with what you update?"* For each changed behaviour, path, count,
+command or gate, name the file that now says it. A document that still describes the old behaviour
+is a defect in the same class as a failing gate.
 
 Rule of thumb: if this README plus the rules cannot reproduce the last run, the documentation is
 incomplete. Bump the rules header version and add a changelog entry in the same commit.
