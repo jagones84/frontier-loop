@@ -36,6 +36,7 @@ Reserach/
 ├── scripts/                      tooling — outside data/
 │   ├── fetch_sources.sh          reads scripts/batches/*.txt (idempotent acquisition)
 │   ├── pdf_to_md.py              docling: tables, figures and LaTeX next to one source PDF
+│   ├── backfill_docling.py       re-run docling wherever the structural copy is missing/stale
 │   ├── batches/                  `<arxiv-id> <slug> <leaf>` or `web <slug> <url> <leaf>`
 │   ├── discover_arxiv.py         arXiv discovery + sweep of data/ (NEW vs PRESENT)
 │   ├── weknora_export.py         WeKnora: inventory / download+dedupe / map-to-checkouts
@@ -127,6 +128,12 @@ notation, so check every equation on the page. All of it is derived payload; the
 `url.txt` remain the artifacts. Measured 2026-11-03 on a 33-page paper: 2 figures, 3 tables,
 139 equations left as explicit placeholders without `--formulas`; markitdown produced no
 images, no math and no headings, and rendered the title page as a one-word-per-cell table.
+
+`python3 scripts/backfill_docling.py --status` inventories the archive; without `--status` the same
+script re-runs every folder that is not adequate — the 2026-11-08 repair brought the 235 PDFs
+stored before this rule up to the same shape. Adequate means `<stem>.md` exists, `index.json` names
+the same PDF and its `sha256` matches the bytes, `extractor.page_range` is `all`, and every figure
+and table fragment it lists exists; a `--pages` run is a partial copy, not a stored one.
 
 `SOURCES.md` is the document you hand to someone with an empty machine: registry + ledger + the
 recipe in every row. `MANIFEST.tsv` is only the renderer's input — `scripts/render_sources.py`
@@ -242,6 +249,9 @@ bash scripts/links.sh
 # 3. every curated reading copy, into the leaf named in its batch line
 bash scripts/fetch_sources.sh                       # all of scripts/batches/*.txt
 bash scripts/fetch_sources.sh --batch scripts/batches/2026-11-01_harness-oct-wave.txt
+
+# 3b. structural copies for every fetched PDF (docling, GPU; resumable)
+python3 scripts/backfill_docling.py
 
 # 4. transcript pointers (the canonical .txt files stay in ~/Transcriptions)
 python3 scripts/link_transcripts.py --apply
