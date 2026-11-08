@@ -79,7 +79,7 @@ Below is where the bytes physically sit.
 | URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 265 |
 | downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 265 |
 | extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 236 |
-| structure (optional) | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, regenerable | on demand |
+| structure | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, written for every stored PDF, regenerable | every stored PDF |
 | leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
 | transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 49 pointers |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
@@ -108,11 +108,12 @@ inside a skill `.gitignore` marks machine-local (`SKILLS/yt-whisper-skill/script
 that skill is a symlink to another checkout, so the file cannot exist on a CI runner — absence is
 counted in `recipe_paths_absent`, not failed. A misspelled skill name still fails.
 
-### When text is not enough
+### Every stored PDF gets a structural copy
 
-`pdftotext` is the default reading copy: fast and exact for prose, but it loses tables,
-figures and equations. `python3 scripts/pdf_to_md.py <source folder> [--pages 1-6]
-[--formulas]` runs docling and writes, next to the PDF:
+The `pdftotext` companion is the prose reading copy, but it loses tables, figures and equations.
+The docling structural copy is therefore part of the storage step, not an optional extra
+(rules §4.3). `python3 scripts/pdf_to_md.py <source folder> [--pages 1-6] [--formulas]` runs
+docling and writes, next to the PDF:
 
 - `<stem>.md` — headings, paragraphs and real Markdown tables, figures referenced;
 - `images/pNNN_KK.png` — every figure, named by page;
@@ -256,11 +257,20 @@ python3 scripts/render_indices.py
 bash scripts/check_skills.sh && python3 scripts/check_links.py && python3 scripts/check_sources.py
 ```
 
-To add a source: append one line to a batch file (`<arxiv-id> <slug> <leaf>` or
-`web <slug> <url> <leaf>`), run step 3, then add the `S-…` row and re-run step 6. Never download by
-hand — a source with no batch line cannot be rebuilt. `fetch_sources.sh` strips a stray CR from every
-batch line and warns, so a Windows-saved batch cannot create a `<Leaf>\r` directory; still fix the
-warning with `sed -i 's/\r$//'` (check `file scripts/batches/<f>`). Web snapshots are dated by their fetch day;
+To add a source — the official storage workflow, rules §4.3:
+
+1. append one line to a batch file (`<arxiv-id> <slug> <leaf>` or `web <slug> <url> <leaf>`);
+2. `bash scripts/fetch_sources.sh --batch scripts/batches/<file>.txt` (step 3 above);
+3. `python3 scripts/pdf_to_md.py data/<domain>/<leaf>/sources/urls/<stem>` — the whole document,
+   never a bare PDF: `index.json`, `images/` and `tables/` are what make retrieval cheap;
+4. add the `S-…` row to `SOURCES.md` (`used by: stored <date> (not yet cited)` until a report
+   cites it), then `python3 scripts/render_indices.py && python3 scripts/render_sources.py`.
+
+The leaf `_INDEX.tsv` and `_SOURCES.md` list every source the leaf owns, cited or not, so a stored
+article is findable before any report uses it. Never download by hand — a source with no batch
+line cannot be rebuilt. `fetch_sources.sh` strips a stray CR from every batch line and warns, so a
+Windows-saved batch cannot create a `<Leaf>\r` directory; still fix the warning with
+`sed -i 's/\r$//'` (check `file scripts/batches/<f>`). Web snapshots are dated by their fetch day;
 set `DATE=YYYY-MM-DD` to recreate a historical filename. A batch `slug` must not repeat the
 arXiv id — the stem is `<slug>_<id>`, so the slug `scientist_world_2611.08478` creates a
 doubled folder and the fix is to write `scientist_world`.

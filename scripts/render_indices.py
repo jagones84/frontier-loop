@@ -136,6 +136,13 @@ def expected(leaf: str, reports: list[str], rows: dict[str, dict[str, object]],
             if key in rows:
                 keys.add(key)
                 cited.setdefault(key, []).append(os.path.basename(report))
+    # A source owned by this leaf is listed even before a report cites it, with `cited_by` empty:
+    # a stored paper no report has used yet must still be findable by grepping `_INDEX.tsv`.
+    # Registry-derived (no filesystem probe), so the file stays identical on a clone.
+    for key, row in rows.items():
+        paths = [p for p in row["paths"] if "/sources/urls/" in p]
+        if paths and leaf_of_source(paths[0]) == taxonomy(leaf):
+            keys.add(key)
 
     links: dict[str, str] = {}
     records: dict[str, str] = {}
