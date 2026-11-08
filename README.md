@@ -220,6 +220,9 @@ becomes the next anchor.
 | **A5 Implement** | change + raw measurement | protocol and raw result on disk |
 | **A6 Return** | closure note | surviving/refuted hypothesis named |
 
+The whole workflow - both tracks, every official file and the gates - is rendered in
+[WORKFLOW.md](WORKFLOW.md).
+
 The archive stores the sources, the report and the proposal **method** (twelve fields, an
 entropy ledger, a six-axis ranking, R0-R5 levels and a subject grammar for code, document,
 dataset, running system and docs site); the target owns the proposal **store**, its local
