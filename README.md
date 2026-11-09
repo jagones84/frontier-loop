@@ -161,7 +161,8 @@ push.
 - **Every run ends with gates, a commit and a push**, and the commit hash goes to the operator.
 - **`bash scripts/selftest.sh`** exercises the corners the seven gates do not: the video packing path
   (`yt_archive.py --transcript`), the `yt` branch of `fetch_sources.sh`, `links.sh` idempotency, the
-  `closed` cycle status and the removed-transcript-tree failure. It writes only under `mktemp`.
+  `closed` cycle status and the removed-transcript-tree failure. It writes only under `mktemp`, and it
+  is local-only: it needs the `yt-whisper-skill` checkout, so CI does not run it.
 - **Machine-local and gitignored:** the WeKnora payload, `.trae/skills/`, the symlinked `SKILLS/*`
   and `SKILLS/external/`. Recreate with `scripts/links.sh` and `data/_kb/weknora/README.md`.
 - `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
