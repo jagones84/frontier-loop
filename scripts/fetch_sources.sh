@@ -137,7 +137,7 @@ run_batch() {
         if [ -z "$fourth" ]; then echo "FAIL yt $second: missing leaf"; continue; fi
         YT_ARCHIVE="${YT_ARCHIVE:-/home/jagones/Repositories/yt-whisper-skill/scripts/yt_archive.py}"
         if [ ! -f "$YT_ARCHIVE" ]; then echo "FAIL yt $second: yt_archive.py not found at $YT_ARCHIVE"; continue; fi
-        python3 "$YT_ARCHIVE" --root "$ROOT" --leaf "$fourth" --url "$third" --slug "$second"
+        python3 "$YT_ARCHIVE" --root "$ROOT" --leaf "$fourth" --url "$third" --slug "$second" --date "$DATE"
         ;;
       web)
         if [ -z "$fourth" ]; then echo "FAIL web $second: missing leaf"; continue; fi

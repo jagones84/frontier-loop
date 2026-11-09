@@ -33,7 +33,7 @@ def walk_markdown() -> list[str]:
             d
             for d in dirnames
             if d not in SKIP_DIRS
-            and d not in {"urls", "_kb", "_transcripts"}
+            and d not in {"urls", "_kb"}
             and not os.path.exists(os.path.join(dirpath, d, ".git"))
         ]
         for name in filenames:

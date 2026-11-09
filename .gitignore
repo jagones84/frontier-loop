@@ -26,11 +26,6 @@ Desktop.ini
 /data/_kb/weknora/ai-harness-code-rag/*
 !/data/_kb/weknora/ai-harness-code-rag/_INDEX.md
 
-# --- Machine-local pointer trees -------------------------------------------------
-# Symlinks to content owned elsewhere. A Windows `git add` would turn them into copies.
-/data/_transcripts/*
-# the pointer index is versioned: it is what makes SOURCES.md rebuildable on another machine
-!/data/_transcripts/_INDEX.tsv
 /.trae/skills/
 /SKILLS/arxiv
 /SKILLS/external
