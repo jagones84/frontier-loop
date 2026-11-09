@@ -50,6 +50,7 @@ STUBEOF
 chmod +x "$STUB"
 BATCH=$(mktemp --suffix=.txt)
 printf 'yt test_slug https://www.youtube.com/watch?v=dQw4w9WgXcQ AI/Test/Leaf\n' > "$BATCH"
+BEFORE=$(cd "$R" && git status --porcelain --untracked-files=no)
 OUT=$(cd "$R" && YT_ARCHIVE="$STUB" bash scripts/fetch_sources.sh --batch "$BATCH" 2>&1)
 WANT="--root $R --leaf AI/Test/Leaf --url https://www.youtube.com/watch?v=dQw4w9WgXcQ --slug test_slug"
 if printf '%s' "$OUT" | grep -q "STUB_ARGS $WANT"; then
@@ -58,10 +59,13 @@ else
   no "T2 yt branch: $(printf '%s' "$OUT" | grep 'STUB_ARGS' || echo none)"
 fi
 if printf '%s' "$OUT" | grep -q 'FAIL yt'; then no "T2 reported a yt failure"; else ok "T2 no yt failure reported"; fi
-if [ -n "$(cd "$R" && git status --porcelain --untracked-files=no)" ]; then
-  no "T2 left a tracked file modified"
+# Compare against the state before the run, so a pre-existing edit (or a test being written) does not
+# make this fail: the question is whether the batch replay touched a tracked file.
+AFTER=$(cd "$R" && git status --porcelain --untracked-files=no)
+if [ "$BEFORE" = "$AFTER" ]; then
+  ok "T2 replay touched no tracked file"
 else
-  ok "T2 left tracked files untouched"
+  no "T2 replay changed tracked files: $AFTER"
 fi
 rm -f "$STUB" "$BATCH"
 
