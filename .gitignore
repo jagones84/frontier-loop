@@ -55,7 +55,6 @@ __pycache__/
 /scripts/batches/
 
 # --- Reproducible payload ---------------------------------------------------------
-# --- Reproducible payload ---------------------------------------------------------
 # A source folder is `sources/urls/<stem>/` and the whole tree is machine-local payload:
 # `url.txt` is rendered from SOURCES.md, the bytes come back from scripts/batches/*.txt, and the
 # docling markdown/images/tables are regenerated on demand. What stays versioned is the registry

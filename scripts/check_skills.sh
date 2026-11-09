@@ -10,13 +10,12 @@ S=$A/SKILLS
 fail=0
 
 # A pointer skill is a symlink declared in .gitignore: it is machine-local, so its absence in a
-# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check. The
-# `external/` container holds the runtime procedures the anchored loop uses; it is ignored as a
-# whole, so its children count as pointers too.
+# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check. The pointer
+# has to be named, either directly or as a child of `external/`: a blanket `/SKILLS/external` entry
+# does NOT make every backticked word in a rule look like a skill.
 is_pointer() {
   grep -qx "/SKILLS/$1" "$A/.gitignore" 2>/dev/null \
-    || grep -qx "/SKILLS/external/$1" "$A/.gitignore" 2>/dev/null \
-    || grep -qx "/SKILLS/external" "$A/.gitignore" 2>/dev/null
+    || grep -qx "/SKILLS/external/$1" "$A/.gitignore" 2>/dev/null
 }
 
 check_one() {

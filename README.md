@@ -4,6 +4,8 @@ A research **procedure** plus the scripts it calls. Nothing else.
 
 - `SKILLS/research/` — the skill: `SKILL.md` is the entrypoint and the workflow; `references/` holds
   one file per stage, opened when that stage runs.
+- `SKILLS/agent-repo-workflow/` — the git-hygiene procedure the research skill calls at A0, A5 and A6
+  (where state ends, what belongs in a commit, the handoff).
 - `scripts/` — the tools the skill names, and nothing more.
 - `template/` — the archive shape you fill.
 - `config/archive.conf.example` — the one file that says where your archive lives.

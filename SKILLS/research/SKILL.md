@@ -82,7 +82,7 @@ Never create a report to look thorough.
 | A1 | `brainstorming` — diverge before converging |
 | A2 | `arxiv`, `tavily`, `perplexity`, `rss-feeds`, `reddit-reading` — discovery only |
 | A2 | `yt-whisper-skill` — a spoken source, transcribed in place and linked |
-| A2, A3 | `consulting-analysis` — consulting-grade synthesis, when the deliverable is a decision |
+| A2, A3 | `consulting-analysis` — consulting voice and prose standards only; its Phase 1 (framework, chapter skeleton) is A0/A1's job here, never run it |
 | A4→A5 | `writing-plans` — turn accepted rows into an executable plan |
 | A5 | `systematic-debugging`, `verification-before-completion` — reproduce, fix, prove |
 | target | the target's own procedure — it wins over this file at A4/A5 |
