@@ -1,5 +1,8 @@
 # Templates
 
+Filled examples of every generated archive file — report, run index, `_SOURCES.md`, `_INDEX.tsv`,
+`url.txt`, `index.json`, `MANIFEST.tsv`, `CYCLES.tsv` — may ship beside this procedure under
+`template/data-example/`; when they do, read them instead of reconstructing a format.
 
 **Proposal page header**
 

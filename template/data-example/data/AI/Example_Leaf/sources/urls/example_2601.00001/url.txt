@@ -1,0 +1,8 @@
+key: S-2026-01-15-001
+type: paper
+title: Example paper: what one stored source looks like
+canonical_url: https://arxiv.org/abs/2601.00001
+acquired_via: scripts/batches/2026-01-15_example.txt
+status: verified
+local: example_2601.00001.txt, example_2601.00001.md, example_2601.00001.pdf
+cited_by: 2026-01-15_example-topic.md

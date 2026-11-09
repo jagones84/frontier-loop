@@ -1,0 +1,2 @@
+Example paper — placeholder for the prose companion.
+In a real source folder this file is the text extracted from the PDF in full, not a summary.

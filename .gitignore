@@ -46,7 +46,6 @@ __pycache__/
 /data/
 /config/*
 !/config/archive.conf.example
-/USER_PROMPTS.md
 
 ## --- Local content ----------------------------------------------------------------
 # The skeleton, not somebody's research: the registry, the acquisition recipes and the optional

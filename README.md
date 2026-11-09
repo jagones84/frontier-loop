@@ -16,7 +16,7 @@ created locally and is gitignored.
 | `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage |
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
-| `template/` | the empty archive: registry header, one batch line per source type |
+| `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
 | `config/archive.conf.example` | the one file that says where your archive lives |
 
 The order of operations, the paths, the commands and the seven gates live in
@@ -53,7 +53,9 @@ config/archive.conf                         this machine's settings (copy of the
 ```
 
 `bash scripts/fetch_sources.sh` creates `data/` from the batches; the render scripts create every
-generated file from the registry.
+generated file from the registry. `template/data-example/` holds one filled example of each of them —
+report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFEST.tsv`,
+`CYCLES.tsv` — so nothing has to be guessed from a description.
 
 ## Scripts
 

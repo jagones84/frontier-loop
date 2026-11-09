@@ -1,6 +1,35 @@
-# SOURCES — the registry
+# SOURCES — source registry and dedupe ledger
 
-One row per source. Read it before any retrieval; the byte ledger at the end is generated.
+One row per **canonical** source. Read this file **before** any retrieval, and write the row
+**before** the report that cites it.
+
+- **Canonical identity:** a resolvable URL — a DOI, `https://arxiv.org/abs/<id>`, the owning official
+  page, or the YouTube watch URL of a transcript. A mirror, a blog summary or an aggregator is never
+  the identity of a claim.
+- **Rebuild from zero:** a row is complete only when `canonical url` resolves, `local copy` exists,
+  and `acquired via` names the batch file that recreates it. A row that cannot be re-fetched from
+  this file alone is a defect, not a shortcut.
 
 | key | type | source | canonical url | local copy | acquired via | used by | status |
 |---|---|---|---|---|---|---|---|
+
+One row looks like this — replace every placeholder, never paste it as-is:
+
+```text
+| S-2026-01-15-001 | paper | <exact title> | https://arxiv.org/abs/<id> | `<path>/<stem>.pdf` + `<path>/<stem>.txt` | scripts/batches/2026-01-15_<topic>.txt | stored 2026-01-15 | verified |
+```
+
+`type` is one of `paper`, `official leaderboard`, `official docs`, `web`, `video`, `dataset`.
+`status` is `verified` (read, numbers spot-checked), `cited-only` (no local copy yet) or `retired`.
+`used by` names `stored <date>` or the report that cites the source.
+
+<!-- BEGIN GENERATED: byte ledger (scripts/render_sources.py) -->
+## Byte ledger (generated — do not edit by hand)
+
+Every raw byte this archive holds, with the hash that proves it and the recipe that recreates it.
+Regenerate with `python3 scripts/render_sources.py`; the gate fails if this block is stale.
+
+| local path(s) | bytes | sha256 (16) | canonical url / source | fetched | recipe |
+|---|---|---|---|---|---|
+_0 entries_
+<!-- END GENERATED: byte ledger -->

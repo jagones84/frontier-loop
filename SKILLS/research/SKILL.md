@@ -142,6 +142,9 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v5).** A filled example of every generated file now ships with the skeleton
+  (`template/data-example/`), so no format has to be inferred from prose; `references/templates.md`
+  points at it conditionally, keeping the procedure portable.
 - **2026-11-10 (v4).** Renamed with the repository (`frontier-loop`) and de-duplicated: the seven
   gate commands and their comments now exist once, in `references/store-map.md` §5; `README.md` and
   the local rule point there. `template/tree.txt` and `template/README.md` were deleted — the tree and

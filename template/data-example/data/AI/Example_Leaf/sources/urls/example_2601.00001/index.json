@@ -1,0 +1,22 @@
+{
+  "source": "example_2601.00001.pdf",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "pages": 12,
+  "markdown": "example_2601.00001.md",
+  "prose": "example_2601.00001.txt",
+  "figures": [
+    {
+      "page": 3,
+      "path": "images/p003_01.png"
+    }
+  ],
+  "tables": [
+    {
+      "page": 5,
+      "rows": 6,
+      "cols": 4,
+      "path": "tables/p005_t01.md"
+    }
+  ],
+  "format": "archive-markdown/1"
+}
