@@ -152,8 +152,8 @@ whose URL cannot be established is stored as an artefact with no registry row. D
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
 (`.github/workflows/checks.yml`) runs the skills validator, the link validator, the source-registry
-validator, the byte ledger, the index check, the cycle-ledger check and the manifest check on every
-push.
+validator, the byte ledger, the index check, the cycle-ledger check, the manifest check and the
+`archive-markdown/1` structural-copy check on every push.
 
 - **Git writes run on the DGX**, never from Windows: a Windows `git add` resolves a symlink into a
   copy and would duplicate the `yt-whisper-skill` and `skills-autodist-skill` repositories inside
