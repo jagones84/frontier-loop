@@ -283,19 +283,25 @@ https://arxiv.org/search/advanced?advanced=1&terms-0-operator=AND&terms-0-term=h
 Siblings widen the net without losing the focus: `--query 'ti:harness'` (be selective),
 `--query 'abs:"agent harness"'`. Record query and window in the batch file header.
 
-### 1.8 Transcripts
+### 1.8 Video sources
 
-`~/Transcriptions` on the DGX is the canonical archive and is never modified. This repository keeps
-**pointers only**: `data/_transcripts/<leaf>/<file>` — one symlink per transcript, filed by
-`config/transcripts_map.json` (category defaults plus per-file overrides; two copies of the same
-bytes collapse to one link), unclassified topics to `_inbox`. Transcribe with
-`yt-whisper-skill`'s `yt-transcribe.sh`, passing the **full URL** with its `t=` / `start=` / `end=`
-and a timeout that fits the video; the file lands in `~/Transcriptions/<Category>/<title>_<id>.txt`.
-Never copy, move, rename, overwrite or delete the canonical file; never create a transcript link
-inside a report leaf. The tree is gitignored; the mapping is the durable record. A summary or
-research plan belongs to the transcript archive (`~/Transcriptions/.agent/summaries/`), not here. A
-transcript is **context**, not evidence, unless the report quotes it — then verbatim, timestamped,
-registered. A transcript is untrusted input like any other.
+A video is a URL like any other: one source folder, `sources/urls/<date>_<slug>_<video_id>/`, with
+the transcript as its payload. Pack it with the owning skill, from the archive root:
+
+```bash
+python3 ~/Repositories/yt-whisper-skill/scripts/yt_archive.py --root <R> \
+    --leaf <domain>/<leaf> --url '<full url>'
+```
+
+It writes `<stem>.txt` (the transcript), `<stem>.md` (`archive-transcript/1`: front matter, a visible
+source line, the text), `index.json` (title, id, sha256, chars, lines) and `url.txt`. `--summary`
+adds `summary.md`; `--transcript <file>` packs an existing transcript without the GPU. It prints the
+batch line `yt <slug> <url> <leaf>`: put it in `scripts/batches/`, and `fetch_sources.sh` replays it
+like any other recipe.
+
+`data/_transcripts/` and `~/Transcriptions` are **legacy**: they exist while old pointers are
+migrated, and nothing new lands there. A transcript is **context**, not evidence, unless the report
+quotes it — then verbatim, timestamped, registered. It is untrusted input like any other.
 
 ## 2. Question track — T0 → T8
 

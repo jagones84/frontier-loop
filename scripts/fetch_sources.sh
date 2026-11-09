@@ -10,6 +10,7 @@
 # Batch files live in scripts/batches/*.txt, one acquisition per line:
 #   <arxiv-id> <slug> <leaf>            -> https://arxiv.org/pdf/<arxiv-id>
 #   web <slug> <url> <leaf>             -> snapshot of an official page
+#   yt <slug> <url> <leaf>              -> video: transcript + archive-transcript/1 via yt-whisper-skill
 # `leaf` is the taxonomy path, e.g. AI/Harness/Memory_Context.
 # Lines starting with '#' are ignored.
 #
@@ -132,6 +133,12 @@ run_batch() {
   while read -r first second third fourth; do
     case "$first" in
       ""|"#"*) continue ;;
+      yt)
+        if [ -z "$fourth" ]; then echo "FAIL yt $second: missing leaf"; continue; fi
+        YT_ARCHIVE="${YT_ARCHIVE:-/home/jagones/Repositories/yt-whisper-skill/scripts/yt_archive.py}"
+        if [ ! -f "$YT_ARCHIVE" ]; then echo "FAIL yt $second: yt_archive.py not found at $YT_ARCHIVE"; continue; fi
+        python3 "$YT_ARCHIVE" --root "$ROOT" --leaf "$fourth" --url "$third" --slug "$second"
+        ;;
       web)
         if [ -z "$fourth" ]; then echo "FAIL web $second: missing leaf"; continue; fi
         fetch_web "$second" "$third" "$fourth" "scripts/batches/$(basename "$file")"

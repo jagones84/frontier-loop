@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link the YouTube transcript archive into the research tree — symlinks only, never copies.
+"""LEGACY: link the old ~/Transcriptions tree into data/_transcripts/ — symlinks only, never copies.
 
 **One** machine-local pointer tree, outside the argument folders:
 
