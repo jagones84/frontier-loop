@@ -199,7 +199,7 @@ A video is a URL like any other: one source folder, `sources/urls/<date>_<slug>_
 the transcript as its payload. Pack it with the owning skill, from the archive root:
 
 ```bash
-python3 ~/Repositories/yt-whisper-skill/scripts/yt_archive.py --root <R> \
+python3 "$YT_ARCHIVE" --root <R> \
     --leaf <domain>/<leaf> --url '<full url>'
 ```
 

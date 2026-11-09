@@ -20,6 +20,14 @@ passed = 0
 failed = 0
 
 
+def install(root: Path, *names: str) -> None:
+    """Copy a real script and the shared `lib/` into a temporary root."""
+    (root / "scripts").mkdir(parents=True, exist_ok=True)
+    for name in names:
+        shutil.copy(SCRIPTS / name, root / "scripts" / name)
+    shutil.copytree(SCRIPTS / "lib", root / "scripts" / "lib", dirs_exist_ok=True)
+
+
 def ok(name):
     global passed
     passed += 1
@@ -40,8 +48,7 @@ def run(root, script, *args):
 # --- T4: the cycle ledger can say `closed` ------------------------------------
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / "scripts").mkdir()
-    shutil.copy(SCRIPTS / "render_cycles.py", root / "scripts/render_cycles.py")
+    install(root, "render_cycles.py")
     reports = root / "data" / "A" / "B" / "reports"
     reports.mkdir(parents=True)
     report = reports / "2026-11-09_x.md"
@@ -77,8 +84,8 @@ REG_HEAD = ("# SOURCES\n\n| key | type | source | canonical url | local copy | a
             "used by | status |\n|---|---|---|---|---|---|---|---|\n")
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / "scripts" / "batches").mkdir(parents=True)
-    shutil.copy(SCRIPTS / "check_sources.py", root / "scripts/check_sources.py")
+    install(root, "check_sources.py")
+    (root / "scripts" / "batches").mkdir(parents=True, exist_ok=True)
     (root / "scripts" / "batches" / "b.txt").write_text("x\n", encoding="utf-8")
     (root / "data").mkdir()
     (root / "SOURCES.md").write_text(
@@ -94,8 +101,8 @@ with tempfile.TemporaryDirectory() as tmp:
 # --- T5b: an absent payload under sources/urls stays tolerated ----------------
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / "scripts" / "batches").mkdir(parents=True)
-    shutil.copy(SCRIPTS / "check_sources.py", root / "scripts/check_sources.py")
+    install(root, "check_sources.py")
+    (root / "scripts" / "batches").mkdir(parents=True, exist_ok=True)
     (root / "scripts" / "batches" / "b.txt").write_text("x\n", encoding="utf-8")
     (root / "data").mkdir()
     (root / "SOURCES.md").write_text(

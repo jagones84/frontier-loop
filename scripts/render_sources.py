@@ -17,7 +17,10 @@ import hashlib
 import os
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root  # noqa: E402
+
+ROOT = archive_root()
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 MANIFEST = os.path.join(ROOT, "data", "MANIFEST.tsv")
 WEKNORA = os.path.join(ROOT, "data", "_kb", "weknora")

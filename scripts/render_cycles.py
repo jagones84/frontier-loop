@@ -24,7 +24,10 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root  # noqa: E402
+
+ROOT = archive_root()
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(DATA, "CYCLES.tsv")
 HEADER = "date\treport\tanchor\ttarget\tproposal\tstatus\tclosure"
@@ -103,6 +106,7 @@ def write_cycles() -> int:
     if current() == text:
         print(f"PASS: CYCLES.tsv already current ({count} rows)")
         return 0
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(f"rendered: CYCLES.tsv ({count} rows)")

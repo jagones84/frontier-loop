@@ -16,7 +16,11 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root, repo_root  # noqa: E402
+
+ROOT = repo_root()
+ARCHIVE = archive_root()
 SKIP_DIRS = {".git", ".agent", "node_modules", ".venv", "__pycache__", "site-packages"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 LOCAL_ONLY = {"data", "config"}  # machine-local trees: absent by design in a clone
@@ -67,7 +71,7 @@ def check_markdown() -> None:
                 if "/sources/urls/" in absolute and os.path.basename(absolute) != "url.txt":
                     payload_absent += 1
                     continue
-                relative = os.path.relpath(absolute, ROOT)
+                relative = os.path.relpath(absolute, ARCHIVE)
                 if relative.split(os.sep)[0] in LOCAL_ONLY:
                     local_only_absent += 1
                     continue

@@ -6,7 +6,7 @@
 set -u
 A=$(cd "$(dirname "$0")/.." && pwd)
 S=$A/SKILLS
-UP=$A/../skills-autodist-skill/research
+. "$A/scripts/lib/config.sh"
 
 link() {
   src="$1"
@@ -22,29 +22,24 @@ link() {
   fi
 }
 
-for k in arxiv consulting-analysis perplexity reddit-reading rss-feeds tavily; do
-  link "$UP/$k" "$S/$k"
-done
-link "$A/../yt-whisper-skill" "$S/yt-whisper-skill"
-link "$A/scientist-world/skills/scientist-world" "$S/scientist-world"
-
-# The IDE discovers skills under .trae/skills/: mirror every skill this archive owns or links
-# there, so a Trae agent working inside this checkout sees one copy of each. Symlinks only.
-mkdir -p "$A/.trae/skills"
-for entry in "$S"/*; do
-  name=$(basename "$entry")
-  [ "$name" = "external" ] && continue
-  [ -e "$entry" ] || continue
-  link "$entry" "$A/.trae/skills/$name"
+# What to link is declared in config/archive.conf (`skill <name> <path>`), so a different
+# checkout links a different set without editing this script.
+skill_links | while read -r name path; do
+  [ -n "$name" ] && [ -n "$path" ] || continue
+  link "$(conf_path "$path")" "$S/$name"
 done
 
-# Runtime procedures used by the anchored loop. They are procedures, not archive sources; the
-# symlinks are machine-local and the .gitignore excludes the whole container.
-EXT="$A/../superpowers/skills"
-for k in brainstorming writing-plans systematic-debugging verification-before-completion; do
-  link "$EXT/$k" "$S/external/$k"
-done
-link "$A/../agent-skills/skills/source-driven-development" "$S/external/source-driven-development"
+# An IDE that only looks under .trae/skills/ needs one entry per skill. The container is
+# created only when the checkout already has one, so a plain clone stays plain.
+if [ -d "$A/.trae" ]; then
+  mkdir -p "$A/.trae/skills"
+  for entry in "$S"/*; do
+    name=$(basename "$entry")
+    [ "$name" = "external" ] && continue
+    [ -e "$entry" ] || continue
+    link "$entry" "$A/.trae/skills/$name"
+  done
+fi
 
 echo "--- state ---"
 ls -l "$A/SKILLS" | sed 's/^/  /'

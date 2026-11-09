@@ -25,7 +25,10 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root  # noqa: E402
+
+ROOT = archive_root()
 DATA = os.path.join(ROOT, "data")
 # No `\b` after the last digit: arXiv ids are quoted as `2610.40627v1`, and `7v` has no boundary.
 ID_RE = re.compile(r"(?<!\d)(\d{4}\.\d{4,5})(?!\d)")

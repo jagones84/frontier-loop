@@ -72,8 +72,8 @@ rm -f "$STUB" "$BATCH"
 # --- T3: links.sh is idempotent ------------------------------------------------
 OUT=$(cd "$R" && bash scripts/links.sh 2>&1)
 if printf '%s' "$OUT" | grep -q '^link '; then no "T3 second run created new links"; else ok "T3 second run created nothing new"; fi
-if [ -L "$R/.trae/skills/research" ] && [ -L "$R/.trae/skills/scientist-world" ]; then
-  ok "T3 .trae/skills holds the two owned skills"
+if [ -L "$R/.trae/skills/research" ]; then
+  ok "T3 .trae/skills mirrors the owned skill"
 else
   no "T3 .trae/skills incomplete"
 fi

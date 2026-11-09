@@ -13,7 +13,8 @@ layout section, and gitignored.
 
 | path | what it is |
 |---|---|
-| `scripts/` | acquisition, rendering, validation (table below) |
+| `scripts/` | acquisition, rendering, validation, plus `lib/` with the path resolution every script shares |
+| `config/archive.conf.example` | the one file that tells the tooling where the archive lives and what to link |
 | `SKILLS/research/` | the procedure: `SKILL.md` (entrypoint) + `references/`, one file per stage |
 | `SKILLS/agent-repo-workflow/` | git hygiene for an agent working in the tree |
 | `.github/workflows/checks.yml` | the seven gates on every push |
@@ -24,11 +25,30 @@ layout section, and gitignored.
 `bash`, `python3` (3.10+), `curl`. `pdftotext` produces the text companion of a PDF; `docling` is
 needed only for the optional `archive-markdown/1` structural copy.
 
+## Configuration
+
+One file, copied once and edited: nothing is hardcoded, every path is relative to this repository
+unless it starts with a slash.
+
+```bash
+cp config/archive.conf.example config/archive.conf
+```
+
+| key | meaning |
+|---|---|
+| `ARCHIVE_ROOT` | where `data/`, `SOURCES.md` and the generated files live. `.` (the default) = this repository; point it at another directory to keep the content elsewhere |
+| `YT_ARCHIVE` | the transcript packer used by the `yt` recipe line (optional; video sources need it) |
+| `skill <name> <path>` | a skill this checkout links into `SKILLS/` instead of owning; repeat per skill |
+
+`config/archive.conf` is gitignored. A script called without it works: the archive root defaults to
+the repository and no skill is linked.
+
 ## Quick start
 
 ```bash
 git clone https://github.com/jagones84/research-archive.git Reserach
 cd Reserach
+cp config/archive.conf.example config/archive.conf   # then edit ARCHIVE_ROOT if needed
 mkdir -p scripts/batches
 # write one recipe line per source in scripts/batches/<date>_<topic>.txt (format below)
 bash scripts/fetch_sources.sh      # only the batches that exist; idempotent and resumable
@@ -59,7 +79,11 @@ Reserach/
 ├── .gitignore                         the authoritative list of what is not published
 ├── .gitattributes                     `* -text`: no line-ending conversion
 ├── .github/workflows/checks.yml        the seven gates
+├── config/
+│   └── archive.conf.example           copy to config/archive.conf (gitignored) and edit
 ├── scripts/
+│   ├── lib/paths.py                   archive and repository root, in Python
+│   ├── lib/config.sh                  the same, in bash
 │   ├── fetch_sources.sh                the only way bytes enter an archive
 │   ├── render_indices.py               url.txt from the registry, leaf views, run indexes
 │   ├── render_sources.py               the byte ledger inside SOURCES.md
@@ -72,8 +96,7 @@ Reserach/
 │   ├── pdf_to_md.py                    docling structural copy of one PDF
 │   ├── backfill_docling.py             the same for every stored PDF, resumable
 │   ├── md_format.py                    normalise and check archive-markdown/1
-│   ├── links.sh                        skill symlinks (see Skills)
-│   ├── push.sh                         push with a token read from ~/.hermes/.env
+│   ├── links.sh                        skill symlinks, from the `skill` lines in the config
 │   ├── selftest.sh                     local-only checks the gates cannot run
 │   └── tests/                          fixtures for selftest.sh
 └── SKILLS/
@@ -84,22 +107,20 @@ Reserach/
 Local content — created by the operator, gitignored, listed so a clone knows what will appear:
 
 ```text
+config/archive.conf                    this machine's settings
 SOURCES.md                             the registry: one row per source + the byte ledger
 scripts/batches/<date>_<topic>.txt     acquisition recipes, one line per source
-scripts/weknora_export.py              optional exporter for an external knowledge base
 data/                                  the payload
 ├── <domain>/<leaf>/reports/           YYYY-MM-DD_<slug>.md + <slug>_index.md
 ├── <domain>/<leaf>/sources/urls/<stem>/   one folder per source: url.txt + the bytes
 ├── <domain>/<leaf>/sources/           _SOURCES.md, _INDEX.tsv (leaf views)
 ├── MANIFEST.tsv                       every stored byte, with its sha256
 └── CYCLES.tsv                         the anchored-cycle ledger
-config/                                mapping files used by optional exporters
 USER_PROMPTS.md                        the operator's own prompt record
 .agent/                                HANDOFF, cycles, plans, trash
 .trae/                                 the IDE agent's local configuration
 scientist-world/                       a nested repository with its own remote
-SKILLS/{arxiv,tavily,perplexity,rss-feeds,reddit-reading,consulting-analysis,yt-whisper-skill,scientist-world,external}
-                                       symlinks to the skills' owners
+SKILLS/<linked-skill>                  the symlinks `links.sh` creates from the config
 ```
 
 ## Adding a source
@@ -138,14 +159,12 @@ Generated files (`_SOURCES.md`, `_INDEX.tsv`, `MANIFEST.tsv`, `CYCLES.tsv`, the 
 |---|---|---|
 | `research` | `SKILLS/research/` | this repository — the procedure |
 | `agent-repo-workflow` | `SKILLS/agent-repo-workflow/` | this repository — git hygiene |
-| `arxiv`, `consulting-analysis`, `perplexity`, `reddit-reading`, `rss-feeds`, `tavily` | `SKILLS/<name>` (symlink) | `github.com/jagones84/skills-autodist-skill`, under `research/` |
-| `yt-whisper-skill` | `SKILLS/yt-whisper-skill` (symlink) | `github.com/jagones84/yt-whisper-skill` |
-| `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `source-driven-development` | `SKILLS/external/` (symlink) | the `superpowers` and `agent-skills` checkouts |
+| every other skill named in `config/archive.conf` | `SKILLS/<name>` (symlink) | the path on its `skill` line, resolved against this repository |
 
-Clone those repositories beside this one and run `bash scripts/links.sh`; it links each skill into
-`SKILLS/` and mirrors every skill into `.trae/skills/` for an IDE that only looks there. Nothing
-fails without them — `check_skills.sh` prints `WARN` — but the retrieval steps of the procedure name
-the discovery skills, and the video path needs `yt-whisper-skill`.
+`bash scripts/links.sh` reads the `skill <name> <path>` lines and links each one, so a different
+checkout links a different set without touching the script. `.gitignore` lists each link target: a
+missing pointer is a `WARN` in `check_skills.sh`, never a failure, and the archive runs without any of
+them except for discovery and video.
 
 ## The gates
 
@@ -153,7 +172,7 @@ the discovery skills, and the video path needs `yt-whisper-skill`.
 `render_indices.py --check`, `render_manifest.py --check`, `render_cycles.py --check`. Seven scripts,
 all printing `PASS`, also run in CI. `selftest.sh` is not a gate: it exercises the corners the gates
 cannot (video packing, the `yt` branch, `links.sh` idempotency, cycle closure) and needs the
-`yt-whisper-skill` checkout.
+transcript packer named in the config.
 
 ## License
 

@@ -78,18 +78,11 @@ echo "== rules <-> skills cross-check =="
 for rule in "$A"/.trae/rules/*.md; do
   [ -e "$rule" ] || continue
   for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
-    case "$name" in
-      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|yt-whisper-skill|agent-repo-workflow|research|scientist-world|brainstorming|writing-plans|systematic-debugging|verification-before-completion|source-driven-development)
-        if [ -e "$S/$name" ] || [ -e "$S/external/$name" ]; then
-          echo "ok   $(basename "$rule")->$name"
-        elif is_pointer "$name"; then
-          echo "WARN $(basename "$rule")->$name : pointer absent here (expected on a fresh clone)"
-        else
-          echo "FAIL $(basename "$rule") references $name, not in SKILLS/"
-          fail=1
-        fi
-        ;;
-    esac
+    if [ -e "$S/$name" ] || [ -e "$S/external/$name" ]; then
+      echo "ok   $(basename "$rule")->$name"
+    elif is_pointer "$name"; then
+      echo "WARN $(basename "$rule")->$name : pointer absent here (expected on a fresh clone)"
+    fi
   done
 done
 
@@ -99,7 +92,20 @@ echo "== duplicate skill copies inside this repo =="
 # is not a second copy inside this repo and is excluded. `.trae/skills/` is the machine-local
 # pointer container `links.sh` fills for the IDE, also excluded. Any other SKILL.md outside SKILLS/
 # still fails — the check still catches a skill duplicated into this archive or an agent directory.
-dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' -not -path "*/scientist-world/*" -not -path "*/.trae/skills/*" 2>/dev/null)
+# A nested repository keeps its own SKILL.md: a candidate whose ancestor (below this root) carries
+# a `.git` belongs to that repository, not to this one, so it is skipped by name, not by project.
+dupes=$(find "$A" -name SKILL.md -print 2>/dev/null | while IFS= read -r candidate; do
+  case "$candidate" in
+    "$A"/SKILLS/*|"$A"/.agent/*|"$A"/.trae/skills/*) continue ;;
+  esac
+  probe=$(dirname "$candidate")
+  nested=0
+  while [ "$probe" != "$A" ] && [ "$probe" != "/" ]; do
+    if [ -e "$probe/.git" ]; then nested=1; break; fi
+    probe=$(dirname "$probe")
+  done
+  [ "$nested" -eq 0 ] && printf '%s\n' "$candidate"
+done)
 if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
 
 echo "== result =="

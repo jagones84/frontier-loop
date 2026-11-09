@@ -54,7 +54,8 @@ __pycache__/
 # The published repository carries the machine (scripts, batches, procedure, registry), never the
 # research data. Everything below is created on the machine that runs the archive.
 /data/
-/config/
+/config/*
+!/config/archive.conf.example
 /USER_PROMPTS.md
 
 ## --- Local content ----------------------------------------------------------------

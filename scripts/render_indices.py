@@ -31,7 +31,10 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root  # noqa: E402
+
+ROOT = archive_root()
 DATA = os.path.join(ROOT, "data")
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 KEY = re.compile(r"S-\d{4}-\d{2}-\d{2}-\d{3}")

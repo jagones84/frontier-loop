@@ -21,7 +21,11 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root, repo_root  # noqa: E402
+
+ROOT = archive_root()
+REPO = repo_root()
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 DATA = os.path.join(ROOT, "data")
 KEY_RE = re.compile(r"S-\d{4}-\d{2}-\d{2}-\d{3}")
@@ -85,7 +89,7 @@ def cited_keys(text: str) -> set[str]:
 def machine_local_skills() -> set[str]:
     """Skill names `.gitignore` declares machine-local (symlinks to the checkout that owns them)."""
     try:
-        with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as fh:
+        with open(os.path.join(REPO, ".gitignore"), encoding="utf-8") as fh:
             return set(MACHINE_LOCAL_SKILL_RE.findall(fh.read()))
     except OSError:
         return set()

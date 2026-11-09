@@ -29,7 +29,10 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.paths import archive_root  # noqa: E402
+
+ROOT = archive_root()
 DATA = os.path.join(ROOT, "data")
 FORMAT = "archive-markdown/1"
 FORMULA_PLACEHOLDER = (
