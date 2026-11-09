@@ -1,0 +1,7 @@
+# One acquisition per line. `leaf` is the taxonomy path, e.g. AI/Harness/Memory_Context.
+# <arxiv-id> <slug> <leaf>
+2609.01234 example-paper AI/Harness/Memory_Context
+# web <slug> <url> <leaf>
+web example-page https://example.org/report AI/Harness/Memory_Context
+# yt <slug> <url> <leaf>
+yt example-talk https://www.youtube.com/watch?v=XXXXXXXXXXX AI/Harness/Memory_Context
