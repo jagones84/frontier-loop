@@ -35,7 +35,7 @@ search-engine snippet is a lead, never a source.
 
 **Video sources.** A video is a source folder like any other: `<stem>.txt` is the transcript,
 `<stem>.md` its `archive-transcript/1` copy, `index.json` the metadata, `url.txt` the watch URL.
-Packed by `yt_archive.py` (§1.8); never a second tree outside `data/`.
+Packed by `yt_archive.py` from the `yt-whisper-skill` checkout (§1.8); never a second tree outside `data/`.
 
 **The KB mirror may be a symlink farm.** In `data/_kb/weknora/ai-harness-research-wiki/` nine PDFs
 pointed into another project's papers folder; moving those bytes into a leaf dangles the mirror, so

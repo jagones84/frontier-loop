@@ -152,6 +152,47 @@ batch. There is no second tree: `~/Transcriptions` is gone and every transcript 
 whose URL cannot be established is stored as an artefact with no registry row. Details:
 [SKILL.md §1.8](SKILLS/research/SKILL.md).
 
+## Publishing this repository
+
+It is safe to publish **as it is**: 166 tracked files, no secrets, and every byte it describes is
+re-fetchable. Publishing is a decision about *whose* bytes they are, not about size.
+
+| what | tracked? | why |
+|---|---|---|
+| reports, `SOURCES.md` + its byte ledger, each leaf's `_SOURCES.md`/`_INDEX.tsv`, `MANIFEST.tsv`, `CYCLES.tsv` | **yes** | the archive's knowledge: the questions, the answers, and the hash of every byte |
+| `scripts/batches/*.txt` | **yes** | the recipe — one line per source, enough to rebuild it |
+| `scripts/`, `config/`, `SKILLS/research/`, `SKILLS/agent-repo-workflow/`, `README.md`, `.trae/` | **yes** | the tooling, the procedure and the local contract |
+| `sources/urls/` payload (PDFs, HTML, transcripts, images, tables) | no | third-party bytes, not ours to redistribute; `fetch_sources.sh` rebuilds them |
+| `.agent/` | no | agent state: handoff, cycles, plans, trash |
+| `.env` | no | credentials — `.env.template` is tracked, with empty values |
+| symlinked skills, `.trae/skills/`, `scientist-world/` | no | machine-local pointers; the nested project is a separate (private) repository |
+
+`USER_PROMPTS.md` is tracked and holds the operator's own words: keep it or drop it before publishing,
+it is the only file whose content is personal rather than technical.
+
+A **fresh clone is a working archive**: `git clone`, `bash scripts/fetch_sources.sh`,
+`python3 scripts/render_indices.py`, and the seven gates print `PASS` (`payload_paths_absent` counts
+what has not been fetched yet). No gate needs a credential — only `push.sh` and the discovery skills
+read `.env`.
+
+The symlinked skills are **optional** on a clone: `scripts/links.sh` prints `MISSING source` for the
+repositories that are not present, and `check_skills.sh` reports a `WARN`, not a failure. Only
+`scripts/selftest.sh` and the discovery skills need them.
+
+### Which skill is whose
+
+| skill | lives in | edit here? |
+|---|---|---|
+| `research` | `SKILLS/research/` | **yes** — owned by this repository |
+| `agent-repo-workflow` | `SKILLS/agent-repo-workflow/` | **yes** — owned by this repository |
+| `arxiv`, `consulting-analysis`, `perplexity`, `reddit-reading`, `rss-feeds`, `tavily` | `../skills-autodist-skill/research/<name>` | no — symlink to the owner |
+| `yt-whisper-skill` | `../yt-whisper-skill` | no — symlink to the owner |
+| `scientist-world` | `scientist-world/skills/scientist-world` (nested repo) | no — symlink to the owner |
+| `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `source-driven-development` | `SKILLS/external/` | no — machine-local symlinks, recreated by `scripts/links.sh` |
+
+No `data_template/` is needed: the leaf skeleton is already tracked (`<leaf>/sources/_SOURCES.md` and
+`_INDEX.tsv` carry the directory), so a clone shows every leaf, and `fetch_sources.sh` fills the payload.
+
 ## Repository
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
