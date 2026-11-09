@@ -20,7 +20,7 @@ Desktop.ini
 /.trae-html-share-packages/
 
 # The IDE agent's own configuration (rules, changelog, skill pointers). It describes this
-# checkout, not the archive: a clone needs none of it. `scripts/links.sh` recreates .trae/skills/.
+# checkout, not the archive: a clone needs none of it. The machine's link setup recreates .trae/skills/.
 /.trae/
 /SKILLS/arxiv
 /SKILLS/consulting-analysis
@@ -44,8 +44,6 @@ __pycache__/
 # The published repository carries the machine (scripts, batches, procedure, registry), never the
 # research data. Everything below is created on the machine that runs the archive.
 /data/
-/config/*
-!/config/archive.conf.example
 
 ## --- Local content ----------------------------------------------------------------
 # The skeleton, not somebody's research: the registry, the acquisition recipes and the optional

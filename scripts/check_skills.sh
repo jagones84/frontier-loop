@@ -10,9 +10,9 @@ S=$A/SKILLS
 fail=0
 
 # A pointer skill is a symlink declared in .gitignore: it is machine-local, so its absence in a
-# fresh clone is expected (scripts/links.sh recreates it) and must not fail the check. The pointer
-# has to be named, either directly or as a child of `external/`: a blanket `/SKILLS/external` entry
-# does NOT make every backticked word in a rule look like a skill.
+# fresh clone is expected (the machine's own setup recreates it) and must not fail the check. The
+# pointer has to be named, either directly or as a child of `external/`: a blanket
+# `/SKILLS/external` entry does NOT make every backticked word in a rule look like a skill.
 is_pointer() {
   grep -qx "/SKILLS/$1" "$A/.gitignore" 2>/dev/null \
     || grep -qx "/SKILLS/external/$1" "$A/.gitignore" 2>/dev/null
@@ -28,7 +28,7 @@ check_one() {
     return
   fi
   if [ ! -e "$entry" ]; then
-    echo "WARN $label : pointer not present (run scripts/links.sh)"
+    echo "WARN $label : pointer not present (machine-local symlink, recreated by your own setup)"
     return
   fi
   if [ ! -f "$entry/SKILL.md" ]; then
@@ -90,7 +90,7 @@ echo "== duplicate skill copies inside this repo =="
 # The nested scientist-world/ project is a repository of its own: its SKILL.md is the single
 # physical copy of that skill, reached from here through the SKILLS/scientist-world symlink, so it
 # is not a second copy inside this repo and is excluded. `.trae/skills/` is the machine-local
-# pointer container `links.sh` fills for the IDE, also excluded. Any other SKILL.md outside SKILLS/
+# pointer container the link setup fills for the IDE, also excluded. Any other SKILL.md outside SKILLS/
 # still fails — the check still catches a skill duplicated into this archive or an agent directory.
 # A nested repository keeps its own SKILL.md: a candidate whose ancestor (below this root) carries
 # a `.git` belongs to that repository, not to this one, so it is skipped by name, not by project.

@@ -134,8 +134,10 @@ run_batch() {
       ""|"#"*) continue ;;
       yt)
         if [ -z "$fourth" ]; then echo "FAIL yt $second: missing leaf"; continue; fi
-        YT_ARCHIVE="${YT_ARCHIVE:-$(conf_path YT_ARCHIVE)}"
-        if [ ! -f "$YT_ARCHIVE" ]; then echo "FAIL yt $second: yt_archive.py not found at $YT_ARCHIVE"; continue; fi
+        if [ -z "${YT_ARCHIVE:-}" ] || [ ! -f "$YT_ARCHIVE" ]; then
+          echo "FAIL yt $second: set YT_ARCHIVE to the path of yt_archive.py (video sources need it)"
+          continue
+        fi
         python3 "$YT_ARCHIVE" --root "$ROOT" --leaf "$fourth" --url "$third" --slug "$second" --date "$DATE"
         ;;
       web)

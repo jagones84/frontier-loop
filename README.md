@@ -17,7 +17,6 @@ created locally and is gitignored.
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
-| `config/archive.conf.example` | the one file that says where your archive lives |
 
 The order of operations, the paths, the commands and the seven gates live in
 [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) and
@@ -29,16 +28,15 @@ procedure.
 ```bash
 git clone https://github.com/jagones84/frontier-loop.git
 cd frontier-loop
-mkdir -p data scripts/batches config
+mkdir -p data scripts/batches
 cp template/SOURCES.md SOURCES.md
-cp config/archive.conf.example config/archive.conf   # ARCHIVE_ROOT=. keeps the archive here
-bash scripts/links.sh                                # optional: link the skills this machine has
 ```
 
-`config/archive.conf` is gitignored. It sets `ARCHIVE_ROOT` (where `data/` and `SOURCES.md` live) and
-one `skill <name> <path>` line per skill your agent may call — delete the lines for skills you do not
-have; `links.sh` skips them and says so. No credential is needed: the procedure uses none, and the
-discovery skills you link bring their own keys.
+No configuration file: **the repository is the archive**. `data/` and `SOURCES.md` live beside
+`scripts/`, so every script finds them from its own path. An archive kept elsewhere is selected with
+`ARCHIVE_ROOT=/some/path`; a video batch also needs `YT_ARCHIVE=<path to yt_archive.py>`. No
+credential is needed: the procedure uses none. The external skills it names (`arxiv`, `tavily`,
+`perplexity`, …) are optional and live in your agent's own skill directory.
 
 A batch is a file under `scripts/batches/`, one line per source; the three line shapes are in
 `template/batches/example.txt`, and `bash scripts/fetch_sources.sh --batch <file>` is the only way
@@ -54,7 +52,6 @@ data/<domain>/<leaf>/sources/               _SOURCES.md and _INDEX.tsv, rendered
 data/MANIFEST.tsv                           every stored byte, with its sha256, rendered
 data/CYCLES.tsv                             the anchored-cycle ledger, rendered
 scripts/batches/<date>_<topic>.txt          acquisition recipes, one line per source
-config/archive.conf                         this machine's settings (copy of the example)
 ```
 
 `bash scripts/fetch_sources.sh` creates `data/` from the batches; the render scripts create every
@@ -74,7 +71,6 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
-| `links.sh` | link the skills named in `config/archive.conf` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements
