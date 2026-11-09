@@ -31,13 +31,18 @@ git clone https://github.com/jagones84/frontier-loop.git
 cd frontier-loop
 mkdir -p data scripts/batches config
 cp template/SOURCES.md SOURCES.md
-cp template/batches/example.txt scripts/batches/$(date +%F)_first.txt
 cp config/archive.conf.example config/archive.conf   # ARCHIVE_ROOT=. keeps the archive here
+bash scripts/links.sh                                # optional: link the skills this machine has
 ```
 
 `config/archive.conf` is gitignored. It sets `ARCHIVE_ROOT` (where `data/` and `SOURCES.md` live) and
-one `skill <name> <path>` line per skill your agent may call. No credential is needed: the procedure
-uses none, and the discovery skills you link bring their own keys.
+one `skill <name> <path>` line per skill your agent may call — delete the lines for skills you do not
+have; `links.sh` skips them and says so. No credential is needed: the procedure uses none, and the
+discovery skills you link bring their own keys.
+
+A batch is a file under `scripts/batches/`, one line per source; the three line shapes are in
+`template/batches/example.txt`, and `bash scripts/fetch_sources.sh --batch <file>` is the only way
+bytes enter the archive.
 
 ## The archive it fills
 

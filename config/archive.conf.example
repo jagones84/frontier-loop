@@ -10,6 +10,7 @@ YT_ARCHIVE=../yt-whisper-skill/scripts/yt_archive.py
 
 # Skills this checkout links into SKILLS/ instead of owning. `links.sh` creates the symlinks;
 # `.gitignore` must list each target so the gate treats an absent one as expected.
+# One line per skill you actually have: delete the rest, `links.sh` skips a path that is not here.
 skill arxiv ../skills-autodist-skill/research/arxiv
 skill consulting-analysis ../skills-autodist-skill/research/consulting-analysis
 skill perplexity ../skills-autodist-skill/research/perplexity

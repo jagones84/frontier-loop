@@ -18,15 +18,23 @@ link() {
     ln -s "$src" "$dst"
     echo "link $dst -> $src"
   else
-    echo "MISSING source for $dst ($src)"
+    echo "skip $dst (not on this machine: $src) — point the 'skill' line in config/archive.conf at your own checkout"
   fi
+}
+
+# A `skill` path is relative to the repository root unless it starts with a slash.
+resolve() {
+  case $1 in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s/%s\n' "$A" "$1" ;;
+  esac
 }
 
 # What to link is declared in config/archive.conf (`skill <name> <path>`), so a different
 # checkout links a different set without editing this script.
 skill_links | while read -r name path; do
   [ -n "$name" ] && [ -n "$path" ] || continue
-  link "$(conf_path "$path")" "$S/$name"
+  link "$(resolve "$path")" "$S/$name"
 done
 
 # An IDE that only looks under .trae/skills/ needs one entry per skill. The container is

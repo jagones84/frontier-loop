@@ -135,13 +135,15 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
-| §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal |
+| §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the 75 questions, 16 of them `[MUST]` |
 | §8 | [`references/traps.md`](references/traps.md) | something behaves oddly |
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
 
 ## 4. Changelog
 
+- **2026-11-10 (v6).** The procedure now points at the shipped examples instead of relying on prose:
+  §3's `§7` row, `report.md` §6 and `storage.md` §1.6 name `template/data-example/`.
 - **2026-11-10 (v5).** A filled example of every generated file now ships with the skeleton
   (`template/data-example/`), so no format has to be inferred from prose; `references/templates.md`
   points at it conditionally, keeping the procedure portable.

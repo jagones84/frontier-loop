@@ -123,6 +123,10 @@ def main() -> int:
         for problem in problems:
             print(f"WARN {problem}")
         count = len(found)
+        if not os.path.exists(OUT) and not found:
+            # A fresh archive has `data/` but no anchored report yet: nothing to compare.
+            print("PASS: CYCLES.tsv skipped (no anchored report yet)")
+            return 0
         if current() == build(found):
             print(f"PASS: CYCLES.tsv is current ({count} rows)")
             return 0

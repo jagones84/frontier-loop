@@ -13,10 +13,18 @@ One row per **canonical** source. Read this file **before** any retrieval, and w
 | key | type | source | canonical url | local copy | acquired via | used by | status |
 |---|---|---|---|---|---|---|---|
 
-One row looks like this — replace every placeholder, never paste it as-is:
+One row looks like this — replace every placeholder, never paste it as-is (the leading `|` is what
+makes it a row, so this block deliberately has none):
 
 ```text
-| S-2026-01-15-001 | paper | <exact title> | https://arxiv.org/abs/<id> | `<path>/<stem>.pdf` + `<path>/<stem>.txt` | scripts/batches/2026-01-15_<topic>.txt | stored 2026-01-15 | verified |
+key           S-2026-01-15-001
+type          paper
+source        <exact title of the work>
+canonical url https://arxiv.org/abs/<id>
+local copy    `<path>/<stem>.pdf` + `<path>/<stem>.txt`
+acquired via  scripts/batches/2026-01-15_<topic>.txt
+used by       stored 2026-01-15
+status        verified
 ```
 
 `type` is one of `paper`, `official leaderboard`, `official docs`, `web`, `video`, `dataset`.
