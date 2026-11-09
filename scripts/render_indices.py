@@ -61,6 +61,21 @@ def stem_of(path: str) -> str:
     return os.path.basename(os.path.dirname(path))
 
 
+def portable(path: str) -> str:
+    """Repo-relative when the path is inside the research root, absolute otherwise.
+
+    A generated index must not embed the machine's root: the archive is published and a clone at
+    another path would carry a dead absolute path. A path that genuinely lives outside the root
+    stays absolute, because that is the honest answer.
+    """
+    absolute = os.path.abspath(path)
+    try:
+        inside = os.path.relpath(absolute, ROOT)
+    except ValueError:
+        return absolute
+    return absolute if inside.startswith("..") else inside.replace(os.sep, "/")
+
+
 def registry() -> dict[str, dict[str, object]]:
     rows: dict[str, dict[str, object]] = {}
     for line in read(REGISTRY).splitlines():
@@ -346,7 +361,7 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
         f"title: Retrieval and generated-file index — {slug}, {date}",
         f"date: {date}",
         f"topic: {taxonomy(os.path.dirname(os.path.dirname(reports[0])))}",
-        "question: Which files did this research run retrieve and generate, with their absolute paths?",
+        "question: Which files did this research run retrieve and generate, with their paths in the archive?",
         "type: audit",
         "sources: [" + ", ".join(sorted(keys)) + "]",
         "confidence: high (every path was checked on disk at generation time)",
@@ -355,12 +370,12 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
         "",
         "# Retrieval and generated-file index",
         "",
-        "Base path `/home/jagones/Repositories/Reserach` is mounted on the Windows operator",
-        "machine as `Z:\\Repositories\\Reserach`; both refer to the same bytes.",
+        "Paths are relative to the research root; a file outside the root keeps an",
+        "absolute path.",
         "",
         "## Retrieved sources",
         "",
-        "| key | type | source | local files (absolute path, bytes) | canonical url |",
+        "| key | type | source | local files (path, bytes) | canonical url |",
         "|---|---|---|---|---|",
     ]
     for key in sorted(keys):
@@ -371,13 +386,13 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
         for path in row["paths"]:
             absolute = os.path.join(ROOT, path)
             size = f"{os.path.getsize(absolute):,}" if os.path.exists(absolute) else "MISSING"
-            files.append(f"`{absolute}` ({size})")
+            files.append(f"`{portable(absolute)}` ({size})")
         title = str(row["title"]).replace("|", "\\|")
         lines.append(
             f"| {key} | {row['type']} | {title} | {'<br>'.join(files)} | {row['url']} |"
         )
 
-    lines += ["", "## Generated files", "", "| file (absolute path) | bytes |", "|---|---|"]
+    lines += ["", "## Generated files", "", "| file (path) | bytes |", "|---|---|"]
     generated = [destination, *reports]
     for leaf in sorted({os.path.dirname(os.path.dirname(r)) for r in reports}):
         generated.append(os.path.join(leaf, "sources", "_SOURCES.md"))
@@ -387,7 +402,7 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
     generated.append(REGISTRY)
     for path in generated:
         size = f"{os.path.getsize(path):,}" if os.path.exists(path) else "MISSING"
-        lines.append(f"| `{os.path.abspath(path)}` | {size} |")
+        lines.append(f"| `{portable(os.path.abspath(path))}` | {size} |")
     lines.append("")
 
     with open(destination, "w", encoding="utf-8") as fh:

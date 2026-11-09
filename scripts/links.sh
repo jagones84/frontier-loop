@@ -25,7 +25,7 @@ link() {
 for k in arxiv consulting-analysis perplexity reddit-reading rss-feeds tavily; do
   link "$UP/$k" "$S/$k"
 done
-link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"
+link "$A/../yt-whisper-skill" "$S/yt-whisper-skill"
 link "$A/scientist-world/skills/scientist-world" "$S/scientist-world"
 
 # The IDE discovers skills under .trae/skills/: mirror every skill this archive owns or links

@@ -5,7 +5,7 @@
 #   bash scripts/tests/test_yt_pipeline.sh
 set -u
 R=$(cd "$(dirname "$0")/../.." && pwd)
-YT=/home/jagones/Repositories/yt-whisper-skill/scripts/yt_archive.py
+YT="${YT_ARCHIVE:-$R/../yt-whisper-skill/scripts/yt_archive.py}"
 pass=0
 fail=0
 ok() { echo "PASS $1"; pass=$((pass + 1)); }

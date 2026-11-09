@@ -22,11 +22,8 @@ set -u
 # (`DATE=2026-11-01 bash scripts/fetch_sources.sh --batch ...`) to recreate a
 # historical path exactly.
 DATE="${DATE:-$(date +%F)}"
-ROOT=""
-for d in /home/jagones/Repositories/Reserach /home/Repositories/Reserach; do
-  if [ -d "$d" ]; then ROOT="$d"; break; fi
-done
-if [ -z "$ROOT" ]; then echo "FATAL: archive root not found"; exit 1; fi
+ROOT="${ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+if [ ! -d "$ROOT/data" ]; then echo "FATAL: archive root not found ($ROOT)"; exit 1; fi
 
 DATA="$ROOT/data"
 BATCHES="$ROOT/scripts/batches"
@@ -135,7 +132,7 @@ run_batch() {
       ""|"#"*) continue ;;
       yt)
         if [ -z "$fourth" ]; then echo "FAIL yt $second: missing leaf"; continue; fi
-        YT_ARCHIVE="${YT_ARCHIVE:-/home/jagones/Repositories/yt-whisper-skill/scripts/yt_archive.py}"
+        YT_ARCHIVE="${YT_ARCHIVE:-$ROOT/../yt-whisper-skill/scripts/yt_archive.py}"
         if [ ! -f "$YT_ARCHIVE" ]; then echo "FAIL yt $second: yt_archive.py not found at $YT_ARCHIVE"; continue; fi
         python3 "$YT_ARCHIVE" --root "$ROOT" --leaf "$fourth" --url "$third" --slug "$second" --date "$DATE"
         ;;

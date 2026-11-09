@@ -7,7 +7,7 @@
 #   bash scripts/push.sh --tags     # also push tags
 set -u
 A=$(cd "$(dirname "$0")/.." && pwd)
-ENVF=${GITHUB_ENV_FILE:-/home/jagones/.hermes/.env}
+ENVF=${GITHUB_ENV_FILE:-$HOME/.hermes/.env}
 
 if ! git -C "$A" remote get-url origin >/dev/null 2>&1; then
   echo "FATAL: no origin remote"; exit 1

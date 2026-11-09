@@ -170,6 +170,11 @@ re-fetchable. Publishing is a decision about *whose* bytes they are, not about s
 `USER_PROMPTS.md` is tracked and holds the operator's own words: keep it or drop it before publishing,
 it is the only file whose content is personal rather than technical.
 
+Every generated file is **path-portable**: the 15 run indexes and the WeKnora mirror record
+archive-relative paths, and the scripts derive the archive root from their own location, so a clone
+at any path reads true. An absolute path survives only where it is honest — a target outside the
+archive, such as an anchor in another checkout.
+
 A **fresh clone is a working archive**: `git clone`, `bash scripts/fetch_sources.sh`,
 `python3 scripts/render_indices.py`, and the seven gates print `PASS` (`payload_paths_absent` counts
 what has not been fetched yet). No gate needs a credential — only `push.sh` and the discovery skills
@@ -221,7 +226,7 @@ bash scripts/links.sh                               # skill symlinks
 bash scripts/fetch_sources.sh                       # every batch → bytes, url.txt, MANIFEST
 python3 scripts/backfill_docling.py                 # structural copies (GPU, resumable)
 python3 scripts/weknora_export.py download --kb <kb-id> --dest data/_kb/weknora/<slug> \
-    --dedupe-roots /home/jagones/Repositories                        # opt-in
+    --dedupe-roots ~/Repositories                                   # opt-in
 python3 scripts/render_indices.py
 python3 scripts/render_sources.py
 python3 scripts/render_cycles.py
