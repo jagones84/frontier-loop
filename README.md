@@ -212,7 +212,7 @@ the leaves it fetches, with `_SOURCES.md` and `_INDEX.tsv` rendered from the reg
 
 ## Repository
 
-Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
+Branch `main`, remote `origin` = <https://github.com/jagones84/research-archive>. CI
 (`.github/workflows/checks.yml`) runs the skills validator, the link validator, the source-registry
 validator, the byte ledger, the index check, the cycle-ledger check, the manifest check and the
 `archive-markdown/1` structural-copy check on every push.
