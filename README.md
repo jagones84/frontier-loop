@@ -4,11 +4,14 @@ A source-grounded research archive. Every report is a dated Markdown file, every
 at a source registered in [`SOURCES.md`](SOURCES.md), and every quoted source has a readable copy
 next to the report that cites it.
 
-**The procedure is one file:** [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) — storage,
+**The procedure is one skill:** [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) is a short
+entrypoint that fixes the order of operations and routes to `SKILLS/research/references/` — storage,
 dedupe, the question track (T0→T8), the artifact cycle (A0→A6), the proposal contract, the report
-contract and the templates. The rules an agent must follow **inside this checkout** are in
-[`.trae/rules/project_rules.md`](.trae/rules/project_rules.md) (short: layout, non-negotiables,
-seven gates, traps). This README is the human map: where things live and how to rebuild the archive.
+contract, the templates and the battery, each opened only when its stage runs. The rules an agent
+must follow **inside this checkout** are in [`.trae/rules/project_rules.md`](.trae/rules/project_rules.md)
+(short: layout, non-negotiables, seven gates, traps); the skill itself stays portable and carries no
+agent- or checkout-specific fact. This README is the human map: where things live and how to rebuild
+the archive.
 
 ## Layout
 
@@ -31,7 +34,7 @@ Reserach/
 ├── scripts/                      tooling; scripts/batches/*.txt are the acquisition recipes
 ├── config/                       weknora_map.json
 ├── SKILLS/                       procedures (owned here or symlinked to their owner)
-│   ├── research/                 THE procedure (this archive's only owned procedure)
+│   ├── research/                 THE procedure: SKILL.md (entrypoint) + references/ (stage detail)
 │   ├── agent-repo-workflow/      git hygiene
 │   └── external/                 machine-local symlinks to runtime procedures (gitignored)
 ├── .trae/

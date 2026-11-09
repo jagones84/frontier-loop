@@ -1,0 +1,18 @@
+# Failure modes and traps
+
+
+| symptom | cause | fix |
+|---|---|---|
+| the portfolio is one idea in six costumes | ideation started from the first gap | run the six moves; add a transfer and a negative test |
+| the literature is empty | the question is too new, or the query is wrong | report the negative result; snowball from a neighbouring field; never invent prior work |
+| the report has no proposal | the cycle stopped at A3 | label it a landscape; do not sell it as a cycle |
+| the proposal has no locator in its class's grammar | the artifact was read too shallowly | return to A0; a subjectless proposal is a research question |
+| the result cannot be reproduced | protocol or environment missing | say so in the closure; fix the protocol before the next cycle |
+| the target's rules differ from the archive's | two contracts, one seam | the target wins for A4/A5; the archive wins for A0–A3; record the seam |
+| a source cannot be reached | paywall / 404 | record it in Gaps, exclude the claim, never substitute silently |
+| two sources disagree | different protocols or revisions | report both, name the difference, say which one this report relies on |
+| a sub-agent returns a claim with no URL | unverified memory | drop it or verify it yourself |
+| the run is cut short | time or quota | deliver the report as `partial` with the missing axes named |
+| a batch line was saved from Windows | CRLF in the leaf token | `fetch_sources.sh` strips it and warns; fix with `sed -i 's/\r$//'` |
+| an edit "succeeded" but the file did not change | dirty-write protection on a file changed on disk | re-check with `git status` / `md5sum`; if nothing moved, patch from the DGX |
+| a `.sh` file fails with exit 127 | CRLF | `core.autocrlf=false`, `* -text`, and normalise the bytes on the DGX |

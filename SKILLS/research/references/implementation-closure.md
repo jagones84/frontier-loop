@@ -1,0 +1,29 @@
+# Implementation and closure — A5 to A6
+
+
+Hand the target the **evidence package**: report path, source keys, baseline, success metric and
+acceptance protocol. The target's rules own the work; when the target is another project you do not
+edit its code. When the target is the archive itself, the acceptance proof is its gate list plus CI,
+and the change lands as one commit.
+
+Record model, harness, configuration, `n`, environment, cost and date beside the result. **Never run
+a benchmark or an eval unless the operator asks.** **A-G6:** the class's acceptance evidence (test
+output, the diff and its re-read, row/byte counts, the rendered check) and its protocol are on disk,
+and the target's plan or ledger row points at them.
+
+**A6 — closure note**, in the target's research workspace:
+
+```markdown
+# Closure — <cycle id or anchor>
+- Hypothesis: survived / refuted / partial
+- Change: <target commit/hash or the artifact's new version> — <what changed>
+- Measurement: <raw path> — <protocol, n, environment>
+- Effect: <the measured result, with its label>
+- Next anchor: <the implemented artifact, or the boundary exposed>
+- Reopen: <parked seed ids and their condition>
+```
+
+A local experiment gets no `S-…` row; reference it by path. `data/CYCLES.tsv` is rendered from the
+report front matter — never edited by hand. Update `HANDOFF.md` and the report's open questions in
+the same session. **A-G7:** the hypothesis verdict, the result path, the commit or the artifact's new
+version, and the next anchor are named; an oral-only result is not a closure.
