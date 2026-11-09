@@ -1,6 +1,6 @@
 ---
 name: research
-description: The archive's single research procedure. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. Covers storage, dedupe, the T0→T8 question track, the A0→A6 artifact cycle, the A4 proposal contract, the report contract and the templates. Use for any research, storing or proposal task, from this archive or from any other workspace that points at it.
+description: The archive's single research procedure. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. Covers storage, dedupe, the T0→T8 question track, the A0→A6 artifact cycle (A0→A1→operator gate→preflight research→A4), the A4 proposal contract, the report contract and the templates. Use for any research, storing or proposal task, from this archive or from any other workspace that points at it.
 ---
 
 # Research — one procedure, two tracks
@@ -9,6 +9,40 @@ This file is the whole procedure. [`project_rules.md`](../../.trae/rules/project
 the facts an agent **working inside this repository** must know (layout, commits, gates, traps).
 Where the two disagree, the rule wins for local facts and this file wins for the order of
 operations.
+
+## 0.0 Two doors, one order
+
+Every request enters through one of two doors. The door fixes the order; it never skips the stages
+behind it.
+
+| door | input | order |
+|---|---|---|
+| **question** | a topic, with no artifact to change | T0→T8 → report |
+| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → A1 → operator gate → **preflight research** (T0→T8) → A4 proposal → A5 → A6 |
+
+**Preflight is post-study, never pre-study.** With an artifact in hand, no source is fetched before
+A0 has anchored it and A1 has written a gap ledger with a locator per row. Searching first yields a
+generic literature review that cannot be applied to the target, because the search terms only become
+true after the artifact has been read.
+
+The preflight question set is produced at A1 and approved at the operator gate:
+
+- **per gap** — for each `MISSING` / `PARTIAL` row: what is the nearest prior work, and does it
+  already close the gap? (`DONE` stays out of the portfolio unless the closure is itself the defect)
+- **per practice** — what is the current best practice: papers (arXiv, venue proceedings), official
+  docs, source code, benchmarks, release notes, and practitioner material (conference talks, video
+  and YouTube transcripts)?
+- **against the change** — what contradicts it: negative results, regressions, deprecations, licence
+  and compatibility constraints?
+
+Source classes are not interchangeable: a paper carries a claim and a method, a talk or video
+carries context and practice, a repository carries behaviour, an issue carries intent. Store all of
+them the same way (§1); a video transcript is registered as the video's text companion, never as a
+source of its own.
+
+The artifact door always ends in a **formal proposal harmonised with the target** (A4): the target's
+own rules, layout, naming, dependencies and constraints decide the shape of the change. A proposal
+that would be equally valid for any other project is not yet harmonised.
 
 ## 0. Before anything
 
@@ -927,6 +961,11 @@ in `<T>`.
 
 ## 10. Changelog
 
+- **2026-11-09 (v3).** Intake made explicit in §0.0: two doors, one order. With an artifact the
+  order is A0 → A1 → operator gate → preflight research → A4, and preflight is post-study: no source
+  is fetched before the anchor and the located gap ledger exist. Source classes (papers, docs, code,
+  benchmarks, talks and video transcripts) are named, and the proposal must be harmonised with the
+  target rather than generic.
 - **2026-11-09 (v2).** One procedure, two tracks. This file absorbs the former
   `.trae/rules/anchored-research.md`, `.trae/rules/proposal-report.md`,
   `SKILLS/anchored-research/SKILL.md`, `SKILLS/ingest-arxiv-pdfs/SKILL.md` and the procedure half of
