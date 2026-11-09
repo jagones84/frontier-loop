@@ -1,6 +1,6 @@
 ---
 name: research
-description: The archive's single research procedure. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
+description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
 ---
 
 # Research — one procedure, two tracks
@@ -142,6 +142,10 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v4).** Renamed with the repository (`frontier-loop`) and de-duplicated: the seven
+  gate commands and their comments now exist once, in `references/store-map.md` §5; `README.md` and
+  the local rule point there. `template/tree.txt` and `template/README.md` were deleted — the tree and
+  the install steps live in `README.md` only.
 - **2026-11-09 (v3).** Split into an entrypoint plus `references/`, so an agent loads the order and
   the stage it needs instead of a thousand-line manual. The text moved by line range: nothing was
   rewritten, nothing was dropped. The agent-specific layer (how *this* checkout is committed, its

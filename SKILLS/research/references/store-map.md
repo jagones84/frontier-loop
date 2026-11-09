@@ -37,14 +37,14 @@ python3 scripts/pdf_to_md.py data/<leaf>/sources/urls/<stem>
 # 4. register the row by hand, then rebuild the generated views
 python3 scripts/render_indices.py
 python3 scripts/render_sources.py
-# 5. the seven gates — all must print PASS
-bash scripts/check_skills.sh
-python3 scripts/check_links.py
-python3 scripts/check_sources.py
-python3 scripts/render_sources.py --check
-python3 scripts/render_indices.py --check
-python3 scripts/render_manifest.py --check
-python3 scripts/render_cycles.py --check
+# 5. the seven gates — all must print PASS, run on the host that sees the symlinks
+bash scripts/check_skills.sh                 # skills well formed, one copy, rule->skill links resolve
+python3 scripts/check_links.py               # markdown links and symlinks resolve
+python3 scripts/check_sources.py             # every registry row has a local copy, every cited key exists
+python3 scripts/render_sources.py --check    # the byte ledger inside SOURCES.md is current
+python3 scripts/render_indices.py --check    # leaf views, url.txt and run indexes are current
+python3 scripts/render_manifest.py --check   # MANIFEST.tsv is a render of the folders
+python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 # 6. commit and push with your own credentials; never a token in .git/config
 git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
