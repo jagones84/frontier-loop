@@ -1,11 +1,11 @@
-# Agent working state — never versioned
-.agent/
+# Agent working state — never versioned. Anchored: a nested project keeps its own `.agent/`.
+/.agent/
 
 # Local backups of curated files
 *.bak-*
 *.bak
 
-# OS noise
+# OS and editor noise
 Thumbs.db
 Desktop.ini
 .DS_Store
@@ -15,6 +15,9 @@ Desktop.ini
 
 # Scratch downloads
 /data/tmp/
+
+# IDE share artifacts (regenerated on demand, never payload)
+/.trae-html-share-packages/
 
 # --- WeKnora collections ---------------------------------------------------------
 # Each collection directory holds a regenerable payload: mirrored files for a document KB,
@@ -26,10 +29,9 @@ Desktop.ini
 /data/_kb/weknora/ai-harness-code-rag/*
 !/data/_kb/weknora/ai-harness-code-rag/_INDEX.md
 
+# Machine-local skill pointers: `scripts/links.sh` recreates both containers.
 /.trae/skills/
 /SKILLS/arxiv
-/SKILLS/external
-/SKILLS/external/
 /SKILLS/consulting-analysis
 /SKILLS/perplexity
 /SKILLS/reddit-reading
@@ -38,10 +40,14 @@ Desktop.ini
 /SKILLS/yt-whisper-skill
 # a symlink into the nested scientist-world project (its owner is that repository, not this one)
 /SKILLS/scientist-world
+/SKILLS/external
 
-# Python bytecode
+# Python bytecode and tool caches
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.venv/
 
 # --- Reproducible payload ---------------------------------------------------------
 # A source folder is `sources/urls/<stem>/` and the whole tree is machine-local payload:
@@ -53,5 +59,6 @@ __pycache__/
 # --- Nested project: scientist-world ----------------------------------------------
 # One folder that lives inside the archive but is NOT part of this repository: it carries its own
 # `.git` and its own history, and the archive holds only the report about it. The protocol that
-# governs it is `.trae/rules/scientist-world.md`. Ignoring it here is what keeps gate 13 green.
+# governs it is `scientist-world/.trae/rules/scientist-world.md`. Ignoring it here is what keeps
+# the duplicate-skill check green.
 /scientist-world/
