@@ -50,6 +50,14 @@ __pycache__/
 .mypy_cache/
 .venv/
 
+## --- Machine-local data ------------------------------------------------------------
+# The published repository carries the machine (scripts, batches, procedure, registry), never the
+# research data. Everything below is created on the machine that runs the archive.
+/data/
+/config/
+/USER_PROMPTS.md
+
+## --- Reproducible payload ---------------------------------------------------------
 # --- Reproducible payload ---------------------------------------------------------
 # A source folder is `sources/urls/<stem>/` and the whole tree is machine-local payload:
 # `url.txt` is rendered from SOURCES.md, the bytes come back from scripts/batches/*.txt, and the

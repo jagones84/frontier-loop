@@ -19,6 +19,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SKIP_DIRS = {".git", ".agent", "node_modules", ".venv", "__pycache__", "site-packages"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+LOCAL_ONLY = {"data", "config"}  # machine-local trees: absent by design in a clone
 
 failures: list[str] = []
 
@@ -45,6 +46,7 @@ def walk_markdown() -> list[str]:
 def check_markdown() -> None:
     checked = 0
     payload_absent = 0
+    local_only_absent = 0
     for path in walk_markdown():
         try:
             with open(path, encoding="utf-8", errors="replace") as fh:
@@ -65,8 +67,15 @@ def check_markdown() -> None:
                 if "/sources/urls/" in absolute and os.path.basename(absolute) != "url.txt":
                     payload_absent += 1
                     continue
+                relative = os.path.relpath(absolute, ROOT)
+                if relative.split(os.sep)[0] in LOCAL_ONLY:
+                    local_only_absent += 1
+                    continue
                 failures.append(f"markdown: {os.path.relpath(path, ROOT)} -> {target}")
-    print(f"markdown_links_checked={checked} payload_links_absent={payload_absent}")
+    print(
+        f"markdown_links_checked={checked} payload_links_absent={payload_absent} "
+        f"local_only_absent={local_only_absent}"
+    )
 
 
 def check_symlinks() -> None:

@@ -110,6 +110,10 @@ def write_cycles() -> int:
 
 
 def main() -> int:
+    if not os.path.isdir(os.path.dirname(OUT)):
+        # `data/` is machine-local: a clone has no cycle ledger to compare until it renders one.
+        print("PASS: CYCLES.tsv skipped (no data/ on this clone)")
+        return 0
     if "--check" in sys.argv:
         found, problems = scan()
         for problem in problems:

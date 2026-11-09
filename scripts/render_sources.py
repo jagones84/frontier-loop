@@ -89,6 +89,11 @@ def build_block() -> str:
 
 def main() -> int:
     check = "--check" in sys.argv
+    if not os.path.isfile(MANIFEST):
+        # The payload is machine-local: without a manifest there is nothing to measure, and a
+        # clone must not fail because it has not fetched yet.
+        print("PASS: byte ledger skipped (no data/MANIFEST.tsv — the payload is machine-local)")
+        return 0
     with open(REGISTRY, encoding="utf-8") as fh:
         text = fh.read()
     block = build_block()
