@@ -20,7 +20,6 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 MANIFEST = os.path.join(ROOT, "data", "MANIFEST.tsv")
-TRANSCRIPTS = os.path.join(ROOT, "data", "_transcripts")
 WEKNORA = os.path.join(ROOT, "data", "_kb", "weknora")
 
 BEGIN = "<!-- BEGIN GENERATED: byte ledger (scripts/render_sources.py) -->"
@@ -66,38 +65,7 @@ def ledger_rows() -> list[str]:
                 recipe = "`scripts/batches/` → `fetch_sources.sh`"
                 rows.append(f"| {files} | {size} | `{sha}` | {url} | {fetched[:10]} | {recipe} |")
 
-    # 2. transcript pointers: read the versioned index when it exists, so the ledger is identical on
-    #    a machine that has not created the gitignored symlinks yet.
-    index = os.path.join(TRANSCRIPTS, "_INDEX.tsv")
-    if os.path.isfile(index):
-        with open(index, encoding="utf-8") as fh:
-            for line in fh:
-                if line.startswith("#") or not line.strip():
-                    continue
-                leaf, name, target = line.rstrip("\n").split("\t")
-                video = name.rsplit("_", 1)[-1].replace(".txt", "")
-                url = f"https://www.youtube.com/watch?v={video}" if len(video) == 11 else "—"
-                rows.append(
-                    f"| `data/_transcripts/{leaf}/{name}` → `{target}` | 0 (symlink) | — | "
-                    f"{url} | — | `scripts/link_transcripts.py` (leaf `{leaf}`) |"
-                )
-    elif os.path.isdir(TRANSCRIPTS):
-        for base, _dirs, files in os.walk(TRANSCRIPTS):
-            for name in sorted(files):
-                full = os.path.join(base, name)
-                if not os.path.islink(full):
-                    continue
-                rel = os.path.relpath(full, ROOT)
-                target = os.readlink(full)
-                leaf = os.path.relpath(os.path.dirname(full), TRANSCRIPTS)
-                video = name.rsplit("_", 1)[-1].replace(".txt", "")
-                url = f"https://www.youtube.com/watch?v={video}" if len(video) == 11 else "—"
-                rows.append(
-                    f"| `{rel}` → `{target}` | 0 (symlink) | — | {url} | — | "
-                    f"`scripts/link_transcripts.py` (leaf `{leaf}`) |"
-                )
-
-    # 3. knowledge-base mirrors: only the versioned index, the payload is gitignored
+    # 2. knowledge-base mirrors: only the versioned index, the payload is gitignored
     if os.path.isdir(WEKNORA):
         for base, _dirs, files in os.walk(WEKNORA):
             for name in sorted(files):

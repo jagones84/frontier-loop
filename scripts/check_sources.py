@@ -116,11 +116,10 @@ def main() -> int:
     duplicates = sorted({k for k in seen if seen.count(k) > 1})
     problems.extend(f"duplicate registry key: {k}" for k in duplicates)
 
-    # 2. every registered local copy exists
-    # `data/_transcripts/` is a machine-local pointer tree (gitignored by rule), so absence
+    # 2. every registered local copy exists.
+    # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence
     # on a fresh clone is expected; a *dangling* symlink is still a failure.
     checked_paths = 0
-    absent_pointers = 0
     absent_payload = 0
     absent_recipes = 0
     unowned = machine_local_skills()
@@ -149,7 +148,7 @@ def main() -> int:
                 problems.append(f"{key}: dangling symlink: {rel}")
                 continue
             if rel.startswith("data/_transcripts/"):
-                absent_pointers += 1
+                problems.append(f"{key}: local copy points at the removed transcript tree: {rel}")
                 continue
             if "/sources/urls/" in rel and os.path.basename(rel) != "url.txt":
                 absent_payload += 1
@@ -176,7 +175,7 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} key_citations={cited} pointer_paths_absent={absent_pointers} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
+    print(f"reports_scanned={reports} key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 
     if problems:
         print("== problems ==")

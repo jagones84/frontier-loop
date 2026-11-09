@@ -27,7 +27,16 @@ for k in arxiv consulting-analysis perplexity reddit-reading rss-feeds tavily; d
 done
 link /home/jagones/Repositories/yt-whisper-skill "$S/yt-whisper-skill"
 link "$A/scientist-world/skills/scientist-world" "$S/scientist-world"
-link "$A/SKILLS/ingest-arxiv-pdfs" "$A/.trae/skills/ingest-arxiv-pdfs"
+
+# The IDE discovers skills under .trae/skills/: mirror every skill this archive owns or links
+# there, so a Trae agent working inside this checkout sees one copy of each. Symlinks only.
+mkdir -p "$A/.trae/skills"
+for entry in "$S"/*; do
+  name=$(basename "$entry")
+  [ "$name" = "external" ] && continue
+  [ -e "$entry" ] || continue
+  link "$entry" "$A/.trae/skills/$name"
+done
 
 # Runtime procedures used by the anchored loop. They are procedures, not archive sources; the
 # symlinks are machine-local and the .gitignore excludes the whole container.

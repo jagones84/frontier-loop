@@ -99,7 +99,7 @@ cannot name the artifact, the stage did not happen.
 ```text
 <R>/data/<domain>/<leaf>/sources/urls/<stem>/url.txt          canonical URL + recipe (rendered)
 <R>/data/<domain>/<leaf>/sources/urls/<stem>/<stem>.pdf|.html  the bytes, downloaded name
-<R>/data/<domain>/<leaf>/sources/urls/<stem>/<stem>.txt        pdftotext -layout companion
+<R>/data/<domain>/<leaf>/sources/urls/<stem>/<stem>.txt        pdftotext -layout companion, or a video's transcript
 <R>/data/<domain>/<leaf>/sources/urls/<stem>/<stem>.md         docling structure, archive-markdown/1
 <R>/data/<domain>/<leaf>/sources/urls/<stem>/images/           figures, page-numbered
 <R>/data/<domain>/<leaf>/sources/urls/<stem>/tables/           table fragments, page-numbered
@@ -125,6 +125,10 @@ row that records the replacement; never an overwrite. A typo fix in a report is 
 
 **Web sources.** Snapshot the official page (HTML is fine), record URL and retrieval date. A
 search-engine snippet is a lead, never a source.
+
+**Video sources.** A video is a source folder like any other: `<stem>.txt` is the transcript,
+`<stem>.md` its `archive-transcript/1` copy, `index.json` the metadata, `url.txt` the watch URL.
+Packed by `yt_archive.py` (§1.8); never a second tree outside `data/`.
 
 **The KB mirror may be a symlink farm.** In `data/_kb/weknora/ai-harness-research-wiki/` nine PDFs
 pointed into another project's papers folder; moving those bytes into a leaf dangles the mirror, so
@@ -631,10 +635,12 @@ type: landscape | comparison | deep-dive | weekly-watch | audit
 sources: [S-YYYY-MM-DD-NNN, ...]        # a closed range is allowed
 confidence: high | medium | low | partial (+ one clause; never a compound such as medium-high)
 supersedes: <path or none>
-# anchored runs only — all three present, else omit all three
+# anchored runs — `anchor` and `target` always; `proposal` when one exists; `closure` once the
+# target closes the cycle
 anchor: <path to the anchor brief>
 target: <target project or path, or none>
 proposal: <path to the proposal page or round, or none>
+closure: <path to the closure note, or none>
 ---
 ```
 
@@ -877,9 +883,14 @@ sources, generated` (see any `*_index.md`). **Closure note** — the block in §
 | report index | `<R>/data/<leaf>/reports/<D>_<slug>_index.md` |
 | source folder | `<R>/data/<leaf>/sources/urls/<stem>/` |
 | registry row | `<R>/SOURCES.md` |
-| proposal page | `<T>/.agent/docs/proposals/<D>_<topic>.html` (append a round) |
+| proposal page | `<T>/.agent/docs/proposals/<D>_<topic>.md` (append a round; the extension follows the target's store) |
 | plan | `<T>/.agent/docs/plans/<D>_<slug>.md` |
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
+
+Cycle folders are numbered by **stage**, not by sequence: a stage that belongs to the target is
+simply absent, so a non-archive cycle holds `01-seeds.md`, `02-retrieval.md` and — when the archive
+keeps a copy — `05-closure.md`, with `00-anchor.md`, `03-proposal.md` and `04-implementation.md`
+living in `<T>`.
 
 Nothing durable lives under `.agent/` inside `<R>`: it is gitignored working state. Nothing
 generated is edited by hand.

@@ -2,9 +2,12 @@
 """Render `data/CYCLES.tsv` from the anchored reports' front matter.
 
 The archive-side half of the cycle ledger: one row per report that carries `anchor:` — date,
-report, anchor, target, proposal and status. It records what the archive handed to a target, not
-what the target later measured; the target owns the closure note. Rendered by `render_indices.py`
-after the report views, checked in CI, never edited by hand.
+report, anchor, target, proposal, status and closure. It records what the archive handed to a target
+and where that target closed it; the measurements stay in the target's own acceptance record.
+Rendered by `render_indices.py` after the report views, checked in CI, never edited by hand.
+
+`status` is derived, never typed: `closed` when the report names a `closure:` note, `proposed` when
+it names a proposal, `report-only` when the cycle stopped at the report (a landscape).
 
 Malformed handoffs are reported as warnings, not hidden: a `proposal:` without an `anchor:` would
 otherwise be invisible, and an anchored report without a `target:` would reach the ledger as `—`
@@ -24,7 +27,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(DATA, "CYCLES.tsv")
-HEADER = "date\treport\tanchor\ttarget\tproposal\tstatus"
+HEADER = "date\treport\tanchor\ttarget\tproposal\tstatus\tclosure"
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 
@@ -65,8 +68,12 @@ def scan() -> tuple[list[list[str]], list[str]]:
             if not target_value:
                 problems.append(f"{rel}: anchor without target")
             date = field(front, "date") or "1970-01-01"
-            status = "proposed" if proposal.lower() != "none" else "report-only"
-            found.append([date, rel, anchor, target, proposal, status])
+            closure = field(front, "closure") or "none"
+            if closure.lower() != "none":
+                status = "closed"
+            else:
+                status = "proposed" if proposal.lower() != "none" else "report-only"
+            found.append([date, rel, anchor, target, proposal, status, closure])
     found.sort(key=lambda row: (row[0], row[1]))
     return found, problems
 

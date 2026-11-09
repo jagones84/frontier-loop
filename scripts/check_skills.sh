@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate the SKILLS/ set. Exit 0 = every skill resolves, declares front-matter, and its
-# scripts parse. Run before a commit that touches SKILLS/, and in CI once a remote exists.
+# scripts parse. Run before a commit that touches SKILLS/, and in CI (.github/workflows/checks.yml).
 #
 #   bash scripts/check_skills.sh
 set -u
@@ -78,7 +78,7 @@ echo "== rules <-> skills cross-check =="
 for rule in "$A"/.trae/rules/*.md; do
   for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
     case "$name" in
-      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|ingest-arxiv-pdfs|yt-whisper-skill|agent-repo-workflow|research|anchored-research|brainstorming|writing-plans|systematic-debugging|verification-before-completion|source-driven-development)
+      arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|yt-whisper-skill|agent-repo-workflow|research|scientist-world|brainstorming|writing-plans|systematic-debugging|verification-before-completion|source-driven-development)
         if [ -e "$S/$name" ] || [ -e "$S/external/$name" ]; then
           echo "ok   $(basename "$rule")->$name"
         elif is_pointer "$name"; then
@@ -95,9 +95,10 @@ done
 echo "== duplicate skill copies inside this repo =="
 # The nested scientist-world/ project is a repository of its own: its SKILL.md is the single
 # physical copy of that skill, reached from here through the SKILLS/scientist-world symlink, so it
-# is not a second copy inside this repo and is excluded. Any other SKILL.md outside SKILLS/ still
-# fails — the check still catches a skill duplicated into this archive or an agent directory.
-dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' -not -path "*/scientist-world/*" 2>/dev/null)
+# is not a second copy inside this repo and is excluded. `.trae/skills/` is the machine-local
+# pointer container `links.sh` fills for the IDE, also excluded. Any other SKILL.md outside SKILLS/
+# still fails — the check still catches a skill duplicated into this archive or an agent directory.
+dupes=$(find "$A" -name SKILL.md -not -path '*/.git/*' -not -path "*/SKILLS/*" -not -path '*/.agent/*' -not -path "*/scientist-world/*" -not -path "*/.trae/skills/*" 2>/dev/null)
 if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
 
 echo "== result =="
