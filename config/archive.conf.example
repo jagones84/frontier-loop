@@ -2,7 +2,7 @@
 # `config/archive.conf` is gitignored: it describes one machine.
 # Every path is relative to this repository unless it starts with a slash.
 
-# Where data/, SOURCES.md and USER_PROMPTS.md live. "." = this repository.
+# Where data/ and SOURCES.md live. "." = this repository.
 ARCHIVE_ROOT=.
 
 # The transcript packer used by the `yt` recipe line (optional; video sources need it).

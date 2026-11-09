@@ -46,7 +46,7 @@ python3 scripts/render_indices.py --check
 python3 scripts/render_manifest.py --check
 python3 scripts/render_cycles.py --check
 # 6. commit and push with your own credentials; never a token in .git/config
-git add <the files you touched>; git commit -m "<one imperative line>"; bash scripts/push.sh
+git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
 
 **What "done" looks like:** the report exists at its path and every `sources:` key resolves; its

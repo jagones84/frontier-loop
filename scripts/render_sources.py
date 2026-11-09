@@ -23,7 +23,7 @@ from lib.paths import archive_root  # noqa: E402
 ROOT = archive_root()
 REGISTRY = os.path.join(ROOT, "SOURCES.md")
 MANIFEST = os.path.join(ROOT, "data", "MANIFEST.tsv")
-WEKNORA = os.path.join(ROOT, "data", "_kb", "weknora")
+KB = os.path.join(ROOT, "data", "_kb")
 
 BEGIN = "<!-- BEGIN GENERATED: byte ledger (scripts/render_sources.py) -->"
 END = "<!-- END GENERATED: byte ledger -->"
@@ -68,9 +68,9 @@ def ledger_rows() -> list[str]:
                 recipe = "`scripts/batches/` → `fetch_sources.sh`"
                 rows.append(f"| {files} | {size} | `{sha}` | {url} | {fetched[:10]} | {recipe} |")
 
-    # 2. knowledge-base mirrors: only the versioned index, the payload is gitignored
-    if os.path.isdir(WEKNORA):
-        for base, _dirs, files in os.walk(WEKNORA):
+    # 2. mirrored knowledge bases: only the index files, the payload is gitignored
+    if os.path.isdir(KB):
+        for base, _dirs, files in os.walk(KB):
             for name in sorted(files):
                 if not name.startswith("_INDEX"):
                     continue
@@ -78,8 +78,7 @@ def ledger_rows() -> list[str]:
                 rel = os.path.relpath(full, ROOT)
                 rows.append(
                     f"| `{rel}` | {os.path.getsize(full)} | `{short_hash(full)}` | "
-                    f"WeKnora KB `{os.path.basename(base)}` | — | "
-                    f"`scripts/weknora_export.py download` |"
+                    f"mirror `{os.path.basename(base)}` | — | manual |"
                 )
 
     return rows
