@@ -78,6 +78,9 @@ def portable(path: str) -> str:
 
 def registry() -> dict[str, dict[str, object]]:
     rows: dict[str, dict[str, object]] = {}
+    if not os.path.isfile(REGISTRY):
+        # The registry is content, not skeleton: a clone starts without one.
+        return rows
     for line in read(REGISTRY).splitlines():
         if not line.startswith("| S-"):
             continue

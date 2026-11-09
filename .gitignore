@@ -57,7 +57,14 @@ __pycache__/
 /config/
 /USER_PROMPTS.md
 
-## --- Reproducible payload ---------------------------------------------------------
+## --- Local content ----------------------------------------------------------------
+# The skeleton, not somebody's research: the registry, the acquisition recipes and the optional
+# knowledge-base exporter belong to the operator running the archive.
+/SOURCES.md
+/scripts/batches/
+/scripts/weknora_export.py
+
+# --- Reproducible payload ---------------------------------------------------------
 # --- Reproducible payload ---------------------------------------------------------
 # A source folder is `sources/urls/<stem>/` and the whole tree is machine-local payload:
 # `url.txt` is rendered from SOURCES.md, the bytes come back from scripts/batches/*.txt, and the

@@ -89,6 +89,9 @@ def build_block() -> str:
 
 def main() -> int:
     check = "--check" in sys.argv
+    if not os.path.isfile(REGISTRY):
+        print("PASS: byte ledger skipped (no SOURCES.md — the registry is local content)")
+        return 0
     if not os.path.isfile(MANIFEST):
         # The payload is machine-local: without a manifest there is nothing to measure, and a
         # clone must not fail because it has not fetched yet.

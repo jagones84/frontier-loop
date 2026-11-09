@@ -104,8 +104,9 @@ def machine_local_recipe(target: str, unowned: set[str]) -> bool:
 
 def main() -> int:
     if not os.path.isfile(REGISTRY):
-        print(f"FAIL: missing {REGISTRY}")
-        return 1
+        # The registry is content, not skeleton: a clone starts without one.
+        print("PASS: registry skipped (no SOURCES.md — the registry is local content)")
+        return 0
 
     rows = registry_rows()
     problems: list[str] = []
