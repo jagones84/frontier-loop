@@ -35,6 +35,10 @@ cycle.
 
 ## 2. A4, in detail — the one page, the rows, the decision
 
+The fields, the ranking and the mode threshold are defined in
+[`.trae/rules/proposal-report.md`](.trae/rules/proposal-report.md); this diagram is the flow it
+describes.
+
 ```mermaid
 flowchart TD
   IN["Rows from A3<br/>seeds that survived"] --> MODE{"Any row touches a gate,<br/>is irreversible, costs > 1 day,<br/>spends money, or rests on<br/>an unreproduced claim?"}
@@ -60,7 +64,8 @@ flowchart TD
 | file | what it owns | open it when |
 |---|---|---|
 | [`.trae/rules/project_rules.md`](.trae/rules/project_rules.md) | storage, dedupe, evidence, taxonomy, the report contract, quality gates 1–18, the T0→T8 track | always first; and every time you store, cite or publish a report |
-| [`.trae/rules/anchored-research.md`](.trae/rules/anchored-research.md) | the A0→A6 loop, the anchor brief, the seed portfolio, the A4 proposal contract (12 fields, 5 artifact classes, 6-axis ranking, R0–R5, full mode, rounds) | whenever the input is an artifact |
+| [`.trae/rules/anchored-research.md`](.trae/rules/anchored-research.md) | the A0→A6 loop, the anchor brief, the seed portfolio, the cycle gates, and what A4 adds to the proposal contract | whenever the input is an artifact |
+| [`.trae/rules/proposal-report.md`](.trae/rules/proposal-report.md) | the A4 contract for any target: target adapter, one page per topic and rounds, the twelve-field row, five subject grammars, six-axis ranking, R0–R5, standard/full mode, decision block, checks P1–P6 | before a proposal is written or accepted, anchored run or not |
 | [`.trae/rules/scientist-world.md`](.trae/rules/scientist-world.md) | the nested project's boundaries and states | only when the target is `scientist-world/` |
 | [`README.md`](README.md) | the short map, the rebuild-from-zero sequence, the sync question | first contact with the repo |
 | [`WORKFLOW.md`](WORKFLOW.md) | this file: the whole workflow, every official file, the diagrams | when you are unsure what to open next |
@@ -113,14 +118,14 @@ they are procedures, never sources, and never get an `S-…` row.
 | [`scripts/check_sources.py`](scripts/check_sources.py) | every registry row has a local copy, every cited key exists |
 | `render_manifest.py --check`, `render_indices.py --check`, `render_cycles.py --check` | the generated files are current |
 
-All six run in CI: [`.github/workflows/checks.yml`](.github/workflows/checks.yml).
+All seven run in CI: [`.github/workflows/checks.yml`](.github/workflows/checks.yml).
 
 ### Working state (gitignored, not history)
 
 | path | what it holds |
 |---|---|
 | `.agent/HANDOFF.md` | where the last session stopped, what is open, the traps |
-| `.agent/cycles/<date>_<slug>/` | one anchored run: `00-anchor.md`, `01-seeds.md`, `02-retrieval.md`, later the closure |
+| `.agent/cycles/<date>_<slug>/` | one anchored run: `00-anchor.md`, `01-seeds.md`, `02-retrieval.md`, and — only when this archive is the target — `03-proposal.md` and `05-closure.md` (the latter mirrors `<T>/.agent/docs/research/<D>_<slug>-closure.md`) |
 | `.agent/plans/` | dated plans that are not the target's own |
 | `.agent/trash/` | scratch only: patch scripts, fragments, diffs. Safe to delete |
 | `<target>/.agent/docs/research/*-anchor.md` | the anchor brief, when the target is another project |
@@ -132,11 +137,11 @@ All six run in CI: [`.github/workflows/checks.yml`](.github/workflows/checks.yml
 |---|---|---|
 | "answer this question" | `project_rules.md` §2 | `SKILLS/research/SKILL.md` |
 | "look at this codebase/document and find what is worth researching" | `anchored-research.md` §2 | `SKILLS/anchored-research/SKILL.md` §1 |
-| "turn these findings into changes" | `anchored-research.md` §6 | `SKILLS/anchored-research/SKILL.md` §5 (full mode if any row qualifies) |
+| "turn these findings into changes" | `proposal-report.md` | `SKILLS/anchored-research/SKILL.md` §5 (full mode if any row qualifies) |
 | "execute what was accepted" | the target's rules | `SKILLS/external/writing-plans`, then the target's own procedure |
 | "store this paper" | `project_rules.md` §4 | `scripts/fetch_sources.sh` → `scripts/pdf_to_md.py` → `SOURCES.md` row |
 | "did we already research this?" | `SOURCES.md` | `scripts/discover_arxiv.py` |
-| "is the archive consistent?" | `project_rules.md` §12 | the six check scripts, or CI |
+| "is the archive consistent?" | `project_rules.md` §12 | the check scripts, or CI |
 | "where did the last session stop?" | `.agent/HANDOFF.md` | `data/CYCLES.tsv` |
 
 ## 5. The gates, in one line each
@@ -148,7 +153,7 @@ All six run in CI: [`.github/workflows/checks.yml`](.github/workflows/checks.yml
 | A-G2 | A1 | 5–9 seeds, ≥3 gap classes, a falsifier each, the choice recorded (`operator:` or pending) |
 | A-G3 | A2 | corpus keyed, deduped, logged; coverage floor met or the gap named |
 | A-G4 | A3 | nearest prior work per surviving seed; negative section non-empty |
-| A-G5 | A4 | located subject per row, impact map, proof, evidence level, metric, rollback, plan path, recorded decision |
+| A-G5 | A4 | located subject per row, impact map, proof, evidence level, metric, rollback, plan path, recorded decision; checks P1–P6 of `proposal-report.md` §10 pass |
 | A-G6 | A5 | the class's acceptance evidence and its protocol are on disk, and the target's row points at them |
 | A-G7 | A6 | the closure names the verdict, the result path, the commit or the new version, and the next anchor |
 | 1–18 | always | `project_rules.md` §12 |
@@ -161,7 +166,7 @@ All six run in CI: [`.github/workflows/checks.yml`](.github/workflows/checks.yml
                                                   artifact → anchored-research §2
 3  run the stage's procedure                      SKILLS/…
 4  write the artifact the stage owes              brief · seeds · retrieval log · report · page
-5  run the six checks                             bash scripts/check_skills.sh; python3 scripts/check_*.py
+5  run the seven gates                            bash scripts/check_skills.sh; python3 scripts/check_*.py; the four render_* --check
 6  commit one change, then push                   git add <files>; git commit; bash scripts/push.sh
 7  update .agent/HANDOFF.md and data/CYCLES.tsv    (the handoff is the next session's first read)
 ```

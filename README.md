@@ -56,8 +56,10 @@ Reserach/
 │   ├── anchored-research/        the A0→A6 procedure and its templates
 │   └── external/                 machine-local symlinks to runtime procedures
 ├── config/                       weknora_map.json (harness → local checkout)
+├── WORKFLOW.md                   the map in one page: both tracks, every file, the gates
 ├── .trae/rules/project_rules.md  the rules an agent must follow
 ├── .trae/rules/anchored-research.md  artifact-first track: codebase/document → research → proposal
+├── .trae/rules/proposal-report.md    the A4 proposal contract, for any target
 ├── .trae/rules/scientist-world.md  the nested project's boundaries: where an agent may write
 ├── scientist-world/              NESTED PROJECT — own git, gitignored here; the environment factory
 └── .agent/                       agent state: HANDOFF.md, trash/ (gitignored)
@@ -83,20 +85,20 @@ whole archive: [`SOURCES.md`](SOURCES.md).** It holds the curated registry (one 
 as its last section, a generated **byte ledger** (path, size, sha256, URL, fetch date, recipe).
 Below is where the bytes physically sit.
 
-| layer | path | what it is | counted 2026-11-08 |
+| layer | path | what it is | measured 2026-11-09 |
 |---|---|---|---|
-| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 269 (+90 symlinks elsewhere) |
-| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 269 |
-| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 269 |
-| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | 240 |
+| source folders | `data/<domain>/<leaf>/sources/urls/<stem>/` | one folder per source, one physical copy | 292 (+ symlinks elsewhere) |
+| URL record | `…/urls/<stem>/url.txt` | key, type, title, canonical URL, recipe, status, cited by | 292 |
+| downloads | `…/urls/<stem>/<stem>.pdf\|.html` | the bytes that URL produced | 292 |
+| extractions | `…/urls/<stem>/<stem>.txt` | `pdftotext -layout` companions | one per stored PDF |
 | structure | `…/urls/<stem>/{<stem>.md,images/,tables/,index.json}` | docling tables/figures + inventory, written for every stored PDF, regenerable | every stored PDF |
-| leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 14 leaves |
+| leaf indexes | `…/sources/{_SOURCES.md,_INDEX.tsv}` | human table + machine table | 15 leaves |
 | transcripts | `data/_transcripts/<leaf>/<file>` | symlink into `~/Transcriptions` (machine-local) | 49 pointers |
 | KB mirror | `data/_kb/weknora/<kb>/` | index versioned, payload gitignored | 2 collections |
-| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` — rendered from the folders | 269 rows |
-| cycle ledger | `data/CYCLES.tsv` | generated: one row per anchored report (`anchor:`) | 0 (until the first anchored run) |
-| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 274 rows (+7 legacy leads) |
-| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 18 files |
+| byte manifest | `data/MANIFEST.tsv` | `arxiv_id, slug, pdf, bytes, sha256, source_url, fetched_at, leaf` — rendered from the folders | 292 rows |
+| cycle ledger | `data/CYCLES.tsv` | generated: one row per anchored report (`anchor:`) | 3 rows (all `proposed`) |
+| registry | `SOURCES.md` | `key, type, source, canonical url, local copy, acquired via, used by, status` | 303 rows (296 curated + 7 legacy leads) |
+| recipes | `scripts/batches/*.txt` | `<id> <slug> <leaf>` or `web <slug> <url> <leaf>` | 20 files |
 
 Those counts are a **measurement, not an invariant** — they rotted once (this table was four reports
 and ~70 sources out of date on 2026-11-07). Recompute them rather than trusting them, and correct
@@ -208,7 +210,9 @@ a folder, a transcript or an earlier report becomes an anchor brief with a gap l
 diversity-guarded seed portfolio, then a grounded report, then a proposal for one named target
 (any codebase, document set or running system; `longrun`, `scientist-world/` and this archive are
 examples), then an implementation measured under that target's rules, then a closure note that
-becomes the next anchor.
+becomes the next anchor. The proposal itself follows
+[`.trae/rules/proposal-report.md`](.trae/rules/proposal-report.md), which is a rule of its own
+because it applies to any target, anchored run or not.
 
 | stage | leaves | gate |
 |---|---|---|
@@ -216,7 +220,7 @@ becomes the next anchor.
 | **A1 Ideate** | 5-9 research seeds | diversity guard + a falsifier each |
 | **A2 Ground** | corpus + retrieval log | keyed, deduped, saturated or explicitly partial |
 | **A3 Synthesize** | anchored report + novelty ledger | nearest prior work per surviving seed |
-| **A4 Propose** | one proposal page: rows, ranking, decision, plan path | located subject in its class grammar + impact map + rollback + recorded decision |
+| **A4 Propose** | one proposal page: rows, ranking, decision, plan path | located subject in its class grammar + impact map + rollback + recorded decision, and checks P1–P6 of `proposal-report.md` |
 | **A5 Implement** | change + raw measurement | protocol and raw result on disk |
 | **A6 Return** | closure note | surviving/refuted hypothesis named |
 
@@ -233,7 +237,8 @@ A cycle that stops at the report is a **landscape**, not a proposal — label it
 
 Branch `main`, private remote `origin` = <https://github.com/jagones84/research-archive>. CI
 (`.github/workflows/checks.yml`) runs the skills validator, the link validator, the source-registry
-validator, the ledger check, the index check and the manifest check on every push.
+validator, the ledger check, the index check, the cycle-ledger check and the manifest check on every
+push.
 
 - **Git writes run on the DGX**, never from Windows:
   `ssh dgx "git -C /home/jagones/Repositories/Reserach status --short"`. A Windows `git add`
@@ -361,15 +366,17 @@ doubled folder and the fix is to write `scientist_world`.
 ## Documentation is a deliverable
 
 `README.md`, `.trae/rules/project_rules.md`, the companion rules (`anchored-research.md`,
-`scientist-world.md`) and every touched `SKILLS/*/SKILL.md` are **outputs of every research run**,
-updated from what the run actually taught. A lesson that stays only in `.agent/HANDOFF.md` is lost
-at the next context reset.
+`proposal-report.md`, `scientist-world.md`) and every touched `SKILLS/*/SKILL.md` are **outputs of
+every research run**, updated from what the run actually taught. A lesson that stays only in
+`.agent/HANDOFF.md` is lost at the next context reset.
 
 | file | owns | does not hold |
 |---|---|---|
 | `README.md` (this file) | the map: tree, every script and its command, rebuild-from-zero, this promise | the step-by-step research procedure |
+| `WORKFLOW.md` | the same map in one page, both tracks, what to open by task | policy |
 | `.trae/rules/project_rules.md` | the contract: T0→T8, gates, evidence and registry policy | command reference, file tree |
-| `.trae/rules/anchored-research.md` | the artifact-first track: A0→A6, anchor brief, seed portfolio, cycle gates | storage, dedupe and the report contract |
+| `.trae/rules/anchored-research.md` | the artifact-first track: A0→A6, anchor brief, seed portfolio, cycle gates | storage, dedupe, the report contract and the proposal fields |
+| `.trae/rules/proposal-report.md` | the A4 contract for any target: adapter, page and rounds, the twelve fields, subject grammars, ranking, R0–R5, full mode, decision block | the loop, storage, dedupe |
 | `SKILLS/anchored-research/SKILL.md` | the A0→A6 procedure, the templates and the stage checklists | policy, gate definitions and storage rules |
 | `SOURCES.md` | the registry: one rebuildable row per source | findings |
 | `.agent/HANDOFF.md` | state of the last run: done, failed, next | anything needed to *re-do* the work |

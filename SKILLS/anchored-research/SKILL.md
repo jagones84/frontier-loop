@@ -172,6 +172,10 @@ labelled; the next stage and the falsifier are named.
 
 ## 5. A4 — the proposal, for one target
 
+The contract is [`proposal-report.md`](../../.trae/rules/proposal-report.md): the twelve fields, the
+five subject grammars, the ranking, R0-R5, standard/full mode and the decision block are defined
+there and are not restated here. This section holds the **templates** that instantiate it.
+
 Name the target adapter before writing a single row:
 
 | adapter field | value |
@@ -495,8 +499,10 @@ old behaviour is a failing gate, not a note for next time.
 | byte ledger | `<R>/data/MANIFEST.tsv` — generated | `render_indices.py` |
 | cycles row | `<R>/data/CYCLES.tsv` — generated | `render_indices.py` |
 | proposal page | `<T>/.agent/docs/proposals/<D>_<topic>.html` (append a round; never a second page) | §5 |
+| proposal, when this archive is the target | `<R>/.agent/cycles/<D>_<slug>/03-proposal.md` — the same twelve fields, no target adapter to name | §5 |
 | plan | `<T>/.agent/docs/plans/<D>_<slug>.md` | after the decision |
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md` | §7 |
+| closure, when this archive is the target | `<R>/.agent/cycles/<D>_<slug>/05-closure.md` — same body as the closure note | §7 |
 
 Nothing durable lives under `.agent/`: it is gitignored working state. Nothing generated
 (`MANIFEST.tsv`, `CYCLES.tsv`, `_INDEX.tsv`, `_SOURCES.md`, the ledger half of `SOURCES.md`) is ever
@@ -561,10 +567,11 @@ python3 scripts/pdf_to_md.py data/<leaf>/sources/urls/<stem>
 python3 scripts/render_indices.py          # leaf indices + MANIFEST.tsv + CYCLES.tsv
 python3 scripts/render_sources.py          # the byte ledger inside SOURCES.md
 
-# 5. the six gates — all must print PASS before you commit
+# 5. the seven gates — all must print PASS before you commit
 bash scripts/check_skills.sh               # "PASS: SKILLS/ is consistent"
 python3 scripts/check_links.py             # "PASS: links and symlinks are consistent"
 python3 scripts/check_sources.py           # "PASS: registry, local copies and citations are consistent"
+python3 scripts/render_sources.py --check   # "PASS: SOURCES.md byte ledger is current"
 python3 scripts/render_indices.py --check  # "PASS: argument source views current"
 python3 scripts/render_manifest.py --check # "PASS: MANIFEST.tsv is current"
 python3 scripts/render_cycles.py --check   # "PASS: CYCLES.tsv is current"
@@ -582,7 +589,7 @@ bash scripts/push.sh
 - the index lists every retrieved source and every generated file;
 - `SOURCES.md` has one row per new source, with a local copy that exists;
 - `data/CYCLES.tsv` has a row for the report (it is written by the renderer, never by hand);
-- the six gates print PASS;
+- the seven gates print PASS;
 - `.agent/HANDOFF.md` says where the cycle ended;
 - nothing was written outside `<R>` except the brief, the proposal and the plan in `<T>`.
 
