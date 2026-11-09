@@ -27,10 +27,14 @@ def walk_markdown() -> list[str]:
     """Curated markdown only: the payload under sources/urls/ is third-party content."""
     found = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
+        # A nested checkout (scientist-world/, a symlinked skill that is its own repository) has its
+        # own links, written against its own root: this archive does not own them and cannot check them.
         dirnames[:] = [
             d
             for d in dirnames
-            if d not in SKIP_DIRS and d not in {"urls", "_kb", "_transcripts"}
+            if d not in SKIP_DIRS
+            and d not in {"urls", "_kb", "_transcripts"}
+            and not os.path.exists(os.path.join(dirpath, d, ".git"))
         ]
         for name in filenames:
             if name.endswith(".md"):
