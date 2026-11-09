@@ -7,11 +7,10 @@ next to the report that cites it.
 **The procedure is one skill:** [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) is a short
 entrypoint that fixes the order of operations and routes to `SKILLS/research/references/` — storage,
 dedupe, the question track (T0→T8), the artifact cycle (A0→A6), the proposal contract, the report
-contract, the templates and the battery, each opened only when its stage runs. The rules an agent
-must follow **inside this checkout** are in [`.trae/rules/project_rules.md`](.trae/rules/project_rules.md)
-(short: layout, non-negotiables, seven gates, traps); the skill itself stays portable and carries no
-agent- or checkout-specific fact. This README is the human map: where things live and how to rebuild
-the archive.
+contract, the templates and the battery, each opened only when its stage runs. The skill carries no
+agent- or checkout-specific fact: the local contract (layout, non-negotiables, seven gates, traps)
+lives in an IDE-agent file, `.trae/rules/project_rules.md`, which is kept in the checkout and **not
+published**. This README is the human map: where things live and how to rebuild the archive.
 
 ## Layout
 
@@ -37,10 +36,10 @@ Reserach/
 │   ├── research/                 THE procedure: SKILL.md (entrypoint) + references/ (stage detail)
 │   ├── agent-repo-workflow/      git hygiene
 │   └── external/                 machine-local symlinks to runtime procedures (gitignored)
-├── .trae/
-│   ├── CHANGELOG.md              the history of the rule file
+├── .trae/                        the IDE agent's configuration — local, gitignored, not published
 │   ├── rules/project_rules.md    local facts an agent must know
-│   └── skills/                   machine-local symlinks so the IDE sees SKILLS/ (gitignored)
+│   ├── CHANGELOG.md              the history of that rule file
+│   └── skills/                   symlinks so the IDE sees SKILLS/
 ├── scientist-world/              NESTED repo, gitignored here; its rules live inside it
 └── .agent/                       agent state: HANDOFF.md, cycles/, plans/, trash/ (gitignored)
 ```
@@ -161,11 +160,12 @@ re-fetchable. Publishing is a decision about *whose* bytes they are, not about s
 |---|---|---|
 | reports, `SOURCES.md` + its byte ledger, each leaf's `_SOURCES.md`/`_INDEX.tsv`, `MANIFEST.tsv`, `CYCLES.tsv` | **yes** | the archive's knowledge: the questions, the answers, and the hash of every byte |
 | `scripts/batches/*.txt` | **yes** | the recipe — one line per source, enough to rebuild it |
-| `scripts/`, `config/`, `SKILLS/research/`, `SKILLS/agent-repo-workflow/`, `README.md`, `.trae/` | **yes** | the tooling, the procedure and the local contract |
+| `scripts/`, `config/`, `SKILLS/research/`, `SKILLS/agent-repo-workflow/`, `README.md` | **yes** | the tooling and the procedure |
 | `sources/urls/` payload (PDFs, HTML, transcripts, images, tables) | no | third-party bytes, not ours to redistribute; `fetch_sources.sh` rebuilds them |
 | `.agent/` | no | agent state: handoff, cycles, plans, trash |
 | `.env` | no | credentials — `.env.template` is tracked, with empty values |
-| symlinked skills, `.trae/skills/`, `scientist-world/` | no | machine-local pointers; the nested project is a separate (private) repository |
+| `.trae/` | no | the IDE agent's local configuration (rules, changelog, skill pointers): it describes this checkout, not the archive |
+| symlinked skills, `scientist-world/` | no | machine-local pointers; the nested project is a separate (private) repository |
 
 `USER_PROMPTS.md` is tracked and holds the operator's own words: keep it or drop it before publishing,
 it is the only file whose content is personal rather than technical.
@@ -193,6 +193,13 @@ repositories that are not present, and `check_skills.sh` reports a `WARN`, not a
 | `arxiv`, `consulting-analysis`, `perplexity`, `reddit-reading`, `rss-feeds`, `tavily` | `../skills-autodist-skill/research/<name>` | no — symlink to the owner |
 | `yt-whisper-skill` | `../yt-whisper-skill` | no — symlink to the owner |
 | `scientist-world` | `scientist-world/skills/scientist-world` (nested repo) | no — symlink to the owner |
+
+The symlinked skills come from repositories of the same owner: `github.com/jagones84/skills-autodist-skill`
+(the six discovery skills under `research/`) and `github.com/jagones84/yt-whisper-skill`; `SKILLS/external/`
+comes from the `superpowers` and `agent-skills` checkouts. Clone them beside this repository and run
+`bash scripts/links.sh`. Nothing in the archive breaks without them — the seven gates print `WARN`,
+not a failure — but the retrieval steps of the procedure name the discovery skills, so a full run
+needs `skills-autodist-skill`, and video sources need `yt-whisper-skill`.
 | `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `source-driven-development` | `SKILLS/external/` | no — machine-local symlinks, recreated by `scripts/links.sh` |
 
 No `data_template/` is needed: the leaf skeleton is already tracked (`<leaf>/sources/_SOURCES.md` and
@@ -213,7 +220,7 @@ validator, the byte ledger, the index check, the cycle-ledger check, the manifes
   (`yt_archive.py --transcript`), the `yt` branch of `fetch_sources.sh`, `links.sh` idempotency, the
   `closed` cycle status and the removed-transcript-tree failure. It writes only under `mktemp`, and it
   is local-only: it needs the `yt-whisper-skill` checkout, so CI does not run it.
-- **Machine-local and gitignored:** the WeKnora payload, `.trae/skills/`, the symlinked `SKILLS/*`
+- **Machine-local and gitignored:** the WeKnora payload, `.trae/`, the symlinked `SKILLS/*`
   and `SKILLS/external/`, `.agent/`, `.trae-html-share-packages/`, the Python caches. Recreate the
   skill pointers with `scripts/links.sh`; the WeKnora payload with `data/_kb/weknora/README.md`.
 - `core.autocrlf=false` + `.gitattributes` (`* -text`): no line-ending conversion, ever.
@@ -241,8 +248,8 @@ python3 scripts/render_cycles.py --check
 | file | owns | never holds |
 |---|---|---|
 | `README.md` | this map: tree, scripts, rebuild | the procedure |
-| `.trae/rules/project_rules.md` | local facts, non-negotiables, seven gates, traps | the procedure, the templates, the history |
-| `.trae/CHANGELOG.md` | the history of the rules | anything an agent must read to act |
+| `.trae/rules/project_rules.md` (local, not published) | local facts, non-negotiables, seven gates, traps | the procedure, the templates, the history |
+| `.trae/CHANGELOG.md` (local, not published) | the history of the rules | anything an agent must read to act |
 | `SKILLS/research/SKILL.md` | **the whole procedure** | repo-local facts |
 | `SOURCES.md` | the registry: one rebuildable row per source | findings |
 | `.agent/HANDOFF.md` | state of the last run | anything needed to re-do the work |

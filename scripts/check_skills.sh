@@ -76,6 +76,7 @@ echo "== rules <-> skills cross-check =="
 # Every rule file is scanned, not only project_rules.md: a companion rule that names a skill must
 # resolve it too. The archive's rules are one contract split across files.
 for rule in "$A"/.trae/rules/*.md; do
+  [ -e "$rule" ] || continue
   for name in $(grep -oE '`[a-z0-9-]+`' "$rule" | tr -d '`' | sort -u); do
     case "$name" in
       arxiv|tavily|perplexity|rss-feeds|reddit-reading|consulting-analysis|yt-whisper-skill|agent-repo-workflow|research|scientist-world|brainstorming|writing-plans|systematic-debugging|verification-before-completion|source-driven-development)

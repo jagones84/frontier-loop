@@ -29,8 +29,9 @@ Desktop.ini
 /data/_kb/weknora/ai-harness-code-rag/*
 !/data/_kb/weknora/ai-harness-code-rag/_INDEX.md
 
-# Machine-local skill pointers: `scripts/links.sh` recreates both containers.
-/.trae/skills/
+# The IDE agent's own configuration (rules, changelog, skill pointers). It describes this
+# checkout, not the archive: a clone needs none of it. `scripts/links.sh` recreates .trae/skills/.
+/.trae/
 /SKILLS/arxiv
 /SKILLS/consulting-analysis
 /SKILLS/perplexity
