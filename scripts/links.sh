@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Recreate the machine-local symlinks this archive depends on (idempotent).
-# Transcript pointers are NOT created here: scripts/link_transcripts.py owns them.
+# Transcript pointers are NOT created here: scripts/link_transcripts.py maintains the quarantine.
 # They are gitignored on purpose: a symlink committed from Windows becomes a copy,
 # which would duplicate the external skill repositories.
 set -u

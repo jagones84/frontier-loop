@@ -299,9 +299,11 @@ adds `summary.md`; `--transcript <file>` packs an existing transcript without th
 batch line `yt <slug> <url> <leaf>`: put it in `scripts/batches/`, and `fetch_sources.sh` replays it
 like any other recipe.
 
-`data/_transcripts/` and `~/Transcriptions` are **legacy**: they exist while old pointers are
-migrated, and nothing new lands there. A transcript is **context**, not evidence, unless the report
-quotes it — then verbatim, timestamped, registered. It is untrusted input like any other.
+`~/Transcriptions` is not a destination: the videos that could become sources were migrated on
+2026-11-09. `data/_transcripts/` survives as a **quarantine** for the few files that cannot become
+sources — no URL in the header, or no leaf — maintained by `scripts/link_transcripts.py`; it never
+receives new material. A transcript is **context**, not evidence, unless the report quotes it — then
+verbatim, timestamped, registered. It is untrusted input like any other.
 
 ## 2. Question track — T0 → T8
 

@@ -108,19 +108,24 @@ def render() -> tuple[str, list[str], list[str]]:
         downloads = sorted(
             name for name in os.listdir(folder) if name.endswith((".pdf", ".html"))
         )
+        # A video source has no PDF or HTML: its payload is the transcript text.
+        is_video = False
+        if not downloads and os.path.isfile(os.path.join(folder, f"{stem}.txt")):
+            downloads = [f"{stem}.txt"]
+            is_video = True
         if len(downloads) != 1:
             problems.append(f"{leaf}/{stem}: {len(downloads)} downloads (expected 1)")
             continue
         download = os.path.join(folder, downloads[0])
         record = parse_record(folder)
-        arxiv = ARXIV_ID.search(stem)
+        arxiv = None if is_video else ARXIV_ID.search(stem)
         if arxiv:
             arxiv_id = arxiv.group(1)
             slug = stem[: arxiv.start()].rstrip("_")
             source_url = f"https://arxiv.org/pdf/{arxiv_id}"
         else:
-            arxiv_id = "web"
-            slug = WEB_PREFIX.sub("", stem)
+            arxiv_id = "video" if is_video else "web"
+            slug = stem if is_video else WEB_PREFIX.sub("", stem)
             source_url = record.get("canonical_url", "")
             if not source_url:
                 problems.append(f"{leaf}/{stem}: web snapshot without a canonical_url in url.txt")

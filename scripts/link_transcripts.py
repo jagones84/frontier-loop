@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""LEGACY: link the old ~/Transcriptions tree into data/_transcripts/ — symlinks only, never copies.
+"""QUARANTINE: link the few ~/Transcriptions files that cannot become sources (no URL or leaf)
+into data/_transcripts/ — symlinks only, never copies. Storage lives in sources/urls/ now.
 
 **One** machine-local pointer tree, outside the argument folders:
 
