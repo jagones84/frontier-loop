@@ -1,7 +1,8 @@
 {
-  "README.md": "244cc281e7b981a5eab6205717476ffd224301e13eaa532a13f16b599e368ed3",
+  "README.md": "2e5066d6236d82c87d3f5e32a12ff4daf6e80c20e3ce3c0e614676dc6bc74f25",
   "mini_agent/__init__.py": "6ebd5989a2e2e31e0babfd5023b44e8aaa6e33c311df6667b69a17b870bf0101",
-  "mini_agent/loop.py": "ac72fd680235ff822e9a6323314487341ad20a546762833ac3229bc055115027",
-  "mini_agent/tools.py": "6e2c5a599f3e58a02180745505f19c9626c5292412287f1c28b59ac9706fc37a",
-  "tests/test_tools.py": "d93780d245c45c7eb32502d5e799d50e1bfe90091a4f0eddb847e81040df67f6"
+  "mini_agent/loop.py": "d17bc467284a574d854f58cf74ba3ef49a0b63d0ae3a1e61c1ca497810ecfbb0",
+  "mini_agent/tools.py": "569a360df1e85ea84b7cae38e2b629cbf1e00ce1f00a99f9fd9137f5419b9539",
+  "tests/test_loop.py": "561d721a84f0e845a5fa043480afc5dfbf3dd3d337ba09b46584993c9fe0403d",
+  "tests/test_tools.py": "31418baa7d4959487b16b9d97faa386ceafacf4242488264d16940e23ab8f438"
 }

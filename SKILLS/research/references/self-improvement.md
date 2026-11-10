@@ -8,8 +8,8 @@ proposal the loop writes.
 
 - **A deterministic scorecard, frozen before the first change.** It measures the six families of
   §I.3; each check names the property it proves. Raw output is stored, not summarised. A check may be
-  corrected when it is wrong, and the correction is recorded with the old and the new result; no
-  check may be weakened to make a change pass.
+  corrected when it is wrong, and the correction is recorded with the old and the new result; no check
+  may be weakened to make a change pass.
 - **Three changes per iteration**: the product (the skill), the meta-procedure (how the next
   iteration finds and lands improvements), and the measurement (at least one new check the previous
   iteration could not make). Without the third, the loop is linear.
@@ -21,9 +21,8 @@ proposal the loop writes.
 `A0 measure → B0 class baseline → A1 seeds → operator gate → A2/A3 research and report → A4 rows →
 A5 change → A6 score, verdict, closure.`
 
-A0 reads the whole procedure, runs the scorecard and the skill's own gates, and records the baseline
-with locators. B0 asks what a skill of this class must do today; A2 stores sources like any other
-research; A5 changes the procedure and its gates in one commit.
+A0 reads the whole procedure, runs the scorecard and its gates, and records the baseline with locators;
+B0 asks what a skill of this class must do; A2 stores sources; A5 changes the procedure and its gates.
 
 ### I.3 What the scorecard must contain
 
@@ -36,10 +35,9 @@ research; A5 changes the procedure and its gates in one commit.
 | duplication | long lines and word shingles present in more than one file, against a stated budget |
 | use | a rehearsal: an agent that did not write the change produced an artefact, and a gate judged it |
 
-Metrics are reported beside the checks: procedure lines, question-door and artifact-door minimum
-read sets, duplicated long lines and duplicated 8-word shingles. A cost metric that grows without a
-contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_skill.py`; `--probes`
-adds the drift audit.
+Metrics are reported beside the checks: procedure lines, each door's minimum read set, duplicated long
+lines and 8-word shingles. A cost metric that grows without a contract gain is a finding, not a neutral
+fact. The instrument is `scripts/eval_skill.py`; `--probes` adds the drift audit.
 
 The scorecard also carries **cost ceilings**. A ceiling crossed is a finding: the next iteration
 compresses first, or raises it in a verdict that says why.
@@ -47,10 +45,9 @@ compresses first, or raises it in a verdict that says why.
 ### I.4 Non-regression and drift
 
 - Every check that passed before the change still passes; a regression parks the row.
-- **Replay the previous iteration's fixtures**: a removed reference, a broken `§`, a stale path,
-  CRLF, a fact duplicated into a second file must each fail the instrument, while a meaning-preserving
-  edit must not change the score. The drift audit answers the co-evolution trap — a skill that only
-  improves against the bank it co-evolved with is fragile after the next edit.
+- **Replay the previous iteration's fixtures**: a removed reference, a broken `§`, a stale path, CRLF or
+  a duplicated fact must each fail the instrument, while a meaning-preserving edit must not change the
+  score. The drift audit answers the co-evolution trap: a skill tuned to its own bank is fragile.
 
 ### I.5 Independence, claims, stopping
 
@@ -63,9 +60,8 @@ compresses first, or raises it in a verdict that says why.
 
 ### I.6 What an iteration leaves
 
-In the cycle folder: the files named in §9, plus `verdict-<i>.md` and the raw scorecard. In the
-repository: the change, its version, its changelog entry and the gates green. A closure without a raw
-scorecard and a verdict is not closed. Local state: one folder per artefact, no loose file; `trash/` disposable.
+In the cycle folder: the §9 files, `verdict-<i>.md` and the raw scorecard; in the repository: the
+change, its version, its changelog entry and green gates. Local state: one folder per artefact, no loose file.
 
 ### I.7 Systematicity — the ratchet
 
@@ -177,9 +173,10 @@ that fails when it is broken — or `judgement`, said out loud.
 | `procedure is the text` | `script:eval_skill.py` |
 | `gates before done` | `check:store_map_gates` |
 | `operator gate names a person` | `judgement` |
+| `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |
 
 `check:NAME` is a scorecard check, `gate:N` one of the seven in `store-map.md` §5, `script:FILE` a
-tool under `scripts/`, `judgement` a rule no command settles: the two rows above are the honest cost.
+tool under `scripts/`, `judgement` a rule no command settles: the three `judgement` rows are the cost.
 
 ### I.14 Use — the consumer run
 
@@ -201,3 +198,11 @@ an object in a sandbox, and gates 3–7 judge the result.
   is older than five iterations or a field is missing.
 - **What it buys:** a new gate enters only after a consumer artefact met it; a batch without a
   rehearsal may not claim above L2. An ambiguity is a defect even when the consumer ends green.
+
+### I.15 Debug, then publish
+
+A failing check is a measurement: reproduce it, state the hypothesis and its instrument, fix the
+smallest cause, re-run the same instrument; a fix that does not move the observation is a guess. The
+raw failure and the before/after go in the verdict, and a defect a consumer finds becomes a seed in
+`06-next.md`, never an edit that hides it. The published surface carries no personal state — no home
+path, hostname, username, email or key in a tracked file; local state resolves through `RESEARCH_STATE`, and a project's public URL is not personal state.

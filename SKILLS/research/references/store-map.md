@@ -22,7 +22,7 @@
 
 **Three roots, never one.** `<R>/.agent` is the research root's state (`HANDOFF.md`, `cycles/`);
 `<T>/.agent` the target's store (`docs/{research,proposals,plans}/`); `skill_tester_harness/` the tracked
-bench, raw runs in `<R>/.agent/tester_harness/runs/`. A consumer writes in its own roots, never here; no `.agent` in the skill folder.
+bench, raw runs in `<R>/.agent/tester_harness/runs/`. A consumer writes in its own roots, never here; no `.agent` in the skill folder. `RESEARCH_STATE` overrides the local state root (default `.agent`) for a checkout whose state lives elsewhere.
 
 `<R>` is fixed once per run, written in the anchor: the workspace's own archive when it holds `SOURCES.md` and `data/`, else the one that ships the skill — one registry, never two.
 

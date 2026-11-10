@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render a self-proposal page to a self-contained HTML file beside it.
 
-A self-proposal is the decision page of one loop iteration (`.agent/tester_harness/proposals/`). The
-Markdown page is canonical; this script writes `<stem>.html` — no external assets, no script, one
+A self-proposal is the decision page of one loop iteration. The local state root is `.agent` by
+default and `RESEARCH_STATE` overrides it; the pages live in `<state>/tester_harness/proposals/`.
+The Markdown page is canonical; this script writes `<stem>.html` — no external assets, no script, one
 file the operator can open — and `--check` proves the HTML is a render of the Markdown, never a
 hand-edited second copy.
 
@@ -15,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import html
+import os
 import re
 import sys
 from pathlib import Path
@@ -22,7 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
     ROOT = ROOT.parent
-PROPOSALS = ROOT / ".agent/tester_harness/proposals"
+STATE = Path(os.environ.get("RESEARCH_STATE", str(ROOT / ".agent")))
+PROPOSALS = STATE / "tester_harness/proposals"
 
 FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 STYLE = """

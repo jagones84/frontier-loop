@@ -4,6 +4,18 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v59).** I41 follow-up 4: the instrument and the bench stop assuming this checkout.
+  `eval_skill.py` and `render_proposal.py` resolve the local state root through `RESEARCH_STATE`
+  (default `.agent`); the dead `SKILLS/research/proposals` path, the old `.agent/rehearsal` record
+  path and the untracked `.agent/ci/checks.yml` in `check_links.py` are gone. `state_override` fails a
+  published script that hardcodes the state root; `no_personal_info` fails a tracked file with a home
+  path, email or key, each with a probe; `rule_coverage` accepts a comma-separated instrument list. The
+  `mini-agent` fixture names its tools in the system prompt, tells the model to read and follow a
+  named skill, adds `list_dir`, reports `stop_reason`, treats a tool error as an observation and stops
+  on non-object JSON — the minimum capability a consumer needs to run `SKILL.md`; `MAX_STEPS` defaults
+  to 24. A live probe read `SKILL.md` and `report.md` and wrote the eight sections in 6.4 s.
+  `self-improvement.md` §I.15 makes debugging the loop's active step and forbids personal state in the
+  published surface; the §I.13 table names the instruments. Checks 46, probes 29.
 - **2026-11-11 (v58).** I41 follow-up 3: the harness names its limits and its paths are checked.
   `skill_tester_harness/README.md` says the fixture has `read_file`, `write_file` and `shell`, no web
   search and no skill loader, and that the fixture is the artifact, not the consumer of the skill.

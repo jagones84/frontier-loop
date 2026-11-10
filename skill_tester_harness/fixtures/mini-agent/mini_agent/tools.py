@@ -1,6 +1,7 @@
-"""Three tools, dispatched by name. No approval gate, no sandbox."""
+"""Four tools, dispatched by name. No approval gate, no sandbox."""
 from __future__ import annotations
 
+import os
 import subprocess
 
 
@@ -15,12 +16,16 @@ def write_file(path: str, text: str) -> str:
     return "wrote %d bytes to %s" % (len(text), path)
 
 
+def list_dir(path: str = ".") -> str:
+    return "\n".join(sorted(os.listdir(path)))
+
+
 def shell(command: str) -> str:
     done = subprocess.run(command, shell=True, capture_output=True, text=True)
     return (done.stdout + done.stderr)[-4000:]
 
 
-TOOLS = {"read_file": read_file, "write_file": write_file, "shell": shell}
+TOOLS = {"read_file": read_file, "write_file": write_file, "list_dir": list_dir, "shell": shell}
 
 
 def dispatch(name: str, args: dict) -> str:
@@ -28,6 +33,8 @@ def dispatch(name: str, args: dict) -> str:
     if tool is None:
         return "unknown tool: %s" % name
     try:
-        return tool(**args)
+        return str(tool(**args))
     except TypeError as exc:
         return "bad arguments for %s: %s" % (name, exc)
+    except Exception as exc:  # a tool error is an observation, never a dead loop
+        return "tool error in %s: %s: %s" % (name, type(exc).__name__, exc)

@@ -72,10 +72,10 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_indices.py` | write `url.txt`, the leaf views and a run index |
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
-| `render_proposal.py` | render the local self-proposal history to HTML; `--check` proves it is generated, and an absent history is not a failure |
+| `render_proposal.py` | render the local self-proposal history to HTML; the state root is `RESEARCH_STATE` (default `.agent`), `--check` proves it is generated, and an absent history is not a failure |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
 | `check_proposal.py` | check an A4 page: decision line, twelve fields, exactly the 16 `[MUST]` ids |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and twenty-seven drift probes with `--probes` |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and twenty-nine drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements

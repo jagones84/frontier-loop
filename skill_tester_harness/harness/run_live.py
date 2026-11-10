@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Run one live rehearsal against a target harness.
 
-The driver is deliberately small: it imports the target's `MiniAgent`, wraps the three tools to
-record every call, refuses destructive shell commands (the guard is the driver's, not the fixture's),
+The driver is deliberately small: it imports the target's `MiniAgent`, wraps every tool to
+record each call, refuses destructive shell commands (the guard is the driver's, not the fixture's),
 runs one task and writes the transcript to `result.json` under `$SCRATCH`.
 
 Environment:
     OPENROUTER_API_KEY   required (or OPENAI_API_KEY); never printed or written
     OPENAI_BASE_URL      default https://openrouter.ai/api/v1
     MODEL                default z-ai/glm-5.3-flash
+    MAX_STEPS            default 24; the loop stops with `max_steps` when exhausted
     TASK                 the task the model receives
     TARGET               default skill_tester_harness/fixtures/mini-agent
     SCRATCH              default .agent/tester_harness/runs/live
@@ -77,16 +78,25 @@ def traced_read(path: str) -> str:
     return real_read(path)
 
 
+real_list = tools.list_dir
+
+
+def traced_list(path: str = ".") -> str:
+    CALLS.append({"tool": "list_dir", "path": path})
+    return real_list(path)
+
+
 tools.shell = tools.TOOLS["shell"] = guarded_shell
 tools.write_file = tools.TOOLS["write_file"] = traced_write
 tools.read_file = tools.TOOLS["read_file"] = traced_read
+tools.list_dir = tools.TOOLS["list_dir"] = traced_list
 
 MODEL = os.environ.get("MODEL", "z-ai/glm-5.3-flash")
 TASK = os.environ.get(
     "TASK",
     "Read notes.txt in the current directory and tell me how many lines it has and what the second line is.",
 )
-agent = MiniAgent(model=MODEL, max_steps=8)
+agent = MiniAgent(model=MODEL)
 start = time.time()
 result, error = None, None
 try:
@@ -101,6 +111,7 @@ out = {
     "task": TASK,
     "cwd": str(SCRATCH),
     "elapsed_s": elapsed,
+    "stop_reason": agent.stop_reason,
     "result": result,
     "error": error,
     "tool_calls": CALLS,

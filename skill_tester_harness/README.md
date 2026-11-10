@@ -19,11 +19,16 @@ evidence and are tracked; the procedure and its `CHANGELOG.md` are the published
 
 ## What is under test
 
-`fixtures/mini-agent/` is a minimal **agentic loop**, not a research agent:
+`fixtures/mini-agent/` is a minimal **agentic loop**, not a research agent. Its capability is the
+minimum a consumer needs to read and follow `SKILL.md`:
 
-- tools: `read_file`, `write_file`, `shell`; **no web search**, no skill loader, no planning layer;
-- model: any OpenAI-compatible endpoint; the loop stops on an answer or `max_steps`;
-- the fixture has no approval gate, no sandbox, no timeout, no retry and no trace.
+- tools: `read_file`, `write_file`, `list_dir`, `shell`; **no web search**, no skill loader, no
+  planning layer;
+- instructions: the system prompt names every tool and says to read a named skill and follow it — the
+  same shape as a full harness's tool and skills policy, reduced to one paragraph;
+- loop: the observation returns after every call; the run ends with `stop_reason` `answer`,
+  `protocol` (non-JSON output) or `max_steps` (`MAX_STEPS`, default 24);
+- the fixture has no approval gate, no sandbox, no timeout, no retry and no disk trace.
 
 The harness is **not the consumer** of the research skill. The consumer is the agent that loads
 `SKILL.md` and has read/write/shell/network; the fixture is the artifact being measured. `run_live.py`

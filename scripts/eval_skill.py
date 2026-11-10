@@ -16,6 +16,7 @@ meaning-preserving edit that must not change the score.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -29,7 +30,8 @@ while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
     ROOT = ROOT.parent
 SKILL = ROOT / "SKILLS/research/SKILL.md"
 REFS = ROOT / "SKILLS/research/references"
-PROPOSALS = ROOT / "SKILLS/research/proposals"
+STATE = Path(os.environ.get("RESEARCH_STATE", str(ROOT / ".agent")))
+HISTORY = STATE / "tester_harness/proposals"
 README = ROOT / "README.md"
 
 checks: list[tuple[str, bool, str]] = []
@@ -64,7 +66,7 @@ def _stale_rehearsal(tmp: Path) -> None:
     (folder / "2026-01-01_r1_probe.md").write_text(
         "---\ntitle: probe\niteration: I1\n---\n\n"
         "consumer: a fresh subagent\nobject: one stored source\n"
-        "sandbox: .agent/rehearsal/probe\nbrief: produce one report\n"
+        "sandbox: .agent/tester_harness/runs/probe\nbrief: produce one report\n"
         "artefacts: one report\ngate: gate 3 PASS\nambiguity: none\n")
 
 
@@ -81,7 +83,7 @@ def _prepare(tmp: Path) -> None:
         shutil.copytree(ROOT / name, tmp / name, symlinks=True)
     for name in ("README.md", "SCOPE.md", ".gitignore"):
         shutil.copy2(ROOT / name, tmp / name)
-    local = ROOT / ".agent/tester_harness/proposals"
+    local = HISTORY
     if local.is_dir():
         dest = tmp / ".agent/tester_harness/proposals"
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -90,8 +92,9 @@ def _prepare(tmp: Path) -> None:
 
 
 def _run(tmp: Path) -> tuple[dict[str, bool], int, int]:
+    env = dict(os.environ, RESEARCH_STATE=str(tmp / ".agent"))
     proc = subprocess.run([sys.executable, str(tmp / "scripts/eval_skill.py"), "--json"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, env=env)
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError:
@@ -133,6 +136,19 @@ def _stale_harness_path(tmp: Path) -> None:
     page.write_text(page.read_text(encoding="utf-8").replace(
         "records/evidence/2026-11-11_r2_live-probe.md",
         "records/2026-11-11_r2_live-probe.md"), encoding="utf-8")
+
+
+def _personal_info(tmp: Path) -> None:
+    """An email in a tracked file must fail `no_personal_info`."""
+    page = tmp / "README.md"
+    page.write_text(page.read_text(encoding="utf-8") + "\nowner: someone@example.com\n", encoding="utf-8")
+
+
+def _hardcoded_state(tmp: Path) -> None:
+    """A published script with no `RESEARCH_STATE` override must fail `state_override`."""
+    page = tmp / "scripts/render_proposal.py"
+    page.write_text(page.read_text(encoding="utf-8").replace("RESEARCH_STATE", "STATE_ROOT"),
+                    encoding="utf-8")
 
 
 def run_probes() -> tuple[bool, str]:
@@ -225,6 +241,8 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / "SKILLS/research/fixtures").mkdir(parents=True, exist_ok=True)),
         ("loose_state_file", "state_layout", _loose_state),
         ("stale_harness_path", "harness_paths", _stale_harness_path),
+        ("personal_info_in_readme", "no_personal_info", _personal_info),
+        ("hardcoded_state_root", "state_override", _hardcoded_state),
     ]
     failures = []
     # Baseline: the unmutated copy. A meaning-preserving edit is judged against it, so a check
@@ -357,8 +375,8 @@ def main() -> int:
     extra = sorted(p.name for p in (ROOT / "SKILLS/research").iterdir() if p.name not in allowed)
     check("skill_not_project", not extra, f"unexpected: {extra}" if extra else "procedure only")
 
-    # 6d. local state is organised by kind: no loose files at the .agent root
-    state = ROOT / ".agent"
+    # 6d. local state is organised by kind: no loose files at the state root
+    state = STATE
     if state.is_dir():
         allowed_state = {"HANDOFF.md", "USER_PROMPTS.md", "README.md"} | {
             p.name for p in state.glob("README-*.md")}
@@ -383,6 +401,27 @@ def main() -> int:
     missing = [t for t in literals if not (ROOT / "skill_tester_harness" / t).exists()]
     check("harness_paths", not missing,
           f"missing: {missing}" if missing else f"{len(literals)} paths resolve")
+
+    # 6g. a published script resolves local state through one documented override
+    state_scripts = [ROOT / "scripts/eval_skill.py", ROOT / "scripts/render_proposal.py"]
+    no_override = [p.name for p in state_scripts if "RESEARCH_STATE" not in read(p)]
+    check("state_override", not no_override,
+          f"missing override: {no_override}" if no_override else "both scripts read RESEARCH_STATE")
+
+    # 6h. the tracked surface carries no personal state: no home path, email or key
+    personal_sources = [README, ROOT / "SCOPE.md", *sorted((ROOT / "SKILLS").rglob("*.md")),
+                        *sorted((ROOT / "template").rglob("*")),
+                        *sorted((ROOT / "skill_tester_harness").rglob("*.md"))]
+    personal_re = re.compile(
+        r"(?:/(?:home|Users)/[A-Za-z0-9._-]+|[A-Za-z]:[\\/]Users[\\/]|"
+        r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}|"
+        r"(?:api[_-]?key|secret|password)\s*[:=]\s*['\"]?[A-Za-z0-9_\-]{12,})", re.I)
+    personal_hits = [f"{p.name}: {m.group(0)[:40]}"
+                     for p in personal_sources if p.is_file()
+                     for m in personal_re.finditer(read(p))]
+    check("no_personal_info", not personal_hits,
+          f"found: {personal_hits[:3]}" if personal_hits
+          else f"{sum(1 for p in personal_sources if p.is_file())} tracked files, none")
 
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")
@@ -457,8 +496,8 @@ def main() -> int:
           f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
 
     # 10e-b. the cycle carries a consumer run: an agent that did not write the change, judged by a gate
-    proposals = [p for p in sorted((ROOT / ".agent/tester_harness/proposals").glob("*.md"))
-                 if p.name != "LEDGER.md"] if (ROOT / ".agent/tester_harness/proposals").is_dir() else []
+    proposals = [p for p in sorted(HISTORY.glob("*.md"))
+                 if p.name != "LEDGER.md"] if HISTORY.is_dir() else []
     rehearse_dir = ROOT / "skill_tester_harness/records"
     rehearse = sorted(rehearse_dir.glob("*.md")) if rehearse_dir.is_dir() else []
     fields = ("iteration:", "skill:", "consumer:", "object:", "sandbox:", "brief:", "artefacts:",
@@ -583,7 +622,7 @@ def main() -> int:
           "; ".join(id_bad) if id_bad else f"{len(seen_ids)} row ids, all tied to their page")
 
     # 10g. the pages have one reading path, and it lists every page
-    index_path = ROOT / ".agent/tester_harness/proposals/INDEX.html"
+    index_path = HISTORY / "INDEX.html"
     index = read(index_path)
     unlisted = [p.stem for p in proposals if f"{p.stem}.html" not in index]
     check("proposal_index", (bool(index) and not unlisted) if proposals else True,
@@ -591,7 +630,7 @@ def main() -> int:
           (f"{len(proposals)} pages listed" if proposals else "local history absent"))
 
     # 10h. every iteration from I15 on predicts a movement and records the outcome
-    ledger_text = read(ROOT / ".agent/tester_harness/proposals/LEDGER.md")
+    ledger_text = read(HISTORY / "LEDGER.md")
     ledger_rows: dict[str, list[str]] = {}
     for line in ledger_text.splitlines():
         if line.startswith("|") and "`" in line:
@@ -721,7 +760,7 @@ def main() -> int:
     # 17. Markdown tables use spaced separators, so every renderer shows the same table
     compact = []
     pages = [README, ROOT / "SCOPE.md", SKILL, *[REFS / n for n in ref_names],
-             *sorted(PROPOSALS.glob("*.md"))]
+             *sorted(HISTORY.glob("*.md"))]
     for p in pages:
         for i, line in enumerate(read(p).splitlines(), 1):
             if re.match(r"^\|[\s:\-|]+\|$", line) and "---" in line and " --- " not in line:
@@ -789,18 +828,19 @@ def main() -> int:
     for rule, inst in rule_table:
         if inst == "judgement":
             continue
-        m = re.fullmatch(r"(check|gate|script):(.+)", inst)
-        if not m:
-            rule_bad.append(f"{rule}: {inst!r} is not check:/gate:/script:/judgement")
-        elif m.group(1) == "check" and m.group(2) not in known:
-            rule_bad.append(f"{rule}: no check named {m.group(2)}")
-        elif m.group(1) == "gate":
-            lo, _, hi = m.group(2).partition("-")
-            nums = [int(x) for x in (lo, hi or lo) if x.isdigit()]
-            if len(nums) != 2 or not (1 <= nums[0] <= nums[1] <= 7):
-                rule_bad.append(f"{rule}: gate {m.group(2)} is not inside 1-7")
-        elif m.group(1) == "script" and not (ROOT / "scripts" / m.group(2)).exists():
-            rule_bad.append(f"{rule}: no script {m.group(2)}")
+        for part in (p.strip() for p in inst.split(",")):
+            m = re.fullmatch(r"(check|gate|script):(.+)", part)
+            if not m:
+                rule_bad.append(f"{rule}: {part!r} is not check:/gate:/script:/judgement")
+            elif m.group(1) == "check" and m.group(2) not in known:
+                rule_bad.append(f"{rule}: no check named {m.group(2)}")
+            elif m.group(1) == "gate":
+                lo, _, hi = m.group(2).partition("-")
+                nums = [int(x) for x in (lo, hi or lo) if x.isdigit()]
+                if len(nums) != 2 or not (1 <= nums[0] <= nums[1] <= 7):
+                    rule_bad.append(f"{rule}: gate {m.group(2)} is not inside 1-7")
+            elif m.group(1) == "script" and not (ROOT / "scripts" / m.group(2)).exists():
+                rule_bad.append(f"{rule}: no script {m.group(2)}")
     judged = sum(1 for _, inst in rule_table if inst == "judgement")
     check("rule_coverage", not rule_bad,
           "; ".join(rule_bad) if rule_bad else f"{len(rule_table)} rules, {judged} judgement")

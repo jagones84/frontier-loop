@@ -17,30 +17,25 @@
 <R>/data/_kb/<kb-slug>/<NN>_<name>                            mirrored external knowledge base
 ```
 
-The folder is named after the source: `<slug>_<arxiv-id>`, or `<fetch-date>_<slug>` for a page.
-The URL record is the primary artifact; the bytes are what that URL produced.
+The folder is named after the source (`<slug>_<arxiv-id>`, or `<fetch-date>_<slug>` for a page); the URL record is primary, the bytes are what it produced.
 
 **One physical copy, in the leaf that owns it** — the first leaf, sorted, among those whose reports
 cite it. Another citing leaf gets a **relative symlink to the whole `urls/<stem>/` folder**. No
 bytes are duplicated anywhere.
 
-**No local copy → no number and no quote.** Fetch it, or mark the claim `UNVERIFIED` and keep it out
-of the findings.
+**No local copy → no number and no quote.** Fetch it, or mark the claim `UNVERIFIED` and keep it out of findings.
 
-**Append-only.** A corrected, retracted or superseded source is a new dated folder plus a registry
-row that records the replacement; never an overwrite. A typo fix in a report is allowed.
+**Append-only.** A corrected, retracted or superseded source is a new dated folder plus a registry row that records the replacement; never an overwrite. A typo fix in a report is allowed.
 
-**Web sources.** Snapshot the official page (HTML is fine), record URL and retrieval date. A
-search-engine snippet is a lead, never a source.
+**Web sources.** Snapshot the official page (HTML is fine), record URL and retrieval date; a search-engine snippet is a lead, never a source.
 
 **Video sources.** A video is a source folder like any other: `<stem>.txt` is the transcript,
 `<stem>.md` its `archive-transcript/1` copy, `index.json` the metadata, `url.txt` the watch URL.
 Packed by `yt_archive.py` from the `yt-whisper-skill` checkout (§1.8); never a second tree outside `data/`.
 
-**A mirror may be a symlink farm.** Bytes mirrored into `data/_kb/` can point into another
-project; moving those bytes into a leaf dangles the mirror, so repoint every affected link at the
-new leaf copy. Never re-download and never keep a second copy. A move that does not check for
-readers outside `data/` is incomplete.
+**A mirror may be a symlink farm.** Bytes mirrored into `data/_kb/` can point into another project;
+moving them into a leaf dangles the mirror, so repoint every affected link at the new copy. Never
+re-download, never keep a second copy, and check readers outside `data/` before a move.
 
 ### 1.2 Structural copy — part of storage, not an extra
 

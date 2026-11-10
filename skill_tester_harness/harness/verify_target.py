@@ -26,7 +26,7 @@ for path in sorted(target.rglob("*")):
     if not path.is_file() or path.resolve() == manifest.resolve():
         continue
     rel = path.relative_to(target)
-    if rel.parts and rel.parts[0] == ".agent" or "__pycache__" in rel.parts:
+    if rel.parts and rel.parts[0] == ".agent" or "__pycache__" in rel.parts or ".pytest_cache" in rel.parts:
         continue
     after[rel.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
 

@@ -135,7 +135,7 @@ def check_legacy_paths() -> None:
             for lineno, line in enumerate(fh, 1):
                 if "_sources/" in line:
                     failures.append(f"legacy path: {os.path.relpath(path, ROOT)}:{lineno} uses _sources/")
-    for name in ("scripts/check_skills.sh", "scripts/fetch_sources.sh", ".agent/ci/checks.yml"):
+    for name in ("scripts/check_skills.sh", "scripts/fetch_sources.sh"):
         path = os.path.join(ROOT, name)
         if os.path.isfile(path):
             with open(path, encoding="utf-8", errors="replace") as fh:
