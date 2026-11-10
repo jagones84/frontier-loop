@@ -12,6 +12,8 @@ Checks, in this order:
    marks that skill machine-local: it is then a symlink to the checkout that owns it, so on a
    fresh clone the script is legitimately absent (counted, not failed). A misspelled skill name
    still fails.
+5. Every report under `data/**/reports/` carries the six front-matter fields, its date matches its
+   filename, and its confidence is one of `high | medium | low | partial`.
 
 Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
 """
@@ -35,6 +37,9 @@ PATH_RE = re.compile(r"`(data/[^`]+)`")
 SHORTHAND_RE = re.compile(r"^(.*\.[A-Za-z0-9]+)/(\.[A-Za-z0-9]+)$")
 ROW_RE = re.compile(r"^\|\s*(S-\d{4}-\d{2}-\d{2}-\d{3})\s*\|")
 ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", re.I)
+REPORT_FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+REPORT_FIELDS = ("date", "topic", "question", "type", "sources", "confidence")
+ALLOWED_CONFIDENCE = ("high", "medium", "low", "partial")
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
@@ -159,6 +164,33 @@ def main() -> int:
                     by_dir[folder] = key
                 break
 
+    # 1c. every report carries the contract front matter, and its date matches the filename
+    reports_checked = 0
+    for base, _dirs, files in os.walk(DATA):
+        if not base.endswith(os.sep + "reports"):
+            continue
+        for name in sorted(files):
+            if not name.endswith(".md") or name.endswith("_index.md"):
+                continue
+            reports_checked += 1
+            rel = os.path.relpath(os.path.join(base, name), ROOT)
+            with open(os.path.join(base, name), encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            match = REPORT_FM_RE.match(text)
+            if not match:
+                problems.append(f"{rel}: no front matter")
+                continue
+            fm = match.group(1)
+            missing = [f for f in REPORT_FIELDS if not re.search(rf"^{f}:", fm, re.M)]
+            if missing:
+                problems.append(f"{rel}: missing front matter {missing}")
+            date = re.search(r"^date:\s*(\S+)", fm, re.M)
+            if date and not name.startswith(date.group(1)):
+                problems.append(f"{rel}: date {date.group(1)} does not match the filename")
+            conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
+            if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
+                problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
+
     # 2. every registered local copy exists.
     # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence
     # on a fresh clone is expected; a *dangling* symlink is still a failure.
@@ -243,7 +275,8 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
+    print(f"reports_scanned={reports} reports_with_front_matter={reports_checked} "
+          f"key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 
     if problems:
         print("== problems ==")

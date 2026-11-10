@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v34).** Iteration I19: the report contract is gated in the payload. `check_sources.py`
+  fails a report without the six front-matter fields, with a date that does not match its filename, or
+  with a confidence outside `high | medium | low | partial`. Five of 51 reports broke it; all five are
+  fixed as metadata (two 2026-10-14 reports, one longrun upgrade report, its round 2, and one
+  confidence value). A synthetic bad report fails the gate.
 - **2026-11-11 (v33).** Iteration I18: cost has a ceiling. `cost_budget` fails above `1400` procedure
   lines, `700` question-door lines, `1100` artifact-door lines or `380` self-improvement lines; §I.3
   says a crossed ceiling is a finding, and the next iteration compresses before it adds. Current
