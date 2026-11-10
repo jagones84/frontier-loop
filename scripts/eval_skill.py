@@ -29,6 +29,7 @@ while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
     ROOT = ROOT.parent
 SKILL = ROOT / "SKILLS/research/SKILL.md"
 REFS = ROOT / "SKILLS/research/references"
+PROPOSALS = ROOT / "SKILLS/research/proposals"
 README = ROOT / "README.md"
 
 checks: list[tuple[str, bool, str]] = []
@@ -463,11 +464,14 @@ def main() -> int:
 
     # 17. Markdown tables use spaced separators, so every renderer shows the same table
     compact = []
-    for p in [README, ROOT / "SCOPE.md", SKILL, *[REFS / n for n in ref_names]]:
+    pages = [README, ROOT / "SCOPE.md", SKILL, *[REFS / n for n in ref_names],
+             *sorted(PROPOSALS.glob("*.md"))]
+    for p in pages:
         for i, line in enumerate(read(p).splitlines(), 1):
             if re.match(r"^\|[\s:\-|]+\|$", line) and "---" in line and " --- " not in line:
                 compact.append(f"{p.name}:{i}")
-    check("markdown_tables", not compact, f"compact separators: {compact}" if compact else "all spaced")
+    check("markdown_tables", not compact,
+          f"compact separators: {compact}" if compact else f"all spaced in {len(pages)} files")
 
     # metrics
     proc_files = [SKILL, *[REFS / n for n in ref_names]]

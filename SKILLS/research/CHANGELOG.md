@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v37).** Iteration I22: the table rule reaches the proposal pages. `markdown_tables`
+  scanned only the procedure, README and SCOPE, while `proposals/` grew twelve pages and a ledger, all
+  with compact separators — the same preview defect I9 fixed, one page away. The check now scans every
+  `proposals/*.md` and the thirteen compact separators are normalised. Checks `32/32` + probes `15/15`.
 - **2026-11-11 (v36).** Iteration I21: a malformed proposal row fails instead of disappearing.
   `proposal_rows` required `len(cells) > max(index)` and skipped a short row, so an accepted row with a
   missing proof could pass; the row's cell count must now equal the header's. A fifteenth probe
