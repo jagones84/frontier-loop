@@ -12,12 +12,12 @@ and is gitignored.
 ## What is here
 
 | path | what it is |
-|---|---|
+| --- | --- |
 | `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `CHANGELOG.md` its history |
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
-| `SCOPE.md` | the project's scope, and the brief for the four-iteration self-improvement loop |
+| `SCOPE.md` | the project's scope, and the brief for the self-improvement loop |
 
 The order of operations, the paths, the commands and the seven gates live in
 [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) and
@@ -63,7 +63,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 ## Scripts
 
 | script | used by the procedure to |
-|---|---|
+| --- | --- |
 | `fetch_sources.sh` | acquire a batch — the only way bytes enter the archive |
 | `discover_arxiv.py` | mark a candidate `NEW` or `PRESENT` against the batches |
 | `pdf_to_md.py`, `backfill_docling.py` | produce the `archive-markdown/1` copy of a PDF |

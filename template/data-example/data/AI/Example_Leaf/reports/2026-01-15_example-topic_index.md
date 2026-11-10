@@ -17,13 +17,13 @@ absolute path.
 ## Retrieved sources
 
 | key | type | source | local files (path, bytes) | canonical url |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | S-2026-01-15-001 | paper | Example paper | `data/AI/Example_Leaf/sources/urls/example_2601.00001/example_2601.00001.txt` (148) | https://arxiv.org/abs/2601.00001 |
 
 ## Generated files
 
 | file (path) | bytes |
-|---|---|
+| --- | --- |
 | `data/AI/Example_Leaf/reports/2026-01-15_example-topic_index.md` | 1,413 |
 | `data/AI/Example_Leaf/reports/2026-01-15_example-topic.md` | 2,292 |
 | `data/AI/Example_Leaf/sources/_SOURCES.md` | 751 |

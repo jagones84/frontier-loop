@@ -2,7 +2,7 @@
 
 
 | symptom | cause | fix |
-|---|---|---|
+| --- | --- | --- |
 | the portfolio is one idea in six costumes | ideation started from the first gap | run the six moves; add a transfer and a negative test |
 | the literature is empty | the question is too new, or the query is wrong | report the negative result; snowball from a neighbouring field; never invent prior work |
 | the report has no proposal | the cycle stopped at A3 | label it a landscape; do not sell it as a cycle |

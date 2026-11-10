@@ -95,7 +95,7 @@ gates count absent payload instead of failing; a dangling symlink still fails.
 ### 1.4 Generated tables — never hand-edited
 
 | file | produced by | what it answers |
-|---|---|---|
+| --- | --- | --- |
 | `sources/urls/<stem>/url.txt` | `render_indices.py` | key, type, title, URL, recipe, status, cited by |
 | `sources/_SOURCES.md` | `render_indices.py` | the human table of a leaf |
 | `sources/_INDEX.tsv` | `render_indices.py` | key, type, title, URL, prose, status, cited by — **the file an agent greps** |
@@ -143,7 +143,7 @@ present.
 machine. A row is complete only with all four columns:
 
 | column | it must hold |
-|---|---|
+| --- | --- |
 | `canonical url` | a resolvable URL — `https://arxiv.org/abs/<id>`, the official page, the YouTube `watch?v=<id>`, a DOI as `https://doi.org/<doi>` |
 | `local copy` | the in-repo reading copy under the owning leaf; for a video, the transcript inside the same source folder |
 | `acquired via` | the batch file or script that recreates it |
@@ -177,7 +177,7 @@ pre-retrieval check is a **filesystem sweep of every subfolder of `data/`** (fil
 defect, and so is a duplicate PDF under another slug.
 
 | status | meaning | action |
-|---|---|---|
+| --- | --- | --- |
 | `verified` | local copy exists, byte check passed | reuse; re-check only the quoted number |
 | `reused` | cited by an earlier report | cite as reused; no new fetch |
 | `stale` | the field moved | refresh that row only |

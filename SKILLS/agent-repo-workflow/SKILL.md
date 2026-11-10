@@ -14,7 +14,7 @@ docs-first -> plan -> backup -> edit -> run -> verify -> document -> git hygiene
 ## Where files belong
 
 | Path | What it is | Commit? |
-|---|---|---|
+| --- | --- | --- |
 | `.agent/` (`HANDOFF.md`, `README-<domain>.md`, `trash/`) | agent state, domain manuals, scratch scripts | No - git-ignored |
 | local adaptations (`docker-compose.yml`, `.gitignore` tweaks) | minimal, deliberate edits that make the repo run here | Yes |
 | `.env`, keys, tokens | credentials | Never |

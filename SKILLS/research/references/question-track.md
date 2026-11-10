@@ -8,7 +8,7 @@ T0 TRIAGE ──► G1 SCOPE ──► T2 DEDUPE ──► G2 ──► T4 ACQUI
 ```
 
 | step | what happens | gate |
-|---|---|---|
+| --- | --- | --- |
 | **T0 Triage** | Is this research? Which decision does it feed? What is the freshness window? | — |
 | **G1 Scope** | Name the question, the leaf and the inclusion/exclusion criteria **before** searching. A scope written after the search is a rationalization. | scope fixed |
 | **T2 Dedupe** | §1.7 across all of `data/`, then the registry; verdict per candidate (`reuse` / `refresh` / `new` / `exclude`) | G2: nothing duplicated |

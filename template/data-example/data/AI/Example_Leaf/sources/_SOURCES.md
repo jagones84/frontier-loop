@@ -6,5 +6,5 @@ Each source is one folder, `urls/<stem>/`, whose `url.txt` is the primary record
 is a relative symlink to the folder. `_INDEX.tsv` is the machine-readable view of this table.
 
 | key | type | source | files | canonical url | cited by |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | S-2026-01-15-001 | paper | Example paper: what one stored source looks like | [example_2601.00001.txt](urls/example_2601.00001/example_2601.00001.txt)<br>[example_2601.00001.md](urls/example_2601.00001/example_2601.00001.md) | https://arxiv.org/abs/2601.00001 | 2026-01-15_example-topic.md |

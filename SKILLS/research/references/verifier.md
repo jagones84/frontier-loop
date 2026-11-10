@@ -15,7 +15,7 @@ verdict says `independence: command-only`; where neither exists, the row stays `
 ### V.2 What it receives — and nothing else
 
 | it gets | it never gets |
-|---|---|
+| --- | --- |
 | the artifact at the change (a commit, a version, a file set) | the author's notes, drafts, prompts or session log |
 | the claim, one sentence: what was supposed to improve | the author's git history or the diff's narrative |
 | the exact command, and the before number with its source | the report that argues for the change |
@@ -62,7 +62,7 @@ verdict says `independence: command-only`; where neither exists, the row stays `
 ### V.6 Wiring
 
 | stage | what it does |
-|---|---|
+| --- | --- |
 | A5 | produces the change, the before number, the after number and the raw output |
 | A6 | the closure's `verified by:` points at the verdict file; `fail` and `inconclusive` are recorded as they are |
 | A4 | a row that cannot reach a verifier stays `not verified` and is ranked as such |

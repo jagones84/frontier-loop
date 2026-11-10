@@ -4,7 +4,7 @@
 ### 4.1 Name the adapter first
 
 | field | it names |
-|---|---|
+| --- | --- |
 | `target` | the one project that could implement the result |
 | `root` | its path |
 | `rules` | its own rules or procedure |
@@ -31,7 +31,7 @@ that version.
 ### 4.3 The row — twelve fields
 
 | field | it must contain |
-|---|---|
+| --- | --- |
 | `title` | an imperative line naming the object that changes, not the paper |
 | `status` | `new`, `carried`, `expanded`, `narrowed`, `superseded`, `parked` |
 | `subject` | the locator in the artifact's grammar (§4.4); `location not found — grep <term>` otherwise |
@@ -50,7 +50,7 @@ A **second truth** is a value, a lookup or an owner that exists twice and can di
 ### 4.4 Subject grammar by artifact class
 
 | class | subject | impact map | acceptance |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | code | `file:line` + symbol | a grep of the symbol: callers, tests, API, UI, config | a test that fails before and passes after |
 | document | heading, page or quoted sentence | every place that restates it | a re-read against the source, plus the diff |
 | dataset / schema | `table.column`, row range, schema version | queries, reports, notebooks, exports, dashboards | dry-run migration + counts before/after |
@@ -80,7 +80,7 @@ day or spends money; competes with another row; or rests on a paper claim not re
 Full mode adds the phase order, the remaining questions and the appendices:
 
 | # | phase | leaves |
-|---|---|---|
+| --- | --- | --- |
 | 0 | source intake | every claim labelled (observed / documented / inferred) with a locator |
 | 1 | gap analysis | DONE / PARTIAL / MISSING with a locator or a grep |
 | 2 | artifact study | the impact map, the cross-reference sweep, the fit |
@@ -106,7 +106,7 @@ operator: pending          # decision not taken; A5 may not start
 are two different facts.
 
 | id | the page passes when |
-|---|---|
+| --- | --- |
 | P1 | every row has a status, a subject in its class's grammar and an impact map |
 | P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and the 16 `[MUST]` answers |
 | P3 | the ranking scores all six axes, prerequisites first |

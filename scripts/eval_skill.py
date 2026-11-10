@@ -292,6 +292,14 @@ def main() -> int:
             bad.append(p.name)
     check("lf_no_bom", not bad, f"CRLF/BOM: {bad}" if bad else "LF, no BOM")
 
+    # 17. Markdown tables use spaced separators, so every renderer shows the same table
+    compact = []
+    for p in [README, ROOT / "SCOPE.md", SKILL, *[REFS / n for n in ref_names]]:
+        for i, line in enumerate(read(p).splitlines(), 1):
+            if re.match(r"^\|[\s:\-|]+\|$", line) and "---" in line and " --- " not in line:
+                compact.append(f"{p.name}:{i}")
+    check("markdown_tables", not compact, f"compact separators: {compact}" if compact else "all spaced")
+
     # metrics
     proc_files = [SKILL, *[REFS / n for n in ref_names]]
     total_lines = sum(len(read(p).splitlines()) for p in proc_files)

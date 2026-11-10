@@ -116,7 +116,7 @@ concepts that made that ratchet work apply here:
 **Scorecard — freeze before iteration 1, report at every A6.**
 
 | metric | what it proves |
-|---|---|
+| --- | --- |
 | seven gates | the machine still holds |
 | defect classes found at A0 (read vs observed) | the study is not a retest |
 | citation resolution | every key and number resolves locally |
@@ -126,7 +126,10 @@ concepts that made that ratchet work apply here:
 | verifier pass rate and demotions | the verdict is independent |
 | regression fixtures | a fixed defect stays fixed |
 
-**The planned iterations (minimum four).**
+**The iteration ladder (no quota).** The loop continues while the scorecard can gain a check or a
+metric; it pauses on a **plateau** (two iterations without a gain) or on the operator's **budget**.
+A fixed count is an operator cap, not a scientific criterion. The operator set four as the initial
+floor on 2026-11-11; the method does not encode that number.
 
 - **I1 — measure and repair.** Self-audit plus one dry-run per door; fix the defects the scorecard
   exposes. Output: a clean baseline and a working scorecard.
@@ -136,7 +139,8 @@ concepts that made that ratchet work apply here:
   with fewer files, lines and tokens read per stage.
 - **I4 — make the skill measure itself.** Add the eval harness, adversarial probes and regression
   fixtures that turn the loop into a standing capability. Prove compounding with numbers against I1.
-- **I5+ — only if the scorecard keeps rising.** Otherwise stop and say so; a plateau is a finding.
+- **I5+ — continue while the scorecard gains.** A plateau is a pause, not an end; the queue names
+  the condition that would reopen it (a new source, a reader, a check, a target artifact).
 
 **Guardrails.** No self-grading: the verifier is a different agent family or a deterministic
 command, and its verdict is a file. No fabricated numbers; no success claim without the command and
@@ -144,7 +148,8 @@ its raw output. Every iteration ends with the gates, **one atomic commit**, a pu
 entry. A structural edit is preceded by a backup bundle. The operator gate at A1 and before A5 is
 never skipped.
 
-**Definition of done.** Four iterations closed; each has a report, a proposal, a commit and a
-verdict; the scorecard improves on at least three metrics and nothing regresses silently; the
-compounding claim is stated with numbers; `SKILL.md`, `references/`, `CHANGELOG.md`, `README.md` and
-the local rule agree; `HANDOFF.md` names the next anchor.
+**Definition of done.** At least one iteration closed; each completed iteration has a proposal, a
+commit and a verdict (a process iteration may close with a closure and the queue, §I.8); the
+scorecard improves on at least three metrics and nothing regresses silently; the compounding claim is
+stated with numbers; `SKILL.md`, `references/`, `CHANGELOG.md`, `README.md` and the local rule agree;
+`HANDOFF.md` names the next anchor and the queue names the reopen condition.

@@ -35,7 +35,7 @@ reconstruct it from memory.
 build/test path before any single file in detail.
 
 | class | map it as |
-|---|---|
+| --- | --- |
 | code | entry points, modules, data flow, configuration, tests, docs; then the build and test commands |
 | document | sections, claims, figures, tables, cross-references, glossary |
 | dataset / schema | schema, row count, provenance, licence, known gaps |

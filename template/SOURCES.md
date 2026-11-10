@@ -11,7 +11,7 @@ One row per **canonical** source. Read this file **before** any retrieval, and w
   this file alone is a defect, not a shortcut.
 
 | key | type | source | canonical url | local copy | acquired via | used by | status |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
 One row looks like this — replace every placeholder, never paste it as-is (the leading `|` is what
 makes it a row, so this block deliberately has none):
@@ -38,6 +38,6 @@ Every raw byte this archive holds, with the hash that proves it and the recipe t
 Regenerate with `python3 scripts/render_sources.py`; the gate fails if this block is stale.
 
 | local path(s) | bytes | sha256 (16) | canonical url / source | fetched | recipe |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 _0 entries_
 <!-- END GENERATED: byte ledger -->

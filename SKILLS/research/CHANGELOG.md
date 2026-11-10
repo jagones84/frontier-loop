@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v24).** Iteration I9, no-quota and renderability. `SCOPE.md` no longer says "minimum
+  four": the operator set four as the initial floor, the method encodes no number and pauses on a
+  plateau or a budget; the definition of done follows. All 31 compact Markdown table separators in
+  the published docs and the template were expanded to `| --- | --- |` (18 files), because a strict
+  preview dropped or mangled them; `markdown_tables` now fails a compact separator. Checks `23/23` +
+  probes `9/9` = `24/24`.
 - **2026-11-11 (v23).** Iteration I8: the loop says how it continues. `self-improvement.md` gains
   §I.8 — every A6 leaves a ranked `06-next.md` queue with a falsifier and a reopen condition; a
   process iteration closes without a new dated report, a research iteration writes one; the loop has

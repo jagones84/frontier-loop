@@ -5,7 +5,7 @@
 `AI/Harness/Agent_Architecture_Orchestration`.
 
 | artifact | path |
-|---|---|
+| --- | --- |
 | anchor brief | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`, or `<R>/.agent/cycles/<D>_<slug>/00-anchor.md` when this archive is the target |
 | class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` |
 | seed portfolio | `<R>/.agent/cycles/<D>_<slug>/01-seeds.md` |

@@ -29,7 +29,7 @@ A2 stores sources like any other research. A5 changes the procedure and its gate
 ### I.3 What the scorecard must contain
 
 | family | a check proves |
-|---|---|
+| --- | --- |
 | structure | front matter, a version, every reference listed and resolvable, every `§` resolving to its file, named scripts and procedures present or optional |
 | contracts | report sections, proposal fields, battery counts, stage names, verifier sections |
 | sync | the map names every published face; no path that was deleted survives; the rule and the skill agree |

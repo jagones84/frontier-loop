@@ -44,7 +44,7 @@ typo.
 ## Evidence table
 
 | key | source | contribution | headline number + metric |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | S-2026-01-15-001 | Example paper | the sentinel-return trap and its frequency | 3 of 9 call sites `[author]` |
 
 ## Negative and contradicting evidence

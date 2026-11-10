@@ -97,7 +97,7 @@ allowed).
   coverage section.
 
 | need | use | never |
-|---|---|---|
+| --- | --- | --- |
 | a paper's claim, mechanism or number | the arXiv `abs`/`pdf` (or DOI) + local copy | a blog summary of it |
 | a benchmark's standing | the official leaderboard, snapshotted | an aggregator's table |
 | discovery: "what exists on X" | `tavily` / `perplexity`, then trace to the owner | citing the answer itself |

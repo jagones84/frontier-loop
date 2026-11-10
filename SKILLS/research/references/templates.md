@@ -27,7 +27,7 @@ operator: <accepted ids> | operator: pending
 **Ranking table**
 
 | rank | id | title | impact | evidence | reversible | entropy | blast | depends | total | why this position |
-|---|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 **Reconciliation table** (one row per prior row touched): prior row | `valid | expanded | narrowed |
 superseded | dropped` | why.

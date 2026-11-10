@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 23
+version: 24
 ---
 
 # Research — one procedure, two tracks
@@ -20,12 +20,12 @@ Every request enters through one of two doors. The door fixes the order; it neve
 behind it.
 
 | door | input | order |
-|---|---|---|
+| --- | --- | --- |
 | **question** | a topic, with no artifact to change | T0→T8 → report |
 | **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → **B0 class baseline** → A1 → operator gate → **preflight research** (A2→A3) → A4 proposal → A5 → A6 |
 
 | phase | stages | what it is |
-|---|---|---|
+| --- | --- | --- |
 | **study** | A0 | the artifact itself, read in full — contract, entry points, code paths, tests, history |
 | **baseline** | B0 | the artifact's class, from the field: what a thing of its kind must do today, and what the frontier adds |
 | **portfolio** | A1 | the object's gaps joined to the baseline's verdicts — both provenances, one ledger |
@@ -81,7 +81,7 @@ Read, in this order, only what you need:
 **Router.**
 
 | the input is | run | leaves |
-|---|---|---|
+| --- | --- | --- |
 | a question, with no artifact behind it | §2 (T0→T8) | one report + registry rows |
 | an artifact + "what is worth researching/improving" | §3 (A0→B0→A4) | brief, baseline, seeds, log, report, proposal |
 | "store this article/paper" | §1 | stored source + registry row |
@@ -96,7 +96,7 @@ procedures below are **optional accelerators**: when one is not installed, the s
 this file's own instructions, and only the target's procedure (last row) is mandatory at A4/A5.
 
 | stage | procedure |
-|---|---|
+| --- | --- |
 | A0, A5, A6 | `agent-repo-workflow` — read-only hygiene, what belongs in a commit, the handoff |
 | A0, A2, A5 | `source-driven-development` — ground every decision in the artifact itself |
 | A1 | `brainstorming` — diverge before converging |
@@ -118,7 +118,7 @@ cannot name the artifact, the stage did not happen.
 **A question → a report**
 
 | # | you do | you leave | done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | fix the scope: question, leaf, window, inclusion/exclusion | the scope line of the report's **Method** | written **before** the first search |
 | 2 | sweep `data/`, then the registry (§1.7) | a verdict per candidate | only `NEW` ids reach a batch |
 | 3 | batch line → fetch → structural copy (§1.5) | `sources/urls/<stem>/` complete | PDF: `url.txt`, bytes, `.txt`, `.md`, `index.json`, `images/`, `tables/`; web: `url.txt` + snapshot; video: transcript + `index.json` + `url.txt` |
@@ -131,7 +131,7 @@ cannot name the artifact, the stage did not happen.
 **An artifact → a proposal**
 
 | # | you do | you leave | done when |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row, the artifact's gate state at the anchor |
 | 2 | B0: the class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator; the competitor set and the applied window are stated |
 | 3 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
@@ -151,7 +151,7 @@ only the evidence package. This procedure never writes into `<T>`'s code on its 
 Open one file per stage, when the stage runs. Nothing is optional content: it is deferred content.
 
 | § | reference | open it when |
-|---|---|---|
+| --- | --- | --- |
 | §1 | [`references/storage.md`](references/storage.md) | you store, cite or move a source |
 | §2 | [`references/question-track.md`](references/question-track.md) | the door is a question |
 | §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
