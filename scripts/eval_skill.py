@@ -207,6 +207,8 @@ def run_probes() -> tuple[bool, str]:
         ("rehearsal_out_of_window", "consumer_run", _stale_rehearsal),
         ("rehearsal_without_skill", "consumer_run", _rehearsal_without_skill),
         ("local_history_absent", None, _drop_local_history),
+        ("project_inside_skill", "skill_not_project",
+         lambda t: (t / "SKILLS/research/fixtures").mkdir(parents=True, exist_ok=True)),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -325,6 +327,11 @@ def main() -> int:
     unnamed = [n for n in on_disk if n not in names]
     check("scripts_named", not unnamed,
           f"unnamed: {unnamed}" if unnamed else f"{len(on_disk)} scripts on disk, all named by the procedure")
+
+    # 6c. the skill folder is a procedure: no target, fixture, harness or payload inside it
+    allowed = {"SKILL.md", "CHANGELOG.md", "references"}
+    extra = sorted(p.name for p in (ROOT / "SKILLS/research").iterdir() if p.name not in allowed)
+    check("skill_not_project", not extra, f"unexpected: {extra}" if extra else "procedure only")
 
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")

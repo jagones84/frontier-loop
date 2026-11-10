@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 53
+version: 54
 ---
 
 # Research — one procedure, two tracks
@@ -56,20 +56,20 @@ The preflight question set is produced at A1 and approved at the operator gate:
 - **against the change** — what contradicts it: negative results, regressions, deprecations, licence
   and compatibility constraints?
 
-Source classes are not interchangeable: a paper carries a claim and a method, a talk or video
-carries context and practice, a repository carries behaviour, an issue carries intent. Store all of
-them the same way (§1); a video transcript is registered as the video's text companion, never as a
-source of its own.
+Source classes are not interchangeable: a paper carries a claim and a method, a talk context and
+practice, a repository behaviour, an issue intent. Store all the same way (§1); a video transcript is
+the video's text companion, never a source of its own.
 
-The artifact door always ends in a **formal proposal harmonised with the target** (A4): the target's
-own rules, layout, naming, dependencies and constraints decide the shape of the change. A proposal
-that would be equally valid for any other project is not yet harmonised.
+The artifact door always ends in a **formal proposal harmonised with the target** (A4): its rules,
+layout, naming and constraints decide the shape; a proposal valid for any other project is not harmonised.
 
 ## 2. Before anything
 
-**The store.** `<R>` is the research root — passed by the caller, with the layout of §1. An agent
-from another project fills `<R>` and never copies it. `<T>` is the **target**: the project that could
-implement a proposal. Every path below is written `<R>/…` or `<T>/…`.
+**The store.** `<R>` is the research root the caller passes; another project's agent fills it and never
+copies it. `<T>` is the **target**, the project that could implement a proposal; every path is `<R>/…` or `<T>/…`.
+
+**The skill is a procedure, not a project.** No target code, fixture, harness or payload lives inside
+the skill folder: target artefacts in `<T>`, sources in `<R>/data/`, a tester harness a separate tool.
 
 Read, in this order, only what you need:
 

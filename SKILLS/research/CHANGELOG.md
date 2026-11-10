@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v54).** Iteration I40: the skill is a procedure, not a project. `SKILL.md` §2 says
+  it: no target code, fixture, harness or payload inside the skill folder; target artefacts in `<T>`,
+  sources in `<R>/data/`, a tester harness a separate tool. A new `skill_not_project` check fails any
+  unexpected entry under `SKILLS/research/`, and `project_inside_skill` proves it. Procedure
+  `1400/1400`; checks `41/41`; probes `25/25`.
 - **2026-11-11 (v53).** Iteration I39: the tester harness has a tracked home. `skill_tester_harness/`
   holds the live driver, the mocked probe, the `mini-agent` fixture and the rehearsal records;
   `.agent/tester_harness/proposals/` keeps the loop's decision history local and gitignored, and
