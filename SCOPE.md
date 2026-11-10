@@ -86,6 +86,33 @@ Iteration *N+1* starts from iteration *N*'s committed result and its recorded sc
 compounding must be numeric: same seed, same budget, more defects found, higher gate coverage, lower
 context cost, or fewer operator interventions than the previous iteration.
 
+**Systematicity — the ratchet.** Technological change compounds because the same human inherits a
+better tool, not a better brain. The agent is the same model; only the artifact accumulates. The
+concepts that made that ratchet work apply here:
+
+- **External memory** — writing survives the author: stored sources, reports, changelog, `HANDOFF.md`.
+- **Standardization** — interchangeable parts: one `SKILL.md` shape, named stage files, one schema per
+  artifact; a new piece fits an existing slot instead of inventing a parallel one.
+- **Cumulative ratchet** — each generation starts where the last stopped: version, changelog,
+  scorecard, non-regression; no gain is silently lost.
+- **Instrumentation** — measurement turns craft into science: gates, scorecard, before/after, raw output.
+- **Division of labour** — roles and interfaces: A0–A6, references loaded on demand, an independent verifier.
+- **Reproducibility** — a result is a recipe: batch lines, `fetch_sources.sh`, deterministic eval.
+- **Institutions of verification** — peer review and replication: a history-free reader, a verdict file.
+- **Leverage** — the same human with a better tool: the model does not change; the procedure and its instruments do.
+- **Path dependence** — bad standards persist: one fact one home, stable names, no orphan files,
+  generated separated from curated, atomic commits.
+
+**Structure is part of the artifact.** Self-evolution is systematic or it is entropy:
+
+- one iteration = one atomic, revertable commit; the message names the effect and the iteration; the
+  gates run before the commit; formatting never rides along with behaviour;
+- a tool that proves useful is **officialized**: it moves from gitignored `.agent/` scratch to
+  `scripts/`, is named by the procedure and `README.md`, and a check covers it; a tool left in
+  `.agent/` is not part of the skill;
+- folders, names and the generated/curated split stay consistent; nothing durable lives in a scratch path;
+- one branch per loop, merged to `main` only when all seven gates are green; never a force push.
+
 **Scorecard — freeze before iteration 1, report at every A6.**
 
 | metric | what it proves |
@@ -113,8 +140,9 @@ context cost, or fewer operator interventions than the previous iteration.
 
 **Guardrails.** No self-grading: the verifier is a different agent family or a deterministic
 command, and its verdict is a file. No fabricated numbers; no success claim without the command and
-its raw output. Every iteration ends with gates, a commit, a push and a changelog entry. A structural
-edit is preceded by a backup bundle. The operator gate at A1 and before A5 is never skipped.
+its raw output. Every iteration ends with the gates, **one atomic commit**, a push and a changelog
+entry. A structural edit is preceded by a backup bundle. The operator gate at A1 and before A5 is
+never skipped.
 
 **Definition of done.** Four iterations closed; each has a report, a proposal, a commit and a
 verdict; the scorecard improves on at least three metrics and nothing regresses silently; the

@@ -128,6 +128,18 @@ def main() -> int:
     check("front_matter_version", bool(re.search(r"^version:\s*\S+", fm, re.M)),
           "version field" if re.search(r"^version:\s*\S+", fm, re.M) else "no version:")
 
+    # 1b. the changelog and the front matter name the same version
+    changelog = read(ROOT / "SKILLS/research/CHANGELOG.md")
+    cl_v = re.search(r"\(v(\d+)\)", changelog)
+    fm_v = re.search(r"^version:\s*(\d+)", fm, re.M)
+    check("changelog_version", bool(cl_v and fm_v and cl_v.group(1) == fm_v.group(1)),
+          f"front matter v{fm_v.group(1) if fm_v else '?'} vs changelog "
+          f"v{cl_v.group(1) if cl_v else '?'}")
+
+    # 1c. a useful tool lives in scripts/, never in gitignored .agent/ scratch
+    check("tools_official", ".agent/dev" not in all_proc,
+          "no tool path under .agent/dev" if ".agent/dev" not in all_proc else "procedure names a .agent/dev tool")
+
     # 2/3. reference map complete and resolvable
     mapping = reference_map(skill)
     listed = {Path(v).name for v in mapping.values()}

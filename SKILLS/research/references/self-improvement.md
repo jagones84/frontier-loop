@@ -68,3 +68,19 @@ contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_
 In the cycle folder: the files named in §9, plus `verdict-<i>.md` and the raw scorecard files. In
 the repository: the change, its version bump, its changelog entry, and the gates green. A closure
 with no raw scorecard and no verdict is not closed.
+
+### I.7 Systematicity — the ratchet
+
+Technology compounds because the same human inherits a better tool, not a better brain. The model
+does not change between iterations; the artifact does. So the loop is systematic or it is entropy:
+
+- **One iteration, one atomic commit.** Name it `<type>(skill): <effect> (I<n>)`; run the gates
+  before it; it must revert alone; no formatting or renaming rides along with behaviour.
+- **Officialize a tool before it is relied on.** `.agent/` is scratch; a tool that proves useful
+  moves to `scripts/`, is named by the procedure and the README, and a check covers it. A tool that
+  exists only in `.agent/` is not part of the skill.
+- **Keep the structure.** One fact, one home; stable names; generated files separate from curated
+  ones; no orphan file and no second truth.
+- **Preserve the gain.** Version, changelog and scorecard move together; a check is never deleted to
+  make a change pass; a regression parks the row.
+- **One branch per loop**, merged to `main` only when every gate is green; never a force push.

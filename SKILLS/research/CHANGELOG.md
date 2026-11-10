@@ -4,6 +4,15 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v22).** Iteration I7, systematicity. `self-improvement.md` gains §I.7: one iteration
+  is one atomic, revertable commit; a useful tool is officialized from `.agent/` scratch to
+  `scripts/` before it is relied on; version, changelog and scorecard move together; one branch per
+  loop, merged to `main` only green. `agent-repo-workflow` gains a commit-granularity rule (one
+  logical change, no formatting with behaviour, the body names the verification). The scorecard
+  gains `changelog_version` (front matter and changelog agree) and `tools_official` (the procedure
+  names no `.agent/dev` tool). `SCOPE.md` §2 now carries the ratchet: external memory,
+  standardization, instrumentation, division of labour, reproducibility, verification, leverage,
+  path dependence. Checks `21/21`, probes `7/7`.
 - **2026-11-11 (v21).** Iteration I6: a second history-free reader, one high and four medium findings.
   A missing `SOURCES.md` no longer passes two gates when `data/MANIFEST.tsv` proves the archive is
   populated; a row with no `local copy` path is now a problem, not an unchecked row. `render_indices

@@ -46,6 +46,13 @@ git diff --ignore-cr-at-eol --numstat   # the real edits, without the EOL noise
 
 Before pulling upstream changes: commit or stash the real edits, then `git merge --ff-only`. Never update a dirty tree by force.
 
+## Commit granularity
+
+One logical change per commit, and the commit must be revertable alone. The subject names the why
+and the scope; the body names the verification (command, output, gate). Never mix formatting,
+renaming or generated-file churn with behaviour: a reviewer must be able to see the change and undo
+it without touching an unrelated one. One loop iteration is one commit; a repair is its own.
+
 ## Documentation duty
 
 Same session as the work:
