@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: thirteen mutations of a temporary copy, twelve of which must fail a named check and one
+drift audit: fourteen mutations of a temporary copy, thirteen of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -73,6 +73,13 @@ def _run(tmp: Path) -> tuple[dict[str, bool], int, int]:
             data["score"]["passed"], data["score"]["total"])
 
 
+def _add_batch(tmp: Path) -> None:
+    """Add a batch row that repeats an id an existing batch already lists."""
+    folder = tmp / "scripts/batches"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "2026-01-01_probe.txt").write_text("2609.26457 duplicate AI/Harness/Skills_Workflows\n")
+
+
 def run_probes() -> tuple[bool, str]:
     """Drift audit: mutations of a copy must fail a named check; an edit that preserves meaning must not."""
     skill_p = "SKILLS/research/SKILL.md"
@@ -122,6 +129,7 @@ def run_probes() -> tuple[bool, str]:
              "| X-1 | accepted | a command | one check | none | — |\n")),
         ("absolute_path", "no_local_paths",
          lambda t: (t / "README.md").write_text(read(t / "README.md") + "\n/home/agent/private\n")),
+        ("duplicate_batch", "batch_dedupe", _add_batch),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -372,6 +380,31 @@ def main() -> int:
     ]
     check("no_local_paths", not local_paths,
           "; ".join(local_paths[:3]) if local_paths else f"{len(published)} files, none")
+
+    # 10j. one source, one fetch: no key repeated across the batch files
+    batch_dir = ROOT / "scripts/batches"
+    batch_files = sorted(batch_dir.glob("*.txt")) if batch_dir.is_dir() else []
+    seen_keys: dict[str, str] = {}
+    batch_dups: list[str] = []
+    for batch in batch_files:
+        for line in read(batch).splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            match = re.search(r"(\d{4}\.\d{4,5})", line.split()[0])
+            if match:
+                key = "arxiv:" + match.group(1)
+            else:
+                url = re.search(r"https?://\S+", line)
+                if not url:
+                    continue
+                key = "url:" + re.sub(r"^https?://(www\.)?", "", url.group(0)).rstrip("/").lower()
+            if key in seen_keys and seen_keys[key] != batch.name:
+                batch_dups.append(f"{key} in {seen_keys[key]} and {batch.name}")
+            seen_keys.setdefault(key, batch.name)
+    check("batch_dedupe", not batch_dups,
+          "; ".join(batch_dups[:3]) if batch_dups
+          else f"{len(batch_files)} batches, {len(seen_keys)} keys, no repeats")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")

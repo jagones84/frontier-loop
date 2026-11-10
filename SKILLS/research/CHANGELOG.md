@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v32).** Iteration I17: the batch files are checked for repeats. `batch_dedupe` fails
+  when one arXiv id or URL appears in two batches, which is how a second fetch of the same source slips
+  in; the registry is the outcome of the batches, so it cannot judge them. 25 batches, 358 keys, 0
+  repeats today; a fourteenth probe adds one and fails. Checks `31/31` + probes `14/14`.
 - **2026-11-11 (v31).** Iteration I16: portability is checked, not only audited. A fresh clone built
   with `git archive` passed all seven gates and `29/29`; `no_local_paths` now fails when a published
   file names an absolute `/home/`, `/Users/` or `C:\\` path, and a thirteenth probe appends one to the
