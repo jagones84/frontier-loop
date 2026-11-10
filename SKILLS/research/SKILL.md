@@ -125,8 +125,8 @@ cannot name the artifact, the stage did not happen.
 
 | # | you do | you leave | done when |
 |---|---|---|---|
-| 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, a locator per claim, gap ledger |
-| 2 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; 5–9 seeds, a falsifier each; the operator's choice recorded |
+| 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row |
+| 2 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
 | 3 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named |
 | 4 | A3: the anchored report | the dated report | novelty ledger, the killed seeds, the cycle position |
 | 5 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
@@ -155,6 +155,11 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v9).** A0 has a verifiable minimum: the surface map is opened class by class, every
+  ledger row says `read` or `observed` (with its date), a ledger of only `observed` rows is a retest,
+  and a row outside the boundary stays out of the ledger. A1 reads the target's plan and proposal store
+  before ideating, so an already-tracked gap is `carried`, not a second portfolio. The A1 gate itself
+  is unchanged: the operator still chooses 1–3 seeds.
 - **2026-11-10 (v8).** The order is stated in phases — **study** (A0–A1), **research** (preflight),
   **proposal** (A4) — and the study is defined as the artifact read in full, not a recap of an earlier
   session's test logs: those are one `observed` row each, the ledger is also read (`undocumented`,

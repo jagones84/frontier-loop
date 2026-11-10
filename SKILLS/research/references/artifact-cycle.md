@@ -20,12 +20,17 @@ Eight sections: **Identity** (path, type, version/commit/hash, owner, licence), 
 words** (one quotation with a locator, then a paraphrase — the paraphrase never replaces the quote),
 **Surface map**, **Observed behaviour** (every statement labelled `observed`, `documented` or
 `inferred`), **Gap ledger** (one row: `id`, class `missing|broken|slow|unsafe|undocumented|
-contradicted|unmeasured`, a locator in the artifact's own grammar, evidence, impact, confidence),
+contradicted|unmeasured`, a locator in the artifact's own grammar, source `read|observed`, evidence,
+impact, confidence),
 **Constraints**, **Boundary**, **Untrusted-input note**.
 
 **A-G1:** every claim about the artifact carries a locator; every inference is labelled; the brief
-names a version/commit/hash. If the artifact cannot be read, stop and say so — never reconstruct it
-from memory.
+names a version/commit/hash. The study covers the surface map class by class: every entry point and
+every module family is **opened**, not merely listed. Every ledger row is marked `read` or
+`observed` (an `observed` row carries its date), and a ledger of only `observed` rows is a retest,
+not a study. A row whose locator falls outside the boundary names its own target and stays out of the
+ledger; it may seed a `transfer`. If the artifact cannot be read, stop and say so — never reconstruct
+it from memory.
 
 **The surface map, by class** — read broadly before you read deeply: the entry points and the
 build/test path before any single file in detail.
@@ -51,6 +56,10 @@ like any other.
 locator (a `file:line`, a page, a `table.column`, a config key) before it becomes a seed. A gap that
 cannot be located is not a gap yet: it is a question for A0. A gap that is DONE is closed and stays
 out of the portfolio unless the closure itself is the defect.
+
+**Read the target's own store before ideating.** Its master plan, open proposals and closed rows are
+part of the artifact: a gap it already tracks is `carried` or `expanded` — never a second portfolio —
+and a row it closed stays closed unless the closure is the defect.
 
 Ideation starts from the **gap ledger**, not from the first interesting thing. The portfolio covers
 the ledger, not the subset an earlier session happened to exercise: a seed resting on a single
