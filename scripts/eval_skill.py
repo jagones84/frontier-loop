@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Deterministic scorecard for SKILLS/research — the instrument of the self-improvement loop.
+
+It measures properties a reader can check, not prose quality:
+  - structure: front matter, reference map, cross-references, procedures, scripts
+  - contract completeness: report sections, proposal fields, battery counts, stages
+  - sync: README tree, stale paths, version
+  - cost: lines in the procedure and in each door's minimum read set
+  - duplication: long normative lines present in more than one file
+
+Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
+Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
+drift audit: six mutations of a temporary copy, five of which must fail a named check and one
+meaning-preserving edit that must not.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
+    ROOT = ROOT.parent
+SKILL = ROOT / "SKILLS/research/SKILL.md"
+REFS = ROOT / "SKILLS/research/references"
+README = ROOT / "README.md"
+
+checks: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    checks.append((name, bool(ok), detail))
+
+
+def read(path: Path) -> str:
+    if not path.exists():
+        return ""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def reference_map(text: str) -> dict[str, str]:
+    """§ number -> reference file, parsed from the §3 table in SKILL.md."""
+    mapping: dict[str, str] = {}
+    for line in text.splitlines():
+        m = re.match(r"\|\s*§([0-9]+[A-Z]?)\s*\|\s*\[`?([^`\]]+?)`?\]", line)
+        if m:
+            mapping[m.group(1)] = m.group(2)
+    return mapping
+
+
+def _prepare(tmp: Path) -> None:
+    for name in ("SKILLS", "scripts", "template"):
+        shutil.copytree(ROOT / name, tmp / name, symlinks=True)
+    for name in ("README.md", "SCOPE.md", ".gitignore"):
+        shutil.copy2(ROOT / name, tmp / name)
+    shutil.copy2(Path(__file__).resolve(), tmp / "scripts/eval_skill.py")
+
+
+def _run(tmp: Path) -> tuple[dict[str, bool], int, int]:
+    proc = subprocess.run([sys.executable, str(tmp / "scripts/eval_skill.py"), "--json"],
+                          capture_output=True, text=True)
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {}, 0, 0
+    return ({c["name"]: c["pass"] for c in data["checks"]},
+            data["score"]["passed"], data["score"]["total"])
+
+
+def run_probes() -> tuple[bool, str]:
+    """Drift audit: mutations of a copy must fail a named check; an edit that preserves meaning must not."""
+    skill_p = "SKILLS/research/SKILL.md"
+    refs = "SKILLS/research/references"
+    mutations = [
+        ("delete_reference", "reference_map_resolves",
+         lambda t: (t / refs / "verifier.md").unlink()),
+        ("broken_section_ref", "section_refs_resolve",
+         lambda t: (t / skill_p).write_text(read(t / skill_p) + "\nSee §99.\n")),
+        ("stale_config_path", "stale_config_path",
+         lambda t: (t / "README.md").write_text(read(t / "README.md") + "\nconfig/archive.conf\n")),
+        ("crlf", "lf_no_bom",
+         lambda t: (t / skill_p).write_bytes(read(t / skill_p).replace("\n", "\r\n").encode())),
+        ("duplicate_fact", "duplication_budget",
+         lambda t: (t / refs / "report.md").write_text(
+             read(t / refs / "report.md") + "\n" + "\n".join(read(t / refs / "storage.md").splitlines()[45:105]) + "\n")),
+        ("meaning_preserving_edit", None,
+         lambda t: (t / skill_p).write_text(read(t / skill_p).replace(
+             "## 3. Where the detail lives", "## 3. Reference map"))),
+    ]
+    failures = []
+    for name, expect_fail, mutate in mutations:
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            _prepare(tmp)
+            mutate(tmp)
+            res, passed, total = _run(tmp)
+            if expect_fail is None:
+                ok = passed == total and total > 0
+                got = f"{passed}/{total} still pass"
+            else:
+                ok = res.get(expect_fail) is False
+                got = f"{expect_fail}={res.get(expect_fail)} ({passed}/{total})"
+            print(f"{'PASS' if ok else 'FAIL'} probe {name:22} {got}")
+            if not ok:
+                failures.append(name)
+    return (not failures, f"{len(mutations) - len(failures)}/{len(mutations)} probes behaved")
+
+
+def main() -> int:
+    skill = read(SKILL)
+    ref_names = sorted(p.name for p in REFS.glob("*.md"))
+    all_proc = skill + "\n" + "\n".join(read(REFS / n) for n in ref_names)
+
+    # 1. front matter, name/description/version
+    fm = skill.split("---", 2)[1] if skill.startswith("---") else ""
+    check("front_matter", "name:" in fm and "description:" in fm,
+          "name/description present" if fm else "no front matter")
+    check("front_matter_version", bool(re.search(r"^version:\s*\S+", fm, re.M)),
+          "version field" if re.search(r"^version:\s*\S+", fm, re.M) else "no version:")
+
+    # 2/3. reference map complete and resolvable
+    mapping = reference_map(skill)
+    listed = {Path(v).name for v in mapping.values()}
+    missing = sorted(set(ref_names) - listed)
+    dangling = sorted(v for v in mapping.values() if not (ROOT / "SKILLS/research" / v).exists())
+    check("reference_map_complete", not missing, f"unlisted: {missing}" if missing else "all listed")
+    check("reference_map_resolves", not dangling, f"missing: {dangling}" if dangling else "all resolve")
+
+    # 4. every §N reference in the entrypoint resolves through the map
+    used = set(re.findall(r"§([0-9]+[A-Z]?)", skill))
+    unknown = sorted(u for u in used if u not in mapping)
+    check("section_refs_resolve", not unknown, f"unknown: {unknown}" if unknown else "all resolve")
+
+    # 5. every procedure named in the router resolves, or the table says it is optional
+    proc_ok, proc_bad = True, []
+    in_table = False
+    table_text = ""
+    if "Procedures you may call" in skill:
+        table_text = skill.split("Procedures you may call", 1)[1].split("**Untrusted input", 1)[0]
+    table_optional = "optional" in table_text.lower()
+    for line in skill.splitlines():
+        if "Procedures you may call" in line:
+            in_table = True
+            continue
+        if in_table and line.startswith("## "):
+            break
+        if in_table and line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) < 2 or cells[0].startswith("---") or cells[0] == "stage":
+                continue
+            row = line.lower()
+            optional = table_optional or any(w in row for w in ("optional", "when installed", "if present", "fallback"))
+            names = re.findall(r"`([a-z0-9-]+)`", cells[1])
+            for name in names:
+                if name in ("read", "write", "grep"):
+                    continue
+                if not (ROOT / "SKILLS" / name).exists() and not optional:
+                    proc_bad.append(f"{name} (row: {cells[0]})")
+                    proc_ok = False
+    check("procedure_names_resolve", proc_ok, "; ".join(proc_bad) if proc_bad else "all resolve or marked optional")
+
+    # 6. every scripts/<name> named by the procedure exists
+    names = set(re.findall(r"scripts/([A-Za-z0-9_./-]+\.(?:py|sh))", all_proc))
+    absent = sorted(n for n in names if not (ROOT / "scripts" / n).exists())
+    check("named_scripts_exist", not absent, f"absent: {absent}" if absent else f"{len(names)} named, all present")
+
+    # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
+    report = read(REFS / "report.md")
+    report_flat = re.sub(r"\s+", " ", report)
+    sections = ["Scope", "Method", "TL;DR", "Findings", "Evidence table",
+                "Negative and contradicting evidence", "Open questions", "Coverage and dedupe record"]
+    miss = [s for s in sections if s not in report_flat]
+    check("report_sections", not miss, f"missing: {miss}" if miss else "8 sections")
+
+    # 8. proposal row: twelve fields
+    prop = read(REFS / "proposal.md")
+    block = prop.split("### 4.3", 1)[1].split("### 4.4", 1)[0] if "### 4.3" in prop else ""
+    rows = [l for l in block.splitlines() if re.match(r"\|\s*`[a-z /]+`\s*\|", l)]
+    check("proposal_fields", len(rows) == 12, f"{len(rows)} fields, expected 12")
+
+    # 9. battery: 75 questions, 16 [MUST] (only question lines count, not the prose around them)
+    battery = read(REFS / "battery.md")
+    q = len(re.findall(r"^\d+\.\s", battery, re.M))
+    must = len(re.findall(r"^\d+\.\s+\*\*\[MUST\]", battery, re.M))
+    check("battery_counts", q == 75 and must == 16, f"{q} questions, {must} [MUST]")
+
+    # 10. verifier sections V.1..V.6
+    ver = read(REFS / "verifier.md")
+    v = sorted(set(re.findall(r"### V\.(\d)", ver)))
+    check("verifier_sections", v == ["1", "2", "3", "4", "5", "6"], f"V.{','.join(v)}")
+
+    # 10b. the self-improvement contract exists and carries its four obligations
+    si = read(REFS / "self-improvement.md")
+    si_terms = ["scorecard", "non-regression", "drift", "verdict", "plateau"]
+    si_miss = [t for t in si_terms if t not in si.lower()]
+    check("self_improvement_contract", bool(si) and not si_miss and "§11" in skill,
+          f"missing: {si_miss}" if si_miss or not si else "scorecard, non-regression, drift, verdict, plateau, mapped")
+
+    # 11. artifact cycle stages
+    cyc = read(REFS / "artifact-cycle.md")
+    stages = [s for s in ("A0", "B0", "A1", "A2", "A3", "A4") if not re.search(rf"### 3\.\d {s}\b", cyc)]
+    check("cycle_stages", not stages, f"missing: {stages}" if stages else "A0,B0,A1,A2,A3,A4")
+
+    # 12. store-map: seven gate commands in §5, all present
+    sm = read(REFS / "store-map.md")
+    gate_block = sm.split("# 5. the seven gates", 1)[1] if "# 5. the seven gates" in sm else ""
+    gate_block = gate_block.split("# 6.", 1)[0]
+    gate_lines = [l for l in gate_block.splitlines() if re.match(r"\s*(bash|python3) scripts/", l)]
+    gate_scripts = [re.search(r"scripts/([A-Za-z0-9_./-]+\.(?:py|sh))", l).group(1) for l in gate_lines]
+    gate_absent = [g for g in gate_scripts if not (ROOT / "scripts" / g).exists()]
+    check("store_map_gates", len(gate_lines) == 7 and not gate_absent,
+          f"{len(gate_lines)} gates, absent={gate_absent}")
+
+    # 13. question track stages
+    qt = read(REFS / "question-track.md")
+    qt_missing = [t for t in ("T0", "T2", "T4", "T5", "T6", "T7", "T8") if t not in qt]
+    check("question_track_stages", not qt_missing, f"missing: {qt_missing}" if qt_missing else "T0,T2,T4-T8")
+
+    # 14. README names every published face
+    rd = read(README)
+    faces = ["SKILLS/", "scripts/", "template/", "SCOPE.md"]
+    rd_missing = [f for f in faces if f not in rd]
+    check("readme_faces", not rd_missing, f"missing: {rd_missing}" if rd_missing else "all named")
+
+    # 15. no stale config/ path in the published docs
+    stale = []
+    for name, text in (("README.md", rd), ("SKILL.md", skill), *[(f"references/{n}", read(REFS / n)) for n in ref_names]):
+        if re.search(r"(?<!no )config/", text):
+            stale.append(name)
+    check("stale_config_path", not stale, f"mentions config/: {stale}" if stale else "none")
+
+    # 16. LF, no BOM
+    bad = []
+    for p in [SKILL, *[REFS / n for n in ref_names], README]:
+        b = p.read_bytes()
+        if b.startswith(b"\xef\xbb\xbf") or b"\r\n" in b:
+            bad.append(p.name)
+    check("lf_no_bom", not bad, f"CRLF/BOM: {bad}" if bad else "LF, no BOM")
+
+    # metrics
+    proc_files = [SKILL, *[REFS / n for n in ref_names]]
+    total_lines = sum(len(read(p).splitlines()) for p in proc_files)
+    question_set = [SKILL, REFS / "question-track.md", REFS / "storage.md", REFS / "report.md",
+                    REFS / "templates.md", REFS / "store-map.md"]
+    artifact_set = [SKILL, REFS / "artifact-cycle.md", REFS / "storage.md", REFS / "proposal.md",
+                    REFS / "report.md", REFS / "templates.md", REFS / "store-map.md",
+                    REFS / "verifier.md", REFS / "implementation-closure.md"]
+    q_lines = sum(len(read(p).splitlines()) for p in question_set)
+    a_lines = sum(len(read(p).splitlines()) for p in artifact_set)
+    si_lines = len(read(SKILL).splitlines()) + len(read(REFS / "self-improvement.md").splitlines())
+
+    long_lines: Counter[str] = Counter()
+    for p in proc_files:
+        seen = set()
+        for line in read(p).splitlines():
+            norm = re.sub(r"\s+", " ", line.strip())
+            if len(norm) > 80 and norm not in seen:
+                long_lines[norm] += 1
+                seen.add(norm)
+    dup = sorted((n, l) for l, n in long_lines.items() if n > 1)
+
+    # duplicated 8-word shingles across reference files: a proxy for one fact in two homes
+    shingle_owner: dict[tuple[str, ...], set[str]] = {}
+    for p in proc_files:
+        words = re.findall(r"[a-z0-9]+", read(p).lower())
+        for i in range(len(words) - 7):
+            shingle_owner.setdefault(tuple(words[i:i + 8]), set()).add(p.name)
+    dup_shingles = sum(1 for owners in shingle_owner.values() if len(owners) > 1)
+
+    # 19. duplication budget: set at 20 after I3 (I2 measured 44, I3 13)
+    check("duplication_budget", dup_shingles <= 20, f"{dup_shingles} shingles (budget 20)")
+
+    # 20. drift audit (only with --probes): mutations must fail, a meaning-preserving edit must not
+    if "--probes" in sys.argv:
+        probes_ok, probes_detail = run_probes()
+        check("drift_probe_suite", probes_ok, probes_detail)
+
+    passed = sum(1 for _, ok, _ in checks if ok)
+    total = len(checks)
+    out = {
+        "source": str(SKILL),
+        "checks": [{"name": n, "pass": ok, "detail": d} for n, ok, d in checks],
+        "score": {"passed": passed, "total": total, "ratio": round(passed / total, 3)},
+        "metrics": {
+            "procedure_lines": total_lines,
+            "question_door_min_lines": q_lines,
+            "artifact_door_min_lines": a_lines,
+            "self_improvement_min_lines": si_lines,
+            "duplicated_long_lines": len(dup),
+            "duplicated_8word_shingles": dup_shingles,
+        },
+    }
+
+    if "--json" in sys.argv:
+        print(json.dumps(out, indent=2))
+    elif "--dupes" in sys.argv:
+        for phrase, owners in sorted(shingle_owner.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            if len(owners) > 1:
+                print(f"{len(owners)} {' '.join(phrase)}  <= {sorted(owners)}")
+    else:
+        for n, ok, d in checks:
+            print(f"{'PASS' if ok else 'FAIL'} {n:26} {d}")
+        print(f"\nscore {passed}/{total} = {passed / total:.2f}")
+        print(f"procedure_lines={total_lines} question_door_min_lines={q_lines} "
+              f"artifact_door_min_lines={a_lines} self_improvement_min_lines={si_lines} "
+              f"duplicated_long_lines={len(dup)} duplicated_8word_shingles={dup_shingles}")
+    return 0 if passed == total else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

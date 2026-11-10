@@ -51,6 +51,9 @@ python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
 
+When the artifact is this procedure, its scorecard is `python3 scripts/eval_skill.py --probes`; it
+is not an eighth gate and it does not replace any of the seven.
+
 **What "done" looks like:** the report exists at its path and every `sources:` key resolves; the class
 baseline exists at its path with a stored source per row; its
 TL;DR bullets each carry a key or a locator; the index lists every retrieved source and generated

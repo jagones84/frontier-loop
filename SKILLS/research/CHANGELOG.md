@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v19).** Iteration I4: the scorecard becomes part of the machine. The instrument moves
+  from gitignored `.agent/dev/` to `scripts/eval_skill.py` (README lists it; §11 names it; §9 says it
+  is not an eighth gate) and gains `--probes`: six mutations of a temporary copy — deleted reference,
+  broken `§`, stale `config/` path, CRLF, a fact copied twice, and one meaning-preserving edit that
+  must not change the score. Result `20/20`. The first broken-reference probe was wrong (it renamed
+  the map entry with the reference, so the document stayed consistent); it was replaced with a bogus
+  `§99` use, which the check catches. The probe suite is now the drift audit of §I.4.
 - **2026-11-11 (v18).** Iteration I3, compression: one fact, one home. Paths live in §9 only (A0
   points there); the proposal field rules live in §4.3 and `templates.md` keeps only the skeleton;
   the battery owns its counts (§7A), so `proposal.md` and the entrypoint stop repeating them; the

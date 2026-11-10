@@ -38,7 +38,8 @@ A2 stores sources like any other research. A5 changes the procedure and its gate
 
 Metrics are reported beside the checks: procedure lines, question-door and artifact-door minimum
 read sets, duplicated long lines and duplicated 8-word shingles. A cost metric that grows without a
-contract gain is a finding, not a neutral fact.
+contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_skill.py`;
+`--probes` adds the drift audit. It is not an eighth gate and replaces none of the seven.
 
 ### I.4 Non-regression and drift
 
