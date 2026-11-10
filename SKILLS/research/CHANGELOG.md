@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v51).** Iteration I37: the four leftovers, closed cheaply. `render_indices.py --run
+  --report` resolves a relative path from the archive root, so a rehearsal no longer repeats the
+  prefix; the text now says gates 1–2 inspect the repository and not the sandbox, that a TL;DR bullet
+  is a claim and never a finding, and that a harness without a jail says so in `sandbox:`. Four
+  ambiguities from two rehearsals, four one-line answers, no new check. Procedure `1400/1400`; checks
+  `39/39` + probes `23/23`.
 - **2026-11-11 (v50).** Iteration I36: who approved, and which text was read. An operator gate now
   names the person who passed it — a harness that answers its own question is recorded as `gate: auto`
   and the proposal keeps `operator: pending`, because rehearsal 2's harness did exactly that. A

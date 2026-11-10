@@ -56,12 +56,12 @@ closure: <path to the closure note, or none>
 ```
 
 Mandatory sections, in this order: **Scope** (searched, excluded, why) · **Method** (agents,
-sources, dedupe verdict, what was *not* verified) · **TL;DR** (8–10 bullets, each with its `S-…`
-key) · **Findings** (prose; every number carries a key and a label) · **Evidence table** (key /
-source / contribution / headline number + metric name) · **Negative and contradicting evidence**
-(never empty; if none, say you looked and did not find it) · **Open questions** · **Coverage and
-dedupe record** (new / reused / excluded; knowledge-base mirror `yes | not requested`). For reports
-dated 2026-11-11 or later, gate 3 checks these eight headings, in this order.
+sources, dedupe verdict, what was *not* verified) · **TL;DR** (8–10 bullets, each a claim with
+its key or locator) · **Findings** (prose; every number carries a key and a label) · **Evidence
+table** (key / source / contribution / headline number + metric) · **Negative and contradicting
+evidence** (never empty; if none, say you looked and did not find it) · **Open questions** ·
+**Coverage and dedupe record** (new / reused / excluded; KB mirror `yes | not requested`). Gate 3
+checks these eight headings, in this order, for reports dated 2026-11-11 or later.
 
 The report is English, always (quoted text keeps its language under an English gloss); front-matter
 paths are repo- or target-relative, never absolute. Gate 3 checks both for the same reports.

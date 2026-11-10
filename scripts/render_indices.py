@@ -457,7 +457,8 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.run:
-        reports = [os.path.abspath(p) for p in args.report]
+        reports = [os.path.join(ROOT, p) if not os.path.isabs(p) and os.path.exists(os.path.join(ROOT, p))
+                   else os.path.abspath(p) for p in args.report]
         if not reports:
             print("--run needs at least one --report")
             return 1

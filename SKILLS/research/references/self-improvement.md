@@ -38,8 +38,8 @@ research; A5 changes the procedure and its gates in one commit.
 
 Metrics are reported beside the checks: procedure lines, question-door and artifact-door minimum
 read sets, duplicated long lines and duplicated 8-word shingles. A cost metric that grows without a
-contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_skill.py`;
-`--probes` adds the drift audit. It is not an eighth gate and replaces none of the seven.
+contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_skill.py`; `--probes`
+adds the drift audit.
 
 The scorecard also carries **cost ceilings**. A ceiling crossed is a finding: the next iteration
 compresses first, or raises it in a verdict that says why.
@@ -124,8 +124,7 @@ before the change and keep it after it lands:
 - **Generation.** One page per iteration at `SKILLS/research/proposals/<date>_<i>.md`: a decision
   line, then one row per candidate change with `id`, `status` (`accepted`, `rejected`, `parked`),
   `title`, `subject`, `impact`, `proof`, `metric` with its protocol, `entropy`, `rollback` and
-  `falsifier`. A rejected candidate stays on the page, and every falsifier is written before the
-  change, never after it.
+  `falsifier`. Every falsifier is written before the change, and a rejected row stays.
 - **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
   beside it — self-contained, no assets — and `--check` fails when the HTML is not a render. The pages
   ship with the skill, so a clone keeps the why; the closure remains the record.
@@ -140,8 +139,8 @@ row names a proof and a metric other than `not measured`, and a page with no acc
 
 ### I.11 Elasticity — the bounded probe
 
-A loop that only climbs its own scorecard converges to the best version of its first paradigm: the
-instrument cannot rank a change it cannot see. Keep a hinge.
+A loop that only climbs its own scorecard converges to its first paradigm: it cannot rank what it
+cannot see. Keep a hinge.
 
 - **One probe per iteration at most**, marked `probe`: a change this scorecard cannot justify. Two is
   a rewrite without a decision.
@@ -189,14 +188,15 @@ five iterations carries one **rehearsal**: an agent that did not write the chang
 an object in a sandbox, and gates 3–7 judge the result.
 
 - **Consumer:** a different agent family, or a fresh subagent with a bounded brief, given the
-  entrypoint, the stage file, the object and the sandbox — never this iteration's page or notes. What
-  it needs and cannot find is a defect of the text. When two copies of the skill are visible, the one
-  the brief named wins and the record says which version it read.
+  entrypoint, the stage file, the object and the sandbox, never this iteration's page or notes. What
+  it needs and cannot find is a defect of the text. When two copies are visible, the one the brief
+  named wins and the record says which version it read.
 - **Sandbox:** the object copied under `.agent/rehearsal/<date>_<slug>/`, `ARCHIVE_ROOT` pointed
-  there; the real registry untouched, stale generated files left in place on purpose.
+  there; the real registry untouched, stale generated files left in place on purpose. Gates 1–2
+  inspect the repository, not the sandbox; a harness without a jail says so in `sandbox:`.
 - **Record:** `SKILLS/research/rehearsals/<date>_r<n>_<slug>.md`, published with the skill, carrying
   `iteration:`, `skill:` (path and `version:`), `consumer:`, `object:`, `sandbox:`, `brief:`,
-  `artefacts:`, `gate:` verbatim and `ambiguity:`. `check:consumer_run` fails when the newest record is
-  older than five iterations or a field is missing.
+  `artefacts:`, `gate:` verbatim and `ambiguity:`; `check:consumer_run` fails when the newest record
+  is older than five iterations or a field is missing.
 - **What it buys:** a new gate enters only after a consumer artefact met it; a batch without a
   rehearsal may not claim above L2. An ambiguity is a defect even when the consumer ends green.
