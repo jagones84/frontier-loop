@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v56).** I41 follow-up: the three `.agent` roots are named once, in `store-map.md` —
+  `<R>/.agent` (research-root state), `<T>/.agent` (target store), `skill_tester_harness/` (tracked
+  bench; raw runs in `<R>/.agent/tester_harness/runs/`) — and a consumer writes in its own roots,
+  never here. `agent_roots` fails if the paragraph loses a root; `.agent/README.md` and the project
+  rules repeat the map. The stale `SOURCES.md` backup is gone. Procedure `1400/1400`; 43 checks and
+  26 probes, with `consumer_run` still asking for the third rehearsal.
 - **2026-11-11 (v55).** Iteration I41: local state is organised by kind. `self-improvement.md` §I.6
   says one folder per artefact and no loose file at the state root; `.agent/README.md` maps
   `scorecards/`, `gates/`, `logs/`, `cycles/`, `tester_harness/proposals/`, `dev/`, `ci/`, `backups/`

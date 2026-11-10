@@ -1,6 +1,6 @@
 # Agent working state — never versioned. One tree per kind (map: .agent/README.md, layout:
 # .trae/rules/project_rules.md §2): HANDOFF.md, USER_PROMPTS.md and README-*.md at the root;
-# plans/, cycles/, scorecards/, gates/, logs/, tester_harness/proposals/, dev/, ci/, backups/;
+# plans/, cycles/, scorecards/, gates/, logs/, tester_harness/proposals/, dev/, ci/;
 # trash/ is disposable. No loose file at the root.
 /.agent/
 

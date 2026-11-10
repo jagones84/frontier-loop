@@ -20,15 +20,15 @@
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
 | verdict (§10) | `<T>/.agent/docs/research/<D>_<slug>-verdict.md` — beside the closure, never a report |
 
-`<R>` is fixed once per run, written in the anchor: the workspace's own archive when it holds
-`SOURCES.md` and `data/`, else the one that ships the skill — one registry, never two.
+**Three roots, never one.** `<R>/.agent` is the research root's state (`HANDOFF.md`, `cycles/`);
+`<T>/.agent` the target's store (`docs/{research,proposals,plans}/`); `skill_tester_harness/` the tracked
+bench, raw runs in `<R>/.agent/tester_harness/runs/`. A consumer writes in its own roots, never here; no `.agent` in the skill folder.
 
-Cycle folders are numbered by **stage**, not sequence: a stage the target owns is absent, so a
-non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` in `<R>`, and
-`00-anchor.md`, `03-proposal.md`, `04-implementation.md` in `<T>`.
+`<R>` is fixed once per run, written in the anchor: the workspace's own archive when it holds `SOURCES.md` and `data/`, else the one that ships the skill — one registry, never two.
 
-Nothing durable is published under `.agent/` inside `<R>`: it is gitignored working state. Nothing
-generated is edited by hand; the self-proposal history is deliberately local.
+Cycle folders are numbered by **stage**, not sequence: a target-owned stage is absent, so a non-archive cycle holds `00-baseline`, `01-seeds`, `02-retrieval` in `<R>` and `00-anchor`, `03-proposal`, `04-implementation` in `<T>`.
+
+Nothing durable is published under `.agent/` inside `<R>`; the self-proposal history is deliberately local, and nothing generated is hand-edited.
 
 ```bash
 cd <R>

@@ -351,6 +351,12 @@ def main() -> int:
     else:
         check("state_layout", True, "local state absent")
 
+    # 6e. the three .agent roots are named once, in the store map
+    roots = ["<R>/.agent", "<T>/.agent", "skill_tester_harness/", "raw runs"]
+    roots_miss = [t for t in roots if t not in read(REFS / "store-map.md")]
+    check("agent_roots", not roots_miss,
+          f"missing: {roots_miss}" if roots_miss else "three roots named")
+
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")
     report_flat = re.sub(r"\s+", " ", report)
