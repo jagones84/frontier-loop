@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v53).** Iteration I39: the tester harness has a tracked home. `skill_tester_harness/`
+  holds the live driver, the mocked probe, the `mini-agent` fixture and the rehearsal records;
+  `.agent/tester_harness/proposals/` keeps the loop's decision history local and gitignored, and
+  `.agent/tester_harness/runs/` the raw sandboxes. `render_proposal.py` and `eval_skill.py` read the
+  local history and pass when it is absent; `consumer_run` reads the tracked records. README, §I.10,
+  §I.14 and the store map name the new paths. Procedure `1400/1400`; checks `40/40`; probes `24/24`.
 - **2026-11-11 (v52).** Iteration I38: an A4 page proves its answers. A row's `Q<n>` lines must equal
   the battery's sixteen ids, and `scripts/check_proposal.py` (new) fails a page with a missing field,
   id or decision line; `eval_skill.py` gains `proposal_must`, replaying a complete and a mutated page.

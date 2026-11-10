@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a self-proposal page to a self-contained HTML file beside it.
 
-A self-proposal is the decision page of one loop iteration (SKILLS/research/proposals/). The
+A self-proposal is the decision page of one loop iteration (`.agent/tester_harness/proposals/`). The
 Markdown page is canonical; this script writes `<stem>.html` — no external assets, no script, one
 file the operator can open — and `--check` proves the HTML is a render of the Markdown, never a
 hand-edited second copy.
@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
     ROOT = ROOT.parent
-PROPOSALS = ROOT / "SKILLS/research/proposals"
+PROPOSALS = ROOT / ".agent/tester_harness/proposals"
 
 FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 STYLE = """
@@ -183,7 +183,11 @@ def render_index(all_pages: list[Path]) -> str:
 
 def main(argv: list[str]) -> int:
     check = "--check" in argv
-    targets = [Path(a) for a in argv[1:] if a.endswith(".md")] or pages()
+    explicit = [Path(a) for a in argv[1:] if a.endswith(".md")]
+    if not explicit and not PROPOSALS.is_dir():
+        print("no local proposal history; nothing to check" if check else "no local proposal history")
+        return 0
+    targets = explicit or pages()
     all_pages = pages()
     problems = []
     for page in targets:

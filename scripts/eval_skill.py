@@ -57,7 +57,7 @@ def reference_map(text: str) -> dict[str, str]:
 
 def _stale_rehearsal(tmp: Path) -> None:
     """Replace every rehearsal record with one from an old iteration: the window must fail."""
-    folder = tmp / "SKILLS/research/rehearsals"
+    folder = tmp / "skill_tester_harness/records"
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.md"):
         old.unlink()
@@ -70,17 +70,22 @@ def _stale_rehearsal(tmp: Path) -> None:
 
 def _rehearsal_without_skill(tmp: Path) -> None:
     """Strip the `skill:` line from every record: the version must be named."""
-    for rec in (tmp / "SKILLS/research/rehearsals").glob("*.md"):
+    for rec in (tmp / "skill_tester_harness/records").glob("*.md"):
         text = rec.read_text(encoding="utf-8")
         rec.write_text("\n".join(l for l in text.splitlines() if not l.startswith("skill:")),
                        encoding="utf-8")
 
 
 def _prepare(tmp: Path) -> None:
-    for name in ("SKILLS", "scripts", "template"):
+    for name in ("SKILLS", "skill_tester_harness", "scripts", "template"):
         shutil.copytree(ROOT / name, tmp / name, symlinks=True)
     for name in ("README.md", "SCOPE.md", ".gitignore"):
         shutil.copy2(ROOT / name, tmp / name)
+    local = ROOT / ".agent/tester_harness/proposals"
+    if local.is_dir():
+        dest = tmp / ".agent/tester_harness/proposals"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(local, dest)
     shutil.copy2(Path(__file__).resolve(), tmp / "scripts/eval_skill.py")
 
 
@@ -100,6 +105,20 @@ def _add_batch(tmp: Path) -> None:
     folder = tmp / "scripts/batches"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "2026-01-01_probe.txt").write_text("2609.26457 duplicate AI/Harness/Skills_Workflows\n")
+
+
+def _write_proposal(tmp: Path, name: str, text: str) -> None:
+    """Write a local self-proposal page; the history is absent from a fresh copy by design."""
+    folder = tmp / ".agent/tester_harness/proposals"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_text(text, encoding="utf-8")
+
+
+def _drop_local_history(tmp: Path) -> None:
+    """A clone has no local history: the proposal checks must pass as `local history absent`."""
+    folder = tmp / ".agent/tester_harness/proposals"
+    if folder.is_dir():
+        shutil.rmtree(folder)
 
 
 def run_probes() -> tuple[bool, str]:
@@ -144,19 +163,19 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / skill_p).write_text(read(t / skill_p).replace(
              "## 3. Where the detail lives", "## 3. Reference map"))),
         ("proposal_without_proof", "proposal_rows",
-         lambda t: (t / "SKILLS/research/proposals/2026-01-01_probe.md").write_text(
+         lambda t: _write_proposal(t, "2026-01-01_probe.md",
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
              "| X-1 | accepted | none | not measured | none | — |\n")),
         ("probe_without_measurement", "proposal_rows",
-         lambda t: (t / "SKILLS/research/proposals/2026-01-02_probe.md").write_text(
+         lambda t: _write_proposal(t, "2026-01-02_probe.md",
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
              "| X-1 | probe | none | not measured | none | — |\n")),
         ("prediction_missing", "prediction_ledger",
-         lambda t: (t / "SKILLS/research/proposals/2026-01-03_probe.md").write_text(
+         lambda t: _write_proposal(t, "2026-01-03_probe.md",
              "---\ntitle: probe\niteration: I99\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
@@ -168,25 +187,26 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / "scripts/batches/2026-01-02_probe.txt").write_text(
              "this line is not one of the three shapes\n")),
         ("short_proposal_row", "proposal_rows",
-         lambda t: (t / "SKILLS/research/proposals/2026-01-04_probe.md").write_text(
+         lambda t: _write_proposal(t, "2026-01-04_probe.md",
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "| --- | --- | --- | --- | --- | --- |\n"
              "| X-1 | accepted | a command |\n")),
         ("iteration_filename_mismatch", "proposal_identity",
-         lambda t: (t / "SKILLS/research/proposals/2026-11-11_i99.md").write_text(
+         lambda t: _write_proposal(t, "2026-11-11_i99.md",
              "---\ntitle: probe\niteration: I98\ndate: 2026-11-11\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "| --- | --- | --- | --- | --- | --- |\n"
              "| X-1 | accepted | a command | one check | none | — |\n")),
         ("row_id_from_another_iteration", "proposal_ids",
-         lambda t: (t / "SKILLS/research/proposals/2026-11-12_i99.md").write_text(
+         lambda t: _write_proposal(t, "2026-11-12_i99.md",
              "---\ntitle: probe\niteration: I99\ndate: 2026-11-12\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "| --- | --- | --- | --- | --- | --- |\n"
              "| I98-1 | accepted | a command | one check | none | — |\n")),
         ("rehearsal_out_of_window", "consumer_run", _stale_rehearsal),
         ("rehearsal_without_skill", "consumer_run", _rehearsal_without_skill),
+        ("local_history_absent", None, _drop_local_history),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -379,9 +399,9 @@ def main() -> int:
           f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
 
     # 10e-b. the cycle carries a consumer run: an agent that did not write the change, judged by a gate
-    proposals = [p for p in sorted((ROOT / "SKILLS/research/proposals").glob("*.md"))
-                 if p.name != "LEDGER.md"]
-    rehearse_dir = ROOT / "SKILLS/research/rehearsals"
+    proposals = [p for p in sorted((ROOT / ".agent/tester_harness/proposals").glob("*.md"))
+                 if p.name != "LEDGER.md"] if (ROOT / ".agent/tester_harness/proposals").is_dir() else []
+    rehearse_dir = ROOT / "skill_tester_harness/records"
     rehearse = sorted(rehearse_dir.glob("*.md")) if rehearse_dir.is_dir() else []
     fields = ("iteration:", "skill:", "consumer:", "object:", "sandbox:", "brief:", "artefacts:",
               "gate:", "ambiguity:")
@@ -401,15 +421,16 @@ def main() -> int:
             rehearse_bad.append(f"{rec.name}: the author is not a consumer")
         elif skill_line and not re.search(r"\bv\d+", skill_line.group(1)):
             rehearse_bad.append(f"{rec.name}: skill line names no version")
-        if it:
+        if it and latest:
             ages.append(latest - int(it.group(1)))
     if not rehearse:
-        rehearse_bad.append("no record: SKILLS/research/rehearsals/ is empty")
+        rehearse_bad.append("no record: skill_tester_harness/records/ is empty")
     elif ages and min(ages) > 5:
         rehearse_bad.append(f"newest rehearsal is {min(ages)} iterations behind I{latest}")
     check("consumer_run", not rehearse_bad,
           "; ".join(rehearse_bad) if rehearse_bad
-          else f"{len(rehearse)} rehearsal(s), newest within {min(ages)} of I{latest}")
+          else (f"{len(rehearse)} rehearsal(s), newest within {min(ages)} of I{latest}" if ages
+                else f"{len(rehearse)} rehearsal(s), fields only (local history absent)"))
 
     # 10f. an accepted proposal row must name a proof and a measured metric
     prop_bad: list[str] = []
@@ -504,14 +525,15 @@ def main() -> int:
           "; ".join(id_bad) if id_bad else f"{len(seen_ids)} row ids, all tied to their page")
 
     # 10g. the pages have one reading path, and it lists every page
-    index_path = ROOT / "SKILLS/research/proposals/INDEX.html"
+    index_path = ROOT / ".agent/tester_harness/proposals/INDEX.html"
     index = read(index_path)
     unlisted = [p.stem for p in proposals if f"{p.stem}.html" not in index]
-    check("proposal_index", bool(index) and not unlisted,
-          f"missing from index: {unlisted}" if unlisted else f"{len(proposals)} pages listed")
+    check("proposal_index", (bool(index) and not unlisted) if proposals else True,
+          f"missing from index: {unlisted}" if unlisted else
+          (f"{len(proposals)} pages listed" if proposals else "local history absent"))
 
     # 10h. every iteration from I15 on predicts a movement and records the outcome
-    ledger_text = read(ROOT / "SKILLS/research/proposals/LEDGER.md")
+    ledger_text = read(ROOT / ".agent/tester_harness/proposals/LEDGER.md")
     ledger_rows: dict[str, list[str]] = {}
     for line in ledger_text.splitlines():
         if line.startswith("|") and "`" in line:
@@ -531,7 +553,8 @@ def main() -> int:
         elif row[4].lower() not in ("yes", "partial", "no"):
             ledger_bad.append(f"{page.name}: hit must be yes|partial|no")
     check("prediction_ledger", not ledger_bad,
-          "; ".join(ledger_bad) if ledger_bad else f"{len(ledger_rows)} predictions scored")
+          "; ".join(ledger_bad) if ledger_bad else
+          (f"{len(ledger_rows)} predictions scored" if proposals else "local history absent"))
 
     # 10j. a published file names no absolute local path: a clone lives somewhere else
     published = [SKILL, README, ROOT / "SCOPE.md", *sorted(REFS.glob("*.md"))]

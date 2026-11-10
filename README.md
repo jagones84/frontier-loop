@@ -13,8 +13,9 @@ and is gitignored.
 
 | path | what it is |
 | --- | --- |
-| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `proposals/` the decision page of each loop iteration (Markdown canonical, HTML its render), `rehearsals/` the record of each consumer run, `CHANGELOG.md` its history |
+| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `CHANGELOG.md` its history |
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
+| `skill_tester_harness/` | the tracked test bench: live driver, mocked probe, `fixtures/mini-agent/`, `records/`; the loop's proposal history is local and gitignored |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
 | `SCOPE.md` | the project's scope, and the brief for the self-improvement loop |
@@ -71,10 +72,10 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_indices.py` | write `url.txt`, the leaf views and a run index |
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
-| `render_proposal.py` | render the proposal pages and their index to HTML; `--check` proves they are generated |
+| `render_proposal.py` | render the local self-proposal history to HTML; `--check` proves it is generated, and an absent history is not a failure |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
 | `check_proposal.py` | check an A4 page: decision line, twelve fields, exactly the 16 `[MUST]` ids |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and twenty-three drift probes with `--probes` |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and twenty-four drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements

@@ -27,8 +27,8 @@ Cycle folders are numbered by **stage**, not sequence: a stage the target owns i
 non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` in `<R>`, and
 `00-anchor.md`, `03-proposal.md`, `04-implementation.md` in `<T>`.
 
-Nothing durable lives under `.agent/` inside `<R>`: it is gitignored working state. Nothing
-generated is edited by hand.
+Nothing durable is published under `.agent/` inside `<R>`: it is gitignored working state. Nothing
+generated is edited by hand; the self-proposal history is deliberately local.
 
 ```bash
 cd <R>

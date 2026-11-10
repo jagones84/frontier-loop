@@ -109,8 +109,8 @@ done)
 if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
 
 echo "== proposal pages =="
-# A self-proposal is published with the skill: the Markdown is canonical and the HTML is its render.
-# `--check` proves the HTML was generated from the Markdown and never hand-edited (skill §I.10).
+# The self-proposal history is local and gitignored; when it is absent, `--check` says so and passes.
+# When it is present, the Markdown is canonical and the HTML must be its render (skill §I.10).
 if ! python3 "$A/scripts/render_proposal.py" --check; then fail=1; fi
 
 echo "== result =="

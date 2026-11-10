@@ -122,13 +122,13 @@ a revised selection mechanism justified by evidence. A rise is a finding the ver
 An iteration that changes the procedure is a proposal with one reader: whoever runs the loop. Write it
 before the change and keep it after it lands:
 
-- **Generation.** One page per iteration at `SKILLS/research/proposals/<date>_<i>.md`: a decision
-  line, then one row per candidate change with `id`, `status` (`accepted`, `rejected`, `parked`),
-  `title`, `subject`, `impact`, `proof`, `metric` with its protocol, `entropy`, `rollback` and
-  `falsifier`. Every falsifier is written before the change, and a rejected row stays.
+- **Generation.** One page per iteration at `<R>/.agent/tester_harness/proposals/<date>_<i>.md`
+  (local): a decision line, then one row per candidate change with `id`, `status` (`accepted`,
+  `rejected`, `parked`), `title`, `subject`, `impact`, `proof`, `metric` with its protocol, `entropy`,
+  `rollback` and `falsifier`. Every falsifier is written before the change; a rejected row stays.
 - **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
   beside it — self-contained, no assets — and `--check` fails when the HTML is not a render. The pages
-  ship with the skill, so a clone keeps the why; the closure remains the record.
+  stay local; `CHANGELOG.md` ships the why, and the closure remains the record.
 - **Application.** Only an `accepted` row may be applied, and the closure cites the row ids it landed.
   A row whose metric cannot be stated is `parked`; a page edited after A5 to match what happened is a
   rewrite, not a proposal. An operator gate names the person who passed it: when a harness answers its
@@ -192,10 +192,10 @@ an object in a sandbox, and gates 3–7 judge the result.
   entrypoint, the stage file, the object and the sandbox, never this iteration's page or notes. What
   it needs and cannot find is a defect of the text. When two copies are visible, the one the brief
   named wins and the record says which version it read.
-- **Sandbox:** the object copied under `.agent/rehearsal/<date>_<slug>/`, `ARCHIVE_ROOT` pointed
-  there; the real registry untouched, stale generated files left in place on purpose. Gates 1–2
-  inspect the repository, not the sandbox; a harness without a jail says so in `sandbox:`.
-- **Record:** `SKILLS/research/rehearsals/<date>_r<n>_<slug>.md`, published with the skill, carrying
+- **Sandbox:** the object copied under `.agent/tester_harness/runs/<date>_<slug>/`, `ARCHIVE_ROOT`
+  pointed there; the real registry untouched, stale generated files left in place on purpose. Gates
+  1–2 inspect the repository, not the sandbox; a harness without a jail says so in `sandbox:`.
+- **Record:** `<R>/skill_tester_harness/records/<date>_r<n>_<slug>.md`, tracked with the harness, carrying
   `iteration:`, `skill:` (path and `version:`), `consumer:`, `object:`, `sandbox:`, `brief:`,
   `artefacts:`, `gate:` verbatim and `ambiguity:`; `check:consumer_run` fails when the newest record
   is older than five iterations or a field is missing.
