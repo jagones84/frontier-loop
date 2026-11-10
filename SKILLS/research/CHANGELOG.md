@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-10 (v13).** The date became a stored field, because the v12 freshness rule could not be
+  applied: `archive-markdown/1` gains `published`, §1.5 writes it at the structural copy, and §1.7
+  states the date-resolution order — front matter → video folder stem → arXiv `YYMM` → `undated` — and
+  makes reuse **conditional**: an `undated` source can be cited, never as a `frontier` claim. A row
+  whose folder lacks `index.json` is incomplete even when the gates pass; `backfill_docling.py
+  --status` is the check.
 - **2026-11-10 (v12).** Freshness and provenance are wired into both research waves: B0 records the
   §1.7 window, a `frontier` row needs a source inside it **and newer than the object's version**, and
   every capability family a named competitor advertises is a row or a recorded skip; A2 reuses a stored

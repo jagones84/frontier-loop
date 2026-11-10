@@ -132,8 +132,8 @@ guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `op
    only; `rss-feeds` for releases; `reddit-reading` for practitioner signal. A discovery answer is
    a lead, never a source. Search terms come from the gap's mechanism and class, not from the
    incident that exposed it. The window is §1.7's and is written in the batch header; a source already
-   under `data/` is **reused, never re-fetched**, and its date decides whether it still counts as
-   current.
+   under `data/` is **reused, never re-fetched**, but only if its date is inside the window — an
+   `undated` source can be cited, never as a `frontier` claim (§1.7).
 4. **Snowball** backward from references and forward from citations, one hop at a time; record every
    hop.
 5. **Dedupe** (§1.7) before fetching anything.
