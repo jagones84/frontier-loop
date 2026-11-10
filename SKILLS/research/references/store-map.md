@@ -7,6 +7,7 @@
 | artifact | path |
 |---|---|
 | anchor brief | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`, or `<R>/.agent/cycles/<D>_<slug>/00-anchor.md` when this archive is the target |
+| class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` |
 | seed portfolio | `<R>/.agent/cycles/<D>_<slug>/01-seeds.md` |
 | retrieval log | `<R>/.agent/cycles/<D>_<slug>/02-retrieval.md` |
 | proposal, when this archive is the target | `<R>/.agent/cycles/<D>_<slug>/03-proposal.md` |
@@ -19,9 +20,9 @@
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
 
 Cycle folders are numbered by **stage**, not by sequence: a stage that belongs to the target is
-simply absent, so a non-archive cycle holds `01-seeds.md`, `02-retrieval.md` and — when the archive
-keeps a copy — `05-closure.md`, with `00-anchor.md`, `03-proposal.md` and `04-implementation.md`
-living in `<T>`.
+simply absent, so a non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` and —
+when the archive keeps a copy — `05-closure.md`, with `00-anchor.md`, `03-proposal.md` and
+`04-implementation.md` living in `<T>`.
 
 Nothing durable lives under `.agent/` inside `<R>`: it is gitignored working state. Nothing
 generated is edited by hand.
@@ -49,7 +50,8 @@ python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
 
-**What "done" looks like:** the report exists at its path and every `sources:` key resolves; its
+**What "done" looks like:** the report exists at its path and every `sources:` key resolves; the class
+baseline exists at its path with a stored source per row; its
 TL;DR bullets each carry a key or a locator; the index lists every retrieved source and generated
 file; `SOURCES.md` has one row per new source with a local copy that exists; `CYCLES.tsv` has a row
 for an anchored report (rendered, never hand-written); the seven gates print PASS; `HANDOFF.md` says

@@ -21,12 +21,14 @@ behind it.
 | door | input | order |
 |---|---|---|
 | **question** | a topic, with no artifact to change | T0→T8 → report |
-| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → A1 → operator gate → **preflight research** (T0→T8) → A4 proposal → A5 → A6 |
+| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → **B0 class baseline** → A1 → operator gate → **preflight research** (A2→A3) → A4 proposal → A5 → A6 |
 
 | phase | stages | what it is |
 |---|---|---|
-| **study** | A0 → A1 | the artifact itself, read in full — contract, entry points, code paths, tests, history — then the gap ledger and the seeds |
-| **research** | preflight (T0→T8) | the topics the study produced **plus the practices the corpus holds and the artifact lacks**: nearest prior work, current practice, and what contradicts the change |
+| **study** | A0 | the artifact itself, read in full — contract, entry points, code paths, tests, history |
+| **baseline** | B0 | the artifact's class, from the field: what a thing of its kind must do today, and what the frontier adds |
+| **portfolio** | A1 | the object's gaps joined to the baseline's verdicts — both provenances, one ledger |
+| **research** | gate → A2 → A3 | nearest prior work per seed, the practices the corpus holds and the artifact lacks, and the report of what the corpus supports |
 | **proposal** | A4 | only the seeds the research did not kill, harmonised with the target |
 
 **The study is not a summary of earlier incidents.** A test run, a log or a debugging session from an
@@ -36,10 +38,12 @@ ledger. Where reading cannot settle a row, **A0/A1 run a probe**: a fresh reprod
 experiment is the study producing evidence, not a shortcut around it. Research then searches the
 topic, never "the bugs we happened to see last week".
 
-**Preflight is post-study, never pre-study.** With an artifact in hand, no source is fetched before
-A0 has anchored it and A1 has written a gap ledger with a locator per row. Searching first yields a
-generic literature review that cannot be applied to the target, because the search terms only become
-true after the artifact has been read.
+**Two waves of research, both post-study.** B0 runs after A0 and before the portfolio: it searches the
+artifact's *class* — what a thing of its kind must do today, and what the frontier adds — and its guard
+is that it produces a sourced capability table of three to eight rows, never prose. A2 runs after the
+gate and searches each chosen seed: nearest prior work, current practice, what contradicts the change.
+Neither may precede A0: with no anchor the terms are generic, and the result is a literature review
+that cannot be applied to the target.
 
 The preflight question set is produced at A1 and approved at the operator gate:
 
@@ -78,7 +82,7 @@ Read, in this order, only what you need:
 | the input is | run | leaves |
 |---|---|---|
 | a question, with no artifact behind it | §2 (T0→T8) | one report + registry rows |
-| an artifact + "what is worth researching/improving" | §3 (A0→A4) | brief, seeds, log, report, proposal |
+| an artifact + "what is worth researching/improving" | §3 (A0→B0→A4) | brief, baseline, seeds, log, report, proposal |
 | "store this article/paper" | §1 | stored source + registry row |
 | rows already accepted by the operator | §5 (A5→A6) | measured change + closure |
 | "where were we" | `<R>/.agent/HANDOFF.md` → `data/CYCLES.tsv` | — |
@@ -93,8 +97,8 @@ Never create a report to look thorough.
 | A0, A5, A6 | `agent-repo-workflow` — read-only hygiene, what belongs in a commit, the handoff |
 | A0, A2, A5 | `source-driven-development` — ground every decision in the artifact itself |
 | A1 | `brainstorming` — diverge before converging |
-| A2 | `arxiv`, `tavily`, `perplexity`, `rss-feeds`, `reddit-reading` — discovery only |
-| A2 | `yt-whisper-skill` — a spoken source, transcribed in place and linked |
+| B0, A2 | `arxiv`, `tavily`, `perplexity`, `rss-feeds`, `reddit-reading` — discovery only |
+| B0, A2 | `yt-whisper-skill` — a spoken source, transcribed in place and linked |
 | A2, A3 | `consulting-analysis` — consulting voice and prose standards only; its Phase 1 (framework, chapter skeleton) is A0/A1's job here, never run it |
 | A4→A5 | `writing-plans` — turn accepted rows into an executable plan |
 | A5 | `systematic-debugging`, `verification-before-completion` — reproduce, fix, prove |
@@ -126,13 +130,14 @@ cannot name the artifact, the stage did not happen.
 | # | you do | you leave | done when |
 |---|---|---|---|
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row |
-| 2 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
-| 3 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded |
-| 4 | A3: the anchored report | the dated report | novelty ledger, the killed seeds, the cycle position |
-| 5 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
-| 6 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
-| 7 | A5: implement in the target | the change + its raw measurement | the protocol sits beside the evidence |
-| 8 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor |
+| 2 | B0: the class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator |
+| 3 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
+| 4 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded |
+| 5 | A3: the anchored report | the dated report | novelty ledger, class delta, the killed seeds, the cycle position |
+| 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
+| 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
+| 8 | A5: implement in the target | the change + its raw measurement | the protocol sits beside the evidence |
+| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor |
 
 **You never edit the target's code.** A4 ends with a decision; A5 belongs to the target's own rules.
 
@@ -144,7 +149,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 |---|---|---|
 | §1 | [`references/storage.md`](references/storage.md) | you store, cite or move a source |
 | §2 | [`references/question-track.md`](references/question-track.md) | the door is a question |
-| §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0→A4) |
+| §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
@@ -155,6 +160,12 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v11).** The research no longer starts from the artifact's own shape. A new stage, **B0
+  the class baseline**, runs after A0 and before the portfolio: three to eight sourced capabilities of
+  the artifact's *class*, tiered `standard|frontier`, each joined to the object with a
+  `present|partial|absent` verdict. A1's ledger therefore carries two provenances (object and class),
+  A3 adds the class delta, A4 rows born from it name their tier, and the cycle folder gains
+  `00-baseline.md`. Both research waves stay post-study.
 - **2026-11-10 (v10).** Absence now has a locator — the contract line that implies the capability, the
   surface-map entry where it would live, and the evidence that nothing there implements it — so a
   capability the artifact never had can enter the gap ledger. A2 can also promote what only the corpus

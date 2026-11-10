@@ -50,7 +50,35 @@ design claims with what the artifact measures. A row that reading cannot settle 
 would, and A0 or A1 runs it: a reproduction the study creates is evidence like any other, recorded
 like any other.
 
-### 3.2 A1 — the seed portfolio
+### 3.2 B0 — the class baseline
+
+The study says what the artifact *is*. It cannot say what a thing of its kind *must be able to do
+today*: left alone, every question inherits the artifact's own shape — its contract, its modules, the
+failures someone happened to hit — and the proposal improves the artifact instead of moving it to the
+state of the art. So one bounded, outward pass, after A0 and before the portfolio:
+
+1. **Classify.** One sentence: what kind of thing this is (an agent harness, a compiler, a docs site)
+   and who else ships that kind. It comes from Identity and Purpose, never from the gap ledger.
+2. **Reference model.** From the field — standards, official docs, competing implementations,
+   benchmarks, recent papers — build a capability table: `capability | source | tier`, where tier is
+   `standard` (what a competent artifact of this class does today) or `frontier` (what current research
+   shows is possible). Every row names a stored source; a row without one is not in the model.
+3. **Bound it.** Three to eight rows, one per capability family, deduped against the registry before
+   anything is fetched. It produces the table and nothing else — no prose, no draft report. Saturation
+   or budget ends it, and the families it did not reach are named.
+4. **Join, do not replace.** A1 keeps its object-derived rows and adds the class-derived ones: each
+   cell is one verdict against the object — `present | partial | absent` — with an artifact locator,
+   including the empty locator that §3.3 makes citable.
+
+Written to `<R>/.agent/cycles/<D>_<slug>/00-baseline.md`. **A-G2b:** three to eight sourced rows, every
+row tiered, every cell carrying a verdict and an artifact locator, the class stated in one sentence.
+
+**Why this is not the generic literature review.** Its terms come from the class and the purpose, not
+from a topic someone supplied; its output is a table with a verdict per row, not a survey; and it is
+bounded. The failure it prevents is the opposite one: an artifact-shaped question set that can only ask
+for more of what the artifact already is.
+
+### 3.3 A1 — the seed portfolio
 
 **Gap analysis comes first.** Every candidate gap is classified **DONE / PARTIAL / MISSING** with a
 locator (a `file:line`, a page, a `table.column`, a config key) before it becomes a seed. **Absence
@@ -59,6 +87,11 @@ surface-map entry where it would live, and the evidence that nothing there imple
 list, a `grep` with no hit). "Cannot be located" means "nobody yet knows where it would go" — that is
 a question for A0, never a licence to drop the gap. A gap that is DONE is closed and stays out of the
 portfolio unless the closure itself is the defect.
+
+**Two provenances, one ledger.** A row is either the artifact's own (`read` or `observed`, §3.1) or the
+class baseline's (`standard` or `frontier`, §3.2). A portfolio built only from the first is the
+artifact's wish list; only from the second, a generic gap list. The seeds need both, and a ledger
+missing one says why.
 
 **Read the target's own store before ideating.** Its master plan, open proposals and closed rows are
 part of the artifact: a gap it already tracks is `carried` or `expanded` — never a second portfolio —
@@ -80,10 +113,10 @@ mechanism, measure the unmeasured, attack the weakest claim.
 
 Written to `<R>/.agent/cycles/<D>_<slug>/01-seeds.md`. **Human gate:** present the portfolio with a
 recommendation and the reasons; the operator chooses 1–3 seeds; the rest are parked with a reopen
-condition, not deleted. **A-G2:** diversity guard met, a falsifier per seed, the choice recorded as
-`operator: <ids>` or `operator: pending`.
+condition, not deleted. **A-G2:** both provenances represented or their absence explained, diversity
+guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `operator: pending`.
 
-### 3.3 A2 — grounding
+### 3.4 A2 — grounding
 
 1. **Cluster** the seeds by mechanism (1–3 clusters; one cluster = one report).
 2. **Seed set** from the artifact's own references, then the archive reports already in its leaf.
@@ -109,25 +142,28 @@ one source from outside the anchor's subfield. Log to
 `<R>/.agent/cycles/<D>_<slug>/02-retrieval.md`. **A-G3:** corpus keyed, deduped, logged, floor met
 or the gap named.
 
-### 3.4 A3 — the anchored report
+### 3.5 A3 — the anchored report
 
 A normal report (§6) plus: `anchor:`, `target:` and `proposal:` in the front matter (all three
 present on an anchored run; `target`/`proposal` become real paths at A4); a **novelty ledger** (one
 row per seed, the stubs promoted at A2 included: seed | nearest prior work `S-key` | delta | kind | verdict
-`new-question|new-method|new-measurement|engineering-fix|already-done|refuted`); negative evidence
+`new-question|new-method|new-measurement|engineering-fix|already-done|refuted`); a **class delta** (one
+row per baseline capability: capability | verdict against the object | `standard` source | `frontier`
+source, and the seeds it kept or killed); negative evidence
 that includes the seeds the corpus killed; and a **cycle position** close (which stage it ends at,
 what the next stage needs, what would falsify the recommendation).
 
 "No prior work found" is allowed only with the search log that looked for it. The report stops at
 "what the corpus supports" — it does not contain the proposal. **A-G4:** nearest prior work per
-surviving seed, negative section non-empty, anchor and next stage named.
+surviving seed, the class delta present, negative section non-empty, anchor and next stage named.
 
-### 3.5 A4 — the proposal
+### 3.6 A4 — the proposal
 
 Apply the contract in §4. Only what the loop adds lives here:
 
 1. **Position.** A4 starts from the seeds that survived A3; a row whose `proof` does not resolve to
-   the A3 report goes back to A2.
+   the A3 report goes back to A2. A row born from the baseline names its tier (`standard|frontier`) and
+   cites the B0 source.
 2. **One page per topic.** If the target already has a report on the topic, append a round in the
    target's own format; a parallel page is a defect.
 3. **Harmonise before you propose.** Grep what the target already has: open plan items, closed
