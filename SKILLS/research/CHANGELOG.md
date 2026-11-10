@@ -4,6 +4,17 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v45).** Iteration I30: a batch line the fetcher would skip fails before the fetch.
+  `batch_lines` requires every non-comment line to be one of the three shapes `template/batches/
+  example.txt` documents (`<id> <slug> <leaf>`, `web …`, `yt …`); 359 lines across 25 batches pass,
+  and a stray line fails. `batch_dedupe` cannot see a line with no id and no URL, so the typo used to
+  vanish at the only moment it is cheap to catch. A twenty-first probe proves it. Checks `38/38` +
+  probes `21/21`.
+- **2026-11-11 (v44).** Iteration I29: a TL;DR bullet carries its evidence. Gate 3 now fails a report
+  dated 2026-11-11 or later whose summary bullet has neither a source key nor a backticked locator —
+  the rule `store-map.md` already stated and nothing enforced; five bullets in three reports written
+  today had neither and gained one. Thirty-five bullets across four recent reports are checked; a
+  temporary removal fails the gate. Checks `37/37` + probes `20/20`.
 - **2026-11-11 (v43).** Iteration I28: the shipped example obeys the contract it teaches.
   `check_sources.py` walks `template/data-example` as well as `data/`, so an edit to the one report a
   clone copies cannot ship a shape the gate rejects; the example passes unchanged and the gate prints

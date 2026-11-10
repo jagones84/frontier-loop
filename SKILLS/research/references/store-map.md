@@ -56,7 +56,8 @@ is not an eighth gate and it does not replace any of the seven.
 
 **What "done" looks like:** the report exists at its path and every `sources:` key resolves; the class
 baseline exists at its path with a stored source per row; its
-TL;DR bullets each carry a key or a locator; the index lists every retrieved source and generated
+TL;DR bullets each carry a key or a locator — enforced by gate 3 for reports dated 2026-11-11 or
+later; the index lists every retrieved source and generated
 file; `SOURCES.md` has one row per new source with a local copy that exists; `CYCLES.tsv` has a row
 for an anchored report (rendered, never hand-written); the seven gates print PASS; the closure names
 `verified by:` and the verdict file it points at exists; `HANDOFF.md` says

@@ -143,6 +143,9 @@ def run_probes() -> tuple[bool, str]:
         ("absolute_path", "no_local_paths",
          lambda t: (t / "README.md").write_text(read(t / "README.md") + "\n/home/agent/private\n")),
         ("duplicate_batch", "batch_dedupe", _add_batch),
+        ("malformed_batch_line", "batch_lines",
+         lambda t: (t / "scripts/batches/2026-01-02_probe.txt").write_text(
+             "this line is not one of the three shapes\n")),
         ("short_proposal_row", "proposal_rows",
          lambda t: (t / "SKILLS/research/proposals/2026-01-04_probe.md").write_text(
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
@@ -493,6 +496,24 @@ def main() -> int:
     check("batch_dedupe", not batch_dups,
           "; ".join(batch_dups[:3]) if batch_dups
           else f"{len(batch_files)} batches, {len(seen_keys)} keys, no repeats")
+
+    # 10k. every non-comment batch line is one of the three shapes the template documents
+    shapes = [re.compile(r"^\d{4}\.\d{4,5}(v\d+)?\s+\S+\s+\S+$"),
+              re.compile(r"^web\s+\S+\s+https?://\S+\s+\S+$"),
+              re.compile(r"^yt\s+\S+\s+https?://\S+\s+\S+$")]
+    bad_lines: list[str] = []
+    batch_lines = 0
+    for batch in batch_files:
+        for i, line in enumerate(read(batch).splitlines(), 1):
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            batch_lines += 1
+            if not any(p.match(s) for p in shapes):
+                bad_lines.append(f"{batch.name}:{i}")
+    check("batch_lines", not bad_lines,
+          f"malformed: {bad_lines[:3]}" if bad_lines
+          else f"{batch_lines} lines in {len(batch_files)} batches, all documented shapes")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")

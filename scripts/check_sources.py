@@ -40,6 +40,8 @@ ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", re.I)
 REPORT_FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 REPORT_FIELDS = ("date", "topic", "question", "type", "sources", "confidence")
 ALLOWED_CONFIDENCE = ("high", "medium", "low", "partial")
+# From this date a report is held to the TL;DR locator rule; earlier ones predate it.
+EVIDENCE_FROM = "2026-11-11"
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
@@ -167,6 +169,7 @@ def main() -> int:
     # 1c. every report carries the contract front matter, and its date matches the filename.
     # The shipped example under template/ obeys the same contract: a clone copies it verbatim.
     reports_checked = 0
+    tldr_bullets = 0
     report_paths = []
     for data_root in (DATA, os.path.join(ROOT, "template", "data-example", "data")):
         for base, _dirs, files in os.walk(data_root):
@@ -195,6 +198,30 @@ def main() -> int:
         conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
         if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
             problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
+        if date and date.group(1) >= EVIDENCE_FROM:
+            body = text[match.end():]
+            tldr = re.search(r"^## TL;DR\s*$(.*?)^## ", body, re.M | re.S)
+            if not tldr:
+                problems.append(f"{rel}: no TL;DR section")
+                continue
+            bullets, cur = [], ""
+            for line in tldr.group(1).splitlines():
+                if line.startswith("- "):
+                    if cur:
+                        bullets.append(cur)
+                    cur = line[2:]
+                elif cur and line.strip():
+                    cur += " " + line.strip()
+                elif cur:
+                    bullets.append(cur)
+                    cur = ""
+            if cur:
+                bullets.append(cur)
+            tldr_bullets += len(bullets)
+            bare = [b for b in bullets
+                    if not KEY_RE.search(b) and not re.search(r"`[^`]+`", b)]
+            if bare:
+                problems.append(f"{rel}: {len(bare)} TL;DR bullet(s) carry no key and no locator")
 
     # 2. every registered local copy exists.
     # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence
@@ -280,7 +307,7 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} contract_checked={reports_checked} "
+    print(f"reports_scanned={reports} contract_checked={reports_checked} tldr_bullets={tldr_bullets} "
           f"key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 
     if problems:
