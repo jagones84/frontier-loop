@@ -20,17 +20,16 @@ contradicted|unmeasured`, a locator in the artifact's own grammar, source `read|
 impact, confidence),
 **Constraints**, **Boundary**, **Untrusted-input note**.
 
-**A-G1:** every claim about the artifact carries a locator; every inference is labelled; the brief
-names a version/commit/hash. A brief with fewer than the eight sections is not an anchor —
-`Constraints`, `Boundary` and the untrusted-input note are the ones usually skipped. The artifact's
-own gate or check is run **once at the anchor**, and its
-state (green, red, absent) is recorded with the command — without it, A5's before/after has nothing to
-compare against. The study covers the surface map class by class: every entry it lists for
-its class is **opened**, not merely listed. A `documented` claim a seed will rely on is probed before
-A4 and marked `probed`; an unprobed claim is cited as `documented`, never as proof. Every ledger row is
-marked `read` or `observed` (an `observed` row carries its date), and a ledger of only `observed` rows
-is a retest, not a study. A row whose locator falls outside the boundary names its own target and stays
-out of the ledger; it may seed a `transfer`. If the artifact cannot be read, stop and say so — never
+**A-G1:** every claim carries a locator; every inference is labelled; the brief names a version/commit/hash.
+Fewer than eight sections is not an anchor — `Constraints`, `Boundary` and the untrusted-input note
+are usually skipped. The artifact's own gate runs **once at the anchor**, its state (green, red,
+absent) recorded with the command, or A5's before/after has nothing to compare against. The surface
+map is covered class by class: every entry **opened**, not merely listed. A `documented` claim a seed
+relies on is probed before A4 and marked `probed`; unprobed is cited `documented`, never as proof.
+A probe that mocks the model, network or clock the claim is about is `inferred`: a seed resting on
+it needs one real round-trip. Every ledger row is `read` or `observed` (with its date), and a ledger
+of only `observed` rows is a retest, not a study. A locator outside the boundary names its target
+and stays out of the ledger; it may seed a `transfer`. If the artifact cannot be read, stop — never
 reconstruct it from memory.
 
 **The surface map, by class** — read broadly before you read deeply: the entry points and the
@@ -172,8 +171,8 @@ Apply the contract in §4. Only what the loop adds lives here:
 1. **Position.** A4 starts from the seeds that survived A3; a row whose `proof` does not resolve to
    the A3 report goes back to A2. A row born from the baseline names its tier (`standard|frontier`) and
    cites the B0 source.
-2. **One page per topic.** If the target already has a report on the topic, append a round in the
-   target's own format; a parallel page is a defect.
+2. **One page per topic.** If the target already has a report, append a round in its format; a
+   parallel page is a defect, and so is a later probe that moves the order but stays beside the page.
 3. **Harmonise before you propose.** Grep what the target already has: open plan items, closed
    items, earlier proposal pages, issues. Cite the ids in the row. A thing that already exists is
    `carried`, `expanded` or `superseded` — never a new row; a row that contradicts an accepted one
@@ -183,6 +182,6 @@ Apply the contract in §4. Only what the loop adds lives here:
 6. **A5 may not start on `operator: pending`.** A row a later round cancels is `superseded` and kept.
 
 **A-G5:** every row has status, a located subject, an impact map, proof or `not verified`, an
-evidence level, a success metric with its protocol and a rollback; every row answers the 16 `[MUST]`
-questions in one line each; the page names the plan file; checks P1–P6 pass; the decision is
-recorded.
+evidence level, a success metric with its protocol and a rollback; every row answers exactly the 16
+`[MUST]` ids in one line each; the page names the plan file; P1–P6 pass (`check_proposal.py` for
+P1–P2); the decision is recorded.

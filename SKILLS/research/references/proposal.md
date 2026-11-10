@@ -20,8 +20,8 @@ that version.
 ### 4.2 Six rules that make it general
 
 1. A proposal is located change, not a paper summary.
-2. One page per topic; a second pass appends a round (new rows, new ranking for the new rows, a
-   reconciliation of the rows it touches, its own decision block, its own plan path).
+2. One page per topic; a second pass appends a round (new rows, a new ranking, a reconciliation, its
+   own decision block and plan path); later evidence that moves the order is a round, not a note beside it.
 3. The archive owns the method; the target owns the store and the implementation.
 4. Novelty is not value: a boring fix that removes a measured cost outranks a new question with no
    measurement.
@@ -91,9 +91,9 @@ Full mode adds the phase order, the remaining questions and the appendices:
 | 7 | persist | decision record, traceability, handoff, plan file |
 
 The battery owns its counts and groups (§7A). Every `[MUST]` is answered in one line for **every**
-row, standard or full; the others are answered only in full mode. The answers are written, not
-implied. A row that cannot answer a `[MUST]` is **parked with the unanswered question named** — never
-sent as "probably fine".
+row, standard or full; the others only in full mode. Written, not implied: the row's `Q<n>` lines
+are compared to the battery by `check_proposal.py`. A row that cannot answer one is **parked with the
+question named** — never sent as "probably fine".
 
 ### 4.7 Decision block and checks
 
@@ -108,7 +108,7 @@ are two different facts.
 | id | the page passes when |
 | --- | --- |
 | P1 | every row has a status, a subject in its class's grammar and an impact map |
-| P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and the 16 `[MUST]` answers |
+| P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and exactly the 16 `[MUST]` ids (`scripts/check_proposal.py`) |
 | P3 | the ranking scores all six axes, prerequisites first |
 | P4 | the page or round names its plan file and its own decision block |
 | P5 | no source key is repeated from an earlier round; every `S-…` key a row cites is used |

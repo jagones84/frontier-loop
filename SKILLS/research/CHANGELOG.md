@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v52).** Iteration I38: an A4 page proves its answers. A row's `Q<n>` lines must equal
+  the battery's sixteen ids, and `scripts/check_proposal.py` (new) fails a page with a missing field,
+  id or decision line; `eval_skill.py` gains `proposal_must`, replaying a complete and a mutated page.
+  Later evidence that moves the ranking is a round on the page, never a note beside it
+  (`proposal.md` §4.2, `artifact-cycle.md` §3.6). A probe that mocks the model, network or clock is
+  `inferred`, and the queue names an unrun probe before proposing (`artifact-cycle.md` §3.1,
+  `self-improvement.md` §I.8). README's probe count `15 → 23`. Procedure `1400/1400`; checks `40/40`
+  with `--probes`; probes `23/23`.
 - **2026-11-11 (v51).** Iteration I37: the four leftovers, closed cheaply. `render_indices.py --run
   --report` resolves a relative path from the archive root, so a rehearsal no longer repeats the
   prefix; the text now says gates 1–2 inspect the repository and not the sandbox, that a TL;DR bullet

@@ -85,7 +85,8 @@ is systematic or it is entropy:
 
 - Every A6 writes, beside the closure, `06-next.md`: a ranked queue of open seeds, each with a
   falsifier and a reopen condition, plus the next anchor and the consumer that could run it. The next
-  session starts from `HANDOFF.md` and that queue, never from memory.
+  session starts from `HANDOFF.md` and that queue, never from memory. A seed that rests on an unrun
+  probe names the probe and its cost; run it before proposing.
 - A **process iteration** — no new claim about the field — closes with the closure, the scorecard
   and the queue; it writes no new dated report. A **research iteration** — a new claim — writes the
   report too. The closure says which one it was.

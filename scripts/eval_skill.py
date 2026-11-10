@@ -323,8 +323,29 @@ def main() -> int:
     # 9. battery: 75 questions, 16 [MUST] (only question lines count, not the prose around them)
     battery = read(REFS / "battery.md")
     q = len(re.findall(r"^\d+\.\s", battery, re.M))
-    must = len(re.findall(r"^\d+\.\s+\*\*\[MUST\]", battery, re.M))
-    check("battery_counts", q == 75 and must == 16, f"{q} questions, {must} [MUST]")
+    must_ids = [int(n) for n in re.findall(r"^(\d+)\.\s+\*\*\[MUST\]", battery, re.M)]
+    check("battery_counts", q == 75 and len(must_ids) == 16, f"{q} questions, {len(must_ids)} [MUST]")
+
+    # 9b. the A4 page checker: a complete page passes, a page missing one [MUST] fails
+    page = ("Topic: t\nAnchor: a\nTarget: t\nPlan: p\noperator: pending\n\n### X-1 · a row\n"
+            + "".join(f"- **{f}**: x\n" for f in (
+                "status", "subject", "impact map", "what / why", "proof", "evidence level",
+                "success metric + protocol", "entropy ledger", "size / risk", "depends / blocks",
+                "rollback"))
+            + "\n#### X-1 — the sixteen [MUST] questions\n"
+            + "".join(f"- Q{i} x\n" for i in must_ids))
+    with tempfile.TemporaryDirectory() as d:
+        good, bad = Path(d) / "good.md", Path(d) / "bad.md"
+        good.write_text(page, encoding="utf-8")
+        bad.write_text(page.replace(f"- Q{must_ids[-1]} x\n", ""), encoding="utf-8")
+        def clean(p: Path) -> bool:
+            return subprocess.run(
+                [sys.executable, str(ROOT / "scripts/check_proposal.py"), str(p)],
+                capture_output=True).returncode == 0
+        good_ok, bad_ok = clean(good), clean(bad)
+    check("proposal_must", good_ok and not bad_ok,
+          f"{len(must_ids)} ids; complete {'PASS' if good_ok else 'FAIL'}, "
+          f"one missing {'PASS' if bad_ok else 'FAIL'}")
 
     # 10. verifier sections V.1..V.6
     ver = read(REFS / "verifier.md")
