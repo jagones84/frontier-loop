@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v42).** Iteration I27: a row id belongs to its page's iteration, once. The closure and
+  the ledger cite rows by id, and nothing tied `I27-1` to the page that holds it. `proposal_ids`
+  requires `<iteration>-<n>` and rejects an id used on two pages; fifty-two ids, all tied. A twentieth
+  probe (`row_id_from_another_iteration`) proves it. Checks `37/37` + probes `20/20`.
 - **2026-11-11 (v41).** Iteration I26: every hard rule names its instrument. §I.13 lists the nine rules
   with `gate:N`, `check:NAME`, `script:FILE` or `judgement`; `rule_coverage` fails a missing rule or an
   instrument that does not resolve. Two rules — the append-only payload and no secrets — are

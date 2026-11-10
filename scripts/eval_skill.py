@@ -155,6 +155,12 @@ def run_probes() -> tuple[bool, str]:
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "| --- | --- | --- | --- | --- | --- |\n"
              "| X-1 | accepted | a command | one check | none | — |\n")),
+        ("row_id_from_another_iteration", "proposal_ids",
+         lambda t: (t / "SKILLS/research/proposals/2026-11-12_i99.md").write_text(
+             "---\ntitle: probe\niteration: I99\ndate: 2026-11-12\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "| --- | --- | --- | --- | --- | --- |\n"
+             "| I98-1 | accepted | a command | one check | none | — |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -395,6 +401,29 @@ def main() -> int:
                              f"field says {meta_date.group(1) if meta_date else '?'}")
     check("proposal_identity", not ident_bad,
           "; ".join(ident_bad) if ident_bad else f"{len(proposals)} names match their fields")
+
+    # 10f-b. a row id is the page's iteration plus a local number, and no id is used twice
+    id_bad: list[str] = []
+    seen_ids: dict[str, str] = {}
+    for page in proposals:
+        body = read(page)
+        page_it = re.search(r"^iteration:\s*I(\d+)", body, re.M)
+        page_n = int(page_it.group(1)) if page_it else None
+        for line in body.splitlines():
+            if not line.startswith("| `I") and not re.match(r"^\|\s*I\d+-\d+\s*\|", line):
+                continue
+            row_id = [c.strip().strip("`") for c in line.strip().strip("|").split("|")][0]
+            m = re.fullmatch(r"I(\d+)-(\d+)", row_id)
+            if not m:
+                id_bad.append(f"{page.name}: id {row_id!r} is not I<NN>-<n>")
+                continue
+            if page_n is not None and int(m.group(1)) != page_n:
+                id_bad.append(f"{page.name}: row {row_id} is not this page's iteration")
+            if row_id in seen_ids and seen_ids[row_id] != page.name:
+                id_bad.append(f"{row_id} in {seen_ids[row_id]} and {page.name}")
+            seen_ids[row_id] = page.name
+    check("proposal_ids", not id_bad,
+          "; ".join(id_bad) if id_bad else f"{len(seen_ids)} row ids, all tied to their page")
 
     # 10g. the pages have one reading path, and it lists every page
     index_path = ROOT / "SKILLS/research/proposals/INDEX.html"
