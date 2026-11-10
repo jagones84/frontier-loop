@@ -4,6 +4,9 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v35).** Iteration I20: the generated HTML is link-checked. `check_links.py` resolves
+  `href`/`src` in curated HTML outside the payload — the proposal pages and their index — and fails a
+  missing target; 9 links, 0 broken today, and a temp root with a broken href fails.
 - **2026-11-11 (v34).** Iteration I19: the report contract is gated in the payload. `check_sources.py`
   fails a report without the six front-matter fields, with a date that does not match its filename, or
   with a confidence outside `high | medium | low | partial`. Five of 51 reports broke it; all five are

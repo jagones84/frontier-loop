@@ -3,8 +3,9 @@
 
 Checks:
   1. every relative Markdown link `[..](path)` that points inside the repo resolves;
-  2. every symlink under data/ and SKILLS/ resolves to an existing target;
-  3. no tracked file references the old `_sources/` layout.
+  2. every `href`/`src` in curated HTML outside the payload resolves;
+  3. every symlink under data/ and SKILLS/ resolves to an existing target;
+  4. no tracked file references the old `_sources/` layout.
 
 Usage: python3 scripts/check_links.py
 Exit 0 = clean, 1 = at least one broken reference.
@@ -23,6 +24,7 @@ ROOT = repo_root()
 ARCHIVE = archive_root()
 SKIP_DIRS = {".git", ".agent", "node_modules", ".venv", "__pycache__", "site-packages"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+HTML_LINK = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 LOCAL_ONLY = {"data"}  # machine-local tree: absent by design in a clone
 
 failures: list[str] = []
@@ -82,6 +84,34 @@ def check_markdown() -> None:
     )
 
 
+def check_html() -> None:
+    """Curated HTML outside the payload: the generated proposal pages and their index."""
+    checked = broken = 0
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [
+            d for d in dirnames
+            if d not in SKIP_DIRS and d not in {"urls", "_kb", "data"}
+            and not os.path.exists(os.path.join(dirpath, d, ".git"))
+        ]
+        for name in filenames:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            for target in HTML_LINK.findall(text):
+                if target.startswith(("http://", "https://", "mailto:", "data:", "javascript:", "#")):
+                    continue
+                clean = target.split("#", 1)[0]
+                if not clean:
+                    continue
+                checked += 1
+                if not os.path.exists(os.path.normpath(os.path.join(dirpath, clean))):
+                    broken += 1
+                    failures.append(f"html: {os.path.relpath(path, ROOT)} -> {target}")
+    print(f"html_links_checked={checked} broken={broken}")
+
+
 def check_symlinks() -> None:
     checked = 0
     for base in ("data", "SKILLS", ".trae/skills"):
@@ -115,6 +145,7 @@ def check_legacy_paths() -> None:
 
 def main() -> None:
     check_markdown()
+    check_html()
     check_symlinks()
     check_legacy_paths()
     if failures:
