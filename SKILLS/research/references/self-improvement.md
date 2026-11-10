@@ -41,6 +41,10 @@ read sets, duplicated long lines and duplicated 8-word shingles. A cost metric t
 contract gain is a finding, not a neutral fact. The instrument is `scripts/eval_skill.py`;
 `--probes` adds the drift audit. It is not an eighth gate and replaces none of the seven.
 
+The scorecard also carries **cost ceilings** — procedure lines, each door's minimum read set and the
+duplication budget. A ceiling that is crossed is a finding: the next iteration compresses first, or
+raises the ceiling in a verdict that says why.
+
 ### I.4 Non-regression and drift
 
 - Every check that passed before the change still passes. A regression parks the row; it does not

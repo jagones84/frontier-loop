@@ -494,6 +494,15 @@ def main() -> int:
     # 19. duplication budget: set at 20 after I3 (I2 measured 44, I3 13)
     check("duplication_budget", dup_shingles <= 20, f"{dup_shingles} shingles (budget 20)")
 
+    # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
+    ceilings = {"procedure": 1400, "question": 700, "artifact": 1100, "self_improvement": 380}
+    measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
+                "self_improvement": si_lines}
+    over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]
+    check("cost_budget", not over,
+          "; ".join(over) if over
+          else f"{total_lines}/{ceilings['procedure']} lines, {dup_shingles}/20 shingles")
+
     # 20. drift audit (only with --probes): mutations must fail, a meaning-preserving edit must not
     if "--probes" in sys.argv:
         probes_ok, probes_detail = run_probes()

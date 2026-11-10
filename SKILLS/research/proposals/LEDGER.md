@@ -8,3 +8,4 @@ One row per iteration from I15 on. `predicted` is written before the change; `ob
 | `2026-11-11_i15.md` | I15 | procedure `1357 → 1372` (±10); checks `27 → 28`; probes `11 → 12`; shingles `13` | lines `1369`; checks `28`; probes `12`; shingles `13` | yes |
 | `2026-11-11_i16.md` | I16 | procedure `1369 → 1378` (±8); checks `28 → 29`; probes `12 → 13`; shingles `13` | lines `1369` (unchanged — the check lives in a script, not the procedure); checks `29`; probes `13`; shingles `13` | partial |
 | `2026-11-11_i17.md` | I17 | procedure `1369` (±3, script-only); checks `29 → 30`; probes `13 → 14`; shingles `13` | lines `1369`; checks `30`; probes `14`; shingles `13` | yes |
+| `2026-11-11_i18.md` | I18 | procedure `1369 → 1373` (±5); checks `30 → 31`; probes `14`; shingles `13` | lines `1373`; checks `31`; probes `14`; shingles `13` | yes |

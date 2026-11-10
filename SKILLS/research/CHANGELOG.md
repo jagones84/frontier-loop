@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v33).** Iteration I18: cost has a ceiling. `cost_budget` fails above `1400` procedure
+  lines, `700` question-door lines, `1100` artifact-door lines or `380` self-improvement lines; §I.3
+  says a crossed ceiling is a finding, and the next iteration compresses before it adds. Current
+  `1369/657/1041/347`. Checks `32/32` + probes `14/14`.
 - **2026-11-11 (v32).** Iteration I17: the batch files are checked for repeats. `batch_dedupe` fails
   when one arXiv id or URL appears in two batches, which is how a second fetch of the same source slips
   in; the registry is the outcome of the batches, so it cannot judge them. 25 batches, 358 keys, 0
