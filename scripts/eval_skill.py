@@ -245,6 +245,12 @@ def main() -> int:
     check("continuation_protocol", not cont_miss,
           f"missing: {cont_miss}" if cont_miss else "queue, pause, reopen, process iteration")
 
+    # 10d. the loop records which decisions it owns, on a named ladder and against evidence
+    ladder = ["L1", "L2", "L3", "L4", "L5", "execution", "strategy", "experience", "environment", "meta"]
+    ladder_miss = [t for t in ladder if t not in si]
+    check("autonomy_ladder", not ladder_miss and "evidence" in si.lower(),
+          f"missing: {ladder_miss}" if ladder_miss else "L1-L5, evidence rule")
+
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")
     stages = [s for s in ("A0", "B0", "A1", "A2", "A3", "A4") if not re.search(rf"### 3\.\d {s}\b", cyc)]

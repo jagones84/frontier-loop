@@ -100,3 +100,24 @@ does not change between iterations; the artifact does. So the loop is systematic
   needs the same gates and an independent verdict as any other.
 - A pause is not a block: the queue names what would reopen it — a new source, a reader, a check,
   a target artifact.
+
+### I.9 Where the loop stands — the five autonomies
+
+An improvement loop is a ladder of decisions it owns, and a claim of progress that does not name the
+level is unmeasured:
+
+- **L1 — execution.** The operator states what to improve, how, and what counts as success; the loop
+  applies the change.
+- **L2 — strategy.** The criteria stay fixed; the loop diagnoses the weakness and chooses the change.
+- **L3 — experience.** The loop also decides what evidence or practice the next round needs.
+- **L4 — environment.** The loop revises persistent behaviour from deployment feedback, under
+  external acceptance rules.
+- **L5 — meta.** The loop revises the mechanism that governs its own next improvement — how it
+  selects, measures or generates changes.
+
+Every iteration records the level it **exercised** and the evidence. A level is claimed only when a
+closed cycle shows the decision was made and kept without the operator; executing a change the
+operator specified is L1 however large the change. Editing this file is not automatically L5 — L5 is
+a revised selection mechanism justified by evidence, not a permission to edit. The level is a
+checkpoint, not a score: it can fall when the operator takes a decision back, and a rise is a finding
+the verdict states.

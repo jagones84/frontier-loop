@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v25).** Iteration I10: the loop names the decisions it owns. `self-improvement.md`
+  gains §I.9, a five-level ladder — L1 execution, L2 strategy, L3 experience, L4 environment, L5
+  meta — and the evidence rule: a level is claimed only when a closed cycle shows the decision was
+  made and kept without the operator, so editing the procedure is not automatically L5. The scorecard
+  gains `autonomy_ladder`. Sources for the mechanism are registered as `S-2026-11-11-011 … -014`
+  (AIDE², AREX, HyperAgents, The Last AI Built by Humans). Checks `25/25` + probes `9/9`.
 - **2026-11-11 (v24).** Iteration I9, no-quota and renderability. `SCOPE.md` no longer says "minimum
   four": the operator set four as the initial floor, the method encodes no number and pauses on a
   plateau or a budget; the definition of done follows. All 31 compact Markdown table separators in

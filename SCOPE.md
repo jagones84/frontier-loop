@@ -125,6 +125,13 @@ concepts that made that ratchet work apply here:
 | proposals returned / rows reworked | the proposal is implementable |
 | verifier pass rate and demotions | the verdict is independent |
 | regression fixtures | a fixed defect stays fixed |
+| autonomy level exercised (L1–L5, with evidence) | the loop owns more of the decisions |
+
+**The direction — five autonomies.** The loop climbs from executing a change the operator specified
+(L1) to choosing the strategy (L2), deciding what evidence the next round needs (L3), revising from
+deployment feedback (L4), and revising the mechanism that chooses improvements (L5). A level is
+claimed only on evidence from a closed cycle, and the verdict states it; editing the procedure is not
+by itself L5. The ladder is the answer to "exponential": it names what the loop still does not own.
 
 **The iteration ladder (no quota).** The loop continues while the scorecard can gain a check or a
 metric; it pauses on a **plateau** (two iterations without a gain) or on the operator's **budget**.
