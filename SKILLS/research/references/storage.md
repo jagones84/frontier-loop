@@ -144,7 +144,7 @@ machine. A row is complete only with all four columns:
 
 | column | it must hold |
 |---|---|
-| `canonical url` | a resolvable URL — `https://arxiv.org/abs/<id>`, the official page, the YouTube `watch?v=<id>`, a DOI |
+| `canonical url` | a resolvable URL — `https://arxiv.org/abs/<id>`, the official page, the YouTube `watch?v=<id>`, a DOI as `https://doi.org/<doi>` |
 | `local copy` | the in-repo reading copy under the owning leaf; for a video, the transcript inside the same source folder |
 | `acquired via` | the batch file or script that recreates it |
 | `status` | the dedupe state (§1.7) |

@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 19
+version: 20
 ---
 
 # Research — one procedure, two tracks
@@ -121,7 +121,7 @@ cannot name the artifact, the stage did not happen.
 |---|---|---|---|
 | 1 | fix the scope: question, leaf, window, inclusion/exclusion | the scope line of the report's **Method** | written **before** the first search |
 | 2 | sweep `data/`, then the registry (§1.7) | a verdict per candidate | only `NEW` ids reach a batch |
-| 3 | batch line → fetch → structural copy (§1.5) | `sources/urls/<stem>/` complete | `url.txt`, bytes, `.txt`, `.md`, `index.json`, `images/`, `tables/` |
+| 3 | batch line → fetch → structural copy (§1.5) | `sources/urls/<stem>/` complete | PDF: `url.txt`, bytes, `.txt`, `.md`, `index.json`, `images/`, `tables/`; web: `url.txt` + snapshot; video: transcript + `index.json` + `url.txt` |
 | 4 | register the row (§1.6) | the `S-…` row | `used by` says `stored <date>` or names the report |
 | 5 | read primary, spot-check every number on the page | notes with page locators | no number exists only in an abstract |
 | 6 | write the report (§6) | one dated file | eight sections, negative evidence non-empty |

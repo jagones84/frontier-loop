@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: six mutations of a temporary copy, five of which must fail a named check and one
+drift audit: seven mutations of a temporary copy, six of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -81,9 +81,13 @@ def run_probes() -> tuple[bool, str]:
         ("delete_reference", "reference_map_resolves",
          lambda t: (t / refs / "verifier.md").unlink()),
         ("broken_section_ref", "section_refs_resolve",
-         lambda t: (t / skill_p).write_text(read(t / skill_p) + "\nSee §99.\n")),
-        ("stale_config_path", "stale_config_path",
-         lambda t: (t / "README.md").write_text(read(t / "README.md") + "\nconfig/archive.conf\n")),
+         lambda t: (t / refs / "storage.md").write_text(read(t / refs / "storage.md") + "\nSee §99.\n")),
+        ("stale_removed_path", "stale_paths",
+         lambda t: (t / "README.md").write_text(read(t / "README.md") + "\ntemplate/tree.txt\n")),
+        ("gate_without_check", "store_map_gates",
+         lambda t: (t / refs / "store-map.md").write_text(
+             read(t / refs / "store-map.md").replace(
+                 "python3 scripts/render_sources.py --check", "python3 scripts/render_sources.py"))),
         ("crlf", "lf_no_bom",
          lambda t: (t / skill_p).write_bytes(read(t / skill_p).replace("\n", "\r\n").encode())),
         ("duplicate_fact", "duplication_budget",
@@ -132,10 +136,17 @@ def main() -> int:
     check("reference_map_complete", not missing, f"unlisted: {missing}" if missing else "all listed")
     check("reference_map_resolves", not dangling, f"missing: {dangling}" if dangling else "all resolve")
 
-    # 4. every §N reference in the entrypoint resolves through the map
-    used = set(re.findall(r"§([0-9]+[A-Z]?)", skill))
-    unknown = sorted(u for u in used if u not in mapping)
-    check("section_refs_resolve", not unknown, f"unknown: {unknown}" if unknown else "all resolve")
+    # 4. every § reference in the procedure resolves through the map (local §1.7 etc. included)
+    used, unknown = set(), set()
+    proc_files = [SKILL, *[REFS / n for n in ref_names]]
+    for p in proc_files:
+        for m in re.finditer(r"§([0-9]+[A-Z]?)(?:\.[0-9]+)?", read(p)):
+            token = m.group(1)
+            used.add(token)
+            base = re.match(r"\d+", token).group()
+            if token not in mapping and base not in mapping:
+                unknown.add(token)
+    check("section_refs_resolve", not unknown, f"unknown: {sorted(unknown)}" if unknown else "all resolve")
 
     # 5. every procedure named in the router resolves, or the table says it is optional
     proc_ok, proc_bad = True, []
@@ -214,8 +225,10 @@ def main() -> int:
     gate_lines = [l for l in gate_block.splitlines() if re.match(r"\s*(bash|python3) scripts/", l)]
     gate_scripts = [re.search(r"scripts/([A-Za-z0-9_./-]+\.(?:py|sh))", l).group(1) for l in gate_lines]
     gate_absent = [g for g in gate_scripts if not (ROOT / "scripts" / g).exists()]
-    check("store_map_gates", len(gate_lines) == 7 and not gate_absent,
-          f"{len(gate_lines)} gates, absent={gate_absent}")
+    gate_checks = all("--check" in l or "check_" in l for l in gate_lines)
+    check("store_map_gates", len(gate_lines) == 7 and len(set(gate_scripts)) == 7
+          and not gate_absent and gate_checks,
+          f"{len(gate_lines)} gates, distinct={len(set(gate_scripts))}, checks={gate_checks}, absent={gate_absent}")
 
     # 13. question track stages
     qt = read(REFS / "question-track.md")
@@ -228,12 +241,16 @@ def main() -> int:
     rd_missing = [f for f in faces if f not in rd]
     check("readme_faces", not rd_missing, f"missing: {rd_missing}" if rd_missing else "all named")
 
-    # 15. no stale config/ path in the published docs
+    # 15. no path that this repository removed survives in the published docs
+    removed = ["config/", "template/tree.txt", "template/README.md", "WORKFLOW.md",
+               "SKILLS/anchored-research", "SKILLS/ingest-arxiv-pdfs", "data/_transcripts/"]
     stale = []
-    for name, text in (("README.md", rd), ("SKILL.md", skill), *[(f"references/{n}", read(REFS / n)) for n in ref_names]):
-        if re.search(r"(?<!no )config/", text):
-            stale.append(name)
-    check("stale_config_path", not stale, f"mentions config/: {stale}" if stale else "none")
+    for name, text in (("README.md", rd), ("SCOPE.md", read(ROOT / "SCOPE.md")), ("SKILL.md", skill),
+                       *[(f"references/{n}", read(REFS / n)) for n in ref_names]):
+        hits = [p for p in removed if p in text]
+        if hits:
+            stale.append(f"{name}:{hits}")
+    check("stale_paths", not stale, f"removed path named: {stale}" if stale else "none")
 
     # 16. LF, no BOM
     bad = []

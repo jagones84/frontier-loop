@@ -102,8 +102,8 @@ operator: <row ids>        # decided: these ids, this round
 operator: pending          # decision not taken; A5 may not start
 ```
 
-`Status: pending` (a row waiting) and `operator: pending` (a decision recorded as not taken) are two
-different facts.
+`parked` (a row waiting on a prerequisite) and `operator: pending` (a decision recorded as not taken)
+are two different facts.
 
 | id | the page passes when |
 |---|---|
@@ -111,5 +111,5 @@ different facts.
 | P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and the 16 `[MUST]` answers |
 | P3 | the ranking scores all six axes, prerequisites first |
 | P4 | the page or round names its plan file and its own decision block |
-| P5 | no bibliography entry is repeated from an earlier round; every citation number is used |
+| P5 | no source key is repeated from an earlier round; every `S-…` key a row cites is used |
 | P6 | one page per topic: a round was appended, not a second page opened |

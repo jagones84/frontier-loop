@@ -4,6 +4,18 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v20).** Iteration I5: the independent reader. A history-free second reader found
+  eight defects; the two high ones are closed in code and contract. `check_sources.py` now **fails** a
+  missing payload on a populated archive (a clone without `MANIFEST.tsv` still counts it), and a DOI
+  is documented as `https://doi.org/<doi>`, which the gate actually accepts. The question door's
+  "done when" is qualified by source type (PDF/web/video), so a web snapshot is no longer required to
+  have docling output. `store_map_gates` requires seven **distinct** gates that actually check
+  (`--check` or `check_*`); `section_refs_resolve` scans every stage file, not only the entrypoint;
+  `stale_paths` covers every removed path this repository has deleted, not just `config/`.
+  The template now agrees with the contracts: the seven statuses, `confidence: medium`, and a
+  MANIFEST example whose `arxiv_id`/`slug` match `render_manifest.py`, which now classifies a folder
+  with `archive-markdown/1` as a document, not a video. A waiting row is `parked` (never a
+  `pending` row), and P5 speaks of `S-…` keys, not numbers that do not exist. Probes: 7/7.
 - **2026-11-11 (v19).** Iteration I4: the scorecard becomes part of the machine. The instrument moves
   from gitignored `.agent/dev/` to `scripts/eval_skill.py` (README lists it; §11 names it; §9 says it
   is not an eighth gate) and gains `--probes`: six mutations of a temporary copy — deleted reference,

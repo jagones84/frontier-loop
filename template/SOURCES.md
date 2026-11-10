@@ -3,9 +3,9 @@
 One row per **canonical** source. Read this file **before** any retrieval, and write the row
 **before** the report that cites it.
 
-- **Canonical identity:** a resolvable URL — a DOI, `https://arxiv.org/abs/<id>`, the owning official
-  page, or the YouTube watch URL of a transcript. A mirror, a blog summary or an aggregator is never
-  the identity of a claim.
+- **Canonical identity:** a resolvable URL — a DOI as `https://doi.org/<doi>`, `https://arxiv.org/abs/<id>`,
+  the owning official page, or the YouTube watch URL of a transcript. A mirror, a blog summary or an
+  aggregator is never the identity of a claim.
 - **Rebuild from zero:** a row is complete only when `canonical url` resolves, `local copy` exists,
   and `acquired via` names the batch file that recreates it. A row that cannot be re-fetched from
   this file alone is a defect, not a shortcut.
@@ -28,8 +28,8 @@ status        verified
 ```
 
 `type` is one of `paper`, `official leaderboard`, `official docs`, `web`, `video`, `dataset`.
-`status` is `verified` (read, numbers spot-checked), `cited-only` (no local copy yet) or `retired`.
-`used by` names `stored <date>` or the report that cites the source.
+`status` is one of the seven in `references/storage.md` §1.7: `new`, `reused`, `stale`, `superseded`,
+`cited-only`, `retracted`, `verified`. `used by` names `stored <date>` or the report that cites the source.
 
 <!-- BEGIN GENERATED: byte ledger (scripts/render_sources.py) -->
 ## Byte ledger (generated — do not edit by hand)

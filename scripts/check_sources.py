@@ -128,6 +128,9 @@ def main() -> int:
     checked_paths = 0
     absent_payload = 0
     absent_recipes = 0
+    # The manifest exists only where bytes were fetched: on a clone without payload, a missing
+    # source path is counted; on a populated archive, it is a missing local copy and fails.
+    payload_expected = os.path.isfile(os.path.join(ROOT, "data/MANIFEST.tsv"))
     unowned = machine_local_skills()
     for key, row in rows.items():
         if row.get("status") == "cited-only":
@@ -157,7 +160,10 @@ def main() -> int:
                 problems.append(f"{key}: local copy points at the removed transcript tree: {rel}")
                 continue
             if "/sources/urls/" in rel and os.path.basename(rel) != "url.txt":
-                absent_payload += 1
+                if payload_expected:
+                    problems.append(f"{key}: local copy missing from a populated archive: {rel}")
+                else:
+                    absent_payload += 1
                 continue
             problems.append(f"{key}: local copy missing: {rel}")
 

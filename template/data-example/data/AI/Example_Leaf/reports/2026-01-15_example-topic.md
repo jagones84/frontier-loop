@@ -5,7 +5,7 @@ topic: AI/Example_Leaf
 question: Does the example artifact do what its design document declares?
 type: audit
 sources: [S-2026-01-15-001]
-confidence: measured (module probed on the DGX; no live workspace audited)
+confidence: medium (example artifact only)
 supersedes: none
 anchor: .agent/cycles/2026-01-15_example/00-anchor.md
 target: example-target

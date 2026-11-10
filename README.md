@@ -72,7 +72,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and six drift probes with `--probes` |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and seven drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements

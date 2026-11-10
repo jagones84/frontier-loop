@@ -111,11 +111,17 @@ def render() -> tuple[str, list[str], list[str]]:
         downloads = sorted(
             name for name in os.listdir(folder) if name.endswith((".pdf", ".html"))
         )
-        # A video source has no PDF or HTML: its payload is the transcript text.
+        # A video source has no PDF or HTML: its payload is the transcript text. A document whose
+        # structural copy exists is still a paper/document, never a video.
+        is_document = False
+        md_copy = os.path.join(folder, f"{stem}.md")
+        if os.path.isfile(md_copy):
+            with open(md_copy, encoding="utf-8", errors="replace") as fh:
+                is_document = "format: archive-markdown/1" in fh.read(1024)
         is_video = False
         if not downloads and os.path.isfile(os.path.join(folder, f"{stem}.txt")):
             downloads = [f"{stem}.txt"]
-            is_video = True
+            is_video = not is_document
         if len(downloads) != 1:
             problems.append(f"{leaf}/{stem}: {len(downloads)} downloads (expected 1)")
             continue
