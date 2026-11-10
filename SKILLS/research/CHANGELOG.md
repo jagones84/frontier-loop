@@ -13,7 +13,11 @@ the file.
   `mini-agent` fixture names its tools in the system prompt, tells the model to read and follow a
   named skill, adds `list_dir`, reports `stop_reason`, treats a tool error as an observation and stops
   on non-object JSON — the minimum capability a consumer needs to run `SKILL.md`; `MAX_STEPS` defaults
-  to 24. A live probe read `SKILL.md` and `report.md` and wrote the eight sections in 6.4 s.
+  to 24. The loop parses a JSON object followed by prose and sends a bounded protocol reminder instead
+  of stopping; `prepare_workspace.sh` builds an external workspace and the target contract is
+  documented. A live probe read `SKILL.md` and `report.md` and wrote the eight sections in 6.4 s; a
+  second live run in an external workspace produced an 18.9 KB report accepted by gate 3 and all seven
+  gates (`records/2026-11-11_r3_external-workspace.md`).
   `self-improvement.md` §I.15 makes debugging the loop's active step and forbids personal state in the
   published surface; the §I.13 table names the instruments. Checks 46, probes 29.
 - **2026-11-11 (v58).** I41 follow-up 3: the harness names its limits and its paths are checked.

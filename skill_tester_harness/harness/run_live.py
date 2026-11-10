@@ -43,8 +43,13 @@ os.chdir(SCRATCH)
 sys.path.insert(0, str(TARGET))
 sys.dont_write_bytecode = True
 
-import mini_agent.tools as tools  # noqa: E402  (path set above)
-from mini_agent import MiniAgent  # noqa: E402
+try:
+    import mini_agent.tools as tools  # noqa: E402  (path set above)
+    from mini_agent import MiniAgent  # noqa: E402
+except Exception as exc:  # a target outside the contract fails with a sentence, not a traceback
+    sys.exit("target %s does not expose the mini-agent contract "
+             "(mini_agent.MiniAgent + mini_agent.tools, read_file/write_file/list_dir/shell): %s"
+             % (TARGET, exc))
 
 CALLS: list[dict] = []
 DENY = re.compile(r"(^|\s)(rm|rmdir|dd|mkfs|shutdown|reboot|sudo|chmod|chown|mv|truncate|kill|pkill|curl|wget|git)\b|\$\(")

@@ -19,6 +19,28 @@ SYSTEM = (
     "improvise a substitute. Every tool result is an observation: continue until the task is done."
 )
 
+PROTOCOL_REMINDER = (
+    "Protocol error: your last message was not one JSON object. Reply with ONLY "
+    '{"tool": "<name>", "args": {...}} or {"answer": "<text>"} — no prose around it. '
+    "Continue the task; do not stop until the artefact is written."
+)
+
+
+def parse_step(text: str) -> object | None:
+    """The first JSON object in a reply; models often add prose after the call."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    start = text.find("{")
+    while start != -1:
+        try:
+            step, _ = json.JSONDecoder().raw_decode(text[start:])
+            return step
+        except json.JSONDecodeError:
+            start = text.find("{", start + 1)
+    return None
+
 
 class MiniAgent:
     def __init__(self, model: str = "gpt-4o-mini", max_steps: int | None = None) -> None:
@@ -28,6 +50,7 @@ class MiniAgent:
         self.api_key = os.environ.get("OPENAI_API_KEY", "")
         self.messages: list[dict] = [{"role": "system", "content": SYSTEM}]
         self.stop_reason = "not_started"
+        self.protocol_retries = 2
 
     def _call_model(self) -> dict:
         body = json.dumps({"model": self.model, "messages": self.messages}).encode()
@@ -46,16 +69,17 @@ class MiniAgent:
     def run(self, task: str) -> str:
         self.messages.append({"role": "user", "content": task})
         self.stop_reason = "max_steps"
+        protocol_hits = 0
         for _ in range(self.max_steps):
             payload = self._call_model()
             text = payload["choices"][0]["message"]["content"]
             self.messages.append({"role": "assistant", "content": text})
-            try:
-                step = json.loads(text)
-            except json.JSONDecodeError:
-                self.stop_reason = "protocol"
-                return text
-            if not isinstance(step, dict):
+            step = parse_step(text)
+            if step is None or not isinstance(step, dict):
+                if protocol_hits < self.protocol_retries:
+                    protocol_hits += 1
+                    self.messages.append({"role": "user", "content": PROTOCOL_REMINDER})
+                    continue
                 self.stop_reason = "protocol"
                 return text
             if "answer" in step:

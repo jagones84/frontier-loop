@@ -7,9 +7,10 @@ reads, and it is not a target project.
 
 ```text
 harness/run_live.py        one live rehearsal: a model, the target's MiniAgent, a traced run
+harness/prepare_workspace.sh  build <W> with the skill, its scripts and one stored source
 harness/verify_target.py   prove the fixture is byte-identical after a run
 harness/probe_mock.py      the cheap mocked probe: every result is `inferred`, never `observed`
-fixtures/mini-agent/       a five-file agent harness used as the target
+fixtures/mini-agent/       a six-file agent harness used as the target
 records/                   one record per rehearsal: what was read, produced, judged, and ambiguous
 ```
 
@@ -33,6 +34,32 @@ minimum a consumer needs to read and follow `SKILL.md`:
 The harness is **not the consumer** of the research skill. The consumer is the agent that loads
 `SKILL.md` and has read/write/shell/network; the fixture is the artifact being measured. `run_live.py`
 needs a model key; `probe_mock.py` is the offline test; `verify_target.py` checks the fixture hash.
+
+## Target contract
+
+`harness/run_live.py` drives a target that exposes the **mini-agent contract**: a `mini_agent`
+package importable from `$TARGET`, `MiniAgent(model=..., max_steps=...)` with `.run(task)`,
+`.messages` and `.stop_reason`, and `mini_agent.tools` with `read_file`, `write_file`, `list_dir`,
+`shell` and a `TOOLS` dict. Any copy of this fixture satisfies it; an arbitrary harness does not — it
+needs its own adapter or driver. `run_live.py` exits with a sentence, not a traceback, when the
+contract is missing.
+
+## Test the skill in a foreign workspace
+
+`$SCRATCH` is the workspace and may be any directory outside this repository:
+
+```bash
+# 1. build <W> with SKILLS/research, scripts/, template/, data/ and SOURCES.md, one stored source,
+#    then render the generated views.
+skill_tester_harness/harness/prepare_workspace.sh <W> AI/Harness/Skills_Workflows stale_instruction_files_2610.30571
+# 2. run the consumer in <W>
+SCRATCH=<W> MAX_STEPS=60 TASK='Read SKILLS/research/SKILL.md and follow it; produce one report from the stored source.' \
+  python3 skill_tester_harness/harness/run_live.py
+# 3. judge the artefact with the seven gates, run inside <W>
+```
+
+A run that writes a report is a rehearsal only when a gate judges it; `records/` holds the result.
+`MAX_STEPS` defaults to 24; a full report needs more.
 
 ## Run one rehearsal
 
