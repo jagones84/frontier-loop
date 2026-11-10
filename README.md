@@ -13,7 +13,7 @@ created locally and is gitignored.
 
 | path | what it is |
 |---|---|
-| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage |
+| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `CHANGELOG.md` its history |
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |

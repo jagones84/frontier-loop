@@ -158,46 +158,5 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §8 | [`references/traps.md`](references/traps.md) | something behaves oddly |
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
 
-## 4. Changelog
+History: [`CHANGELOG.md`](CHANGELOG.md) — one entry per change to the procedure.
 
-- **2026-11-10 (v11).** The research no longer starts from the artifact's own shape. A new stage, **B0
-  the class baseline**, runs after A0 and before the portfolio: three to eight sourced capabilities of
-  the artifact's *class*, tiered `standard|frontier`, each joined to the object with a
-  `present|partial|absent` verdict. A1's ledger therefore carries two provenances (object and class),
-  A3 adds the class delta, A4 rows born from it name their tier, and the cycle folder gains
-  `00-baseline.md`. Both research waves stay post-study.
-- **2026-11-10 (v10).** Absence now has a locator — the contract line that implies the capability, the
-  surface-map entry where it would live, and the evidence that nothing there implements it — so a
-  capability the artifact never had can enter the gap ledger. A2 can also promote what only the corpus
-  knows as a seed stub (`added at A2`), which A3's novelty ledger and A4's decision accept. Without
-  that edge, the study was the ceiling of the proposal.
-- **2026-11-10 (v9).** A0 has a verifiable minimum: the surface map is opened class by class, every
-  ledger row says `read` or `observed` (with its date), a ledger of only `observed` rows is a retest,
-  and a row outside the boundary stays out of the ledger. A1 reads the target's plan and proposal store
-  before ideating, so an already-tracked gap is `carried`, not a second portfolio. The A1 gate itself
-  is unchanged: the operator still chooses 1–3 seeds.
-- **2026-11-10 (v8).** The order is stated in phases — **study** (A0–A1), **research** (preflight),
-  **proposal** (A4) — and the study is defined as the artifact read in full, not a recap of an earlier
-  session's test logs: those are one `observed` row each, the ledger is also read (`undocumented`,
-  `contradicted`, `missing`, `unmeasured`), and A0/A1 may run new probes. A2's search terms come from
-  the gap's class, not from the incident.
-- **2026-11-10 (v7).** A0's run-sheet row named `00-anchor.md` unconditionally, while `references/`
-  reserves that name for the case where this archive is the target; it now names the target's
-  `<T>/.agent/docs/research/` path. `references/artifact-cycle.md` states that "never at latest" means
-  never a moving ref — the commit is normally the current HEAD, recorded with its branch and upstream
-  state.
-- **2026-11-10 (v6).** The procedure now points at the shipped examples instead of relying on prose:
-  §3's `§7` row, `report.md` §6 and `storage.md` §1.6 name `template/data-example/`.
-- **2026-11-10 (v5).** A filled example of every generated file now ships with the skeleton
-  (`template/data-example/`), so no format has to be inferred from prose; `references/templates.md`
-  points at it conditionally, keeping the procedure portable.
-- **2026-11-10 (v4).** Renamed with the repository (`frontier-loop`) and de-duplicated: the seven
-  gate commands and their comments now exist once, in `references/store-map.md` §5; `README.md` and
-  the local rule point there. `template/tree.txt` and `template/README.md` were deleted — the tree and
-  the install steps live in `README.md` only.
-- **2026-11-09 (v3).** Split into an entrypoint plus `references/`, so an agent loads the order and
-  the stage it needs instead of a thousand-line manual. The text moved by line range: nothing was
-  rewritten, nothing was dropped. The agent-specific layer (how *this* checkout is committed, its
-  gates and traps) is deliberately **not** here — the skill stays portable.
-- 2026-11-09 (v2). One procedure, two tracks: storage, dedupe, T0→T8, A0→A6, proposal, report,
-  templates and battery in one skill, with `<R>` as the parameterised root.
