@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v58).** I41 follow-up 3: the harness names its limits and its paths are checked.
+  `skill_tester_harness/README.md` says the fixture has `read_file`, `write_file` and `shell`, no web
+  search and no skill loader, and that the fixture is the artifact, not the consumer of the skill.
+  `harness_paths` resolves every literal harness path in that README; `stale_harness_path` proves it
+  fails on the old `records/…` path. The two meaning-preserving probes are now judged against the
+  unmutated copy instead of a perfect score, so a check that is red for an unrelated reason cannot
+  fail them. No procedure text change; 44 checks and 27 probes, red only on `consumer_run` (the third
+  rehearsal is due).
 - **2026-11-11 (v57).** I41 follow-up 2: a text-correctness pass. `SKILL.md` reads `HANDOFF.md` only
   when it exists; §I.7 calls `.agent/` local state, not scratch; the project rules separate rebuilt
   payload from the loop's history and number the skill-folder rule; `skill_tester_harness/README.md`

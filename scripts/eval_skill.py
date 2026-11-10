@@ -127,6 +127,14 @@ def _loose_state(tmp: Path) -> None:
     (tmp / ".agent/scorecard-probe.txt").write_text("loose\n", encoding="utf-8")
 
 
+def _stale_harness_path(tmp: Path) -> None:
+    """A stale literal path in the harness README must fail `harness_paths`."""
+    page = tmp / "skill_tester_harness/README.md"
+    page.write_text(page.read_text(encoding="utf-8").replace(
+        "records/evidence/2026-11-11_r2_live-probe.md",
+        "records/2026-11-11_r2_live-probe.md"), encoding="utf-8")
+
+
 def run_probes() -> tuple[bool, str]:
     """Drift audit: mutations of a copy must fail a named check; an edit that preserves meaning must not."""
     skill_p = "SKILLS/research/SKILL.md"
@@ -216,8 +224,15 @@ def run_probes() -> tuple[bool, str]:
         ("project_inside_skill", "skill_not_project",
          lambda t: (t / "SKILLS/research/fixtures").mkdir(parents=True, exist_ok=True)),
         ("loose_state_file", "state_layout", _loose_state),
+        ("stale_harness_path", "harness_paths", _stale_harness_path),
     ]
     failures = []
+    # Baseline: the unmutated copy. A meaning-preserving edit is judged against it, so a check
+    # that is already red for an unrelated reason (a rehearsal that is due) cannot fail the probe.
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        _prepare(tmp)
+        _, base_passed, base_total = _run(tmp)
     for name, expect_fail, mutate in mutations:
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
@@ -225,8 +240,10 @@ def run_probes() -> tuple[bool, str]:
             mutate(tmp)
             res, passed, total = _run(tmp)
             if expect_fail is None:
-                ok = passed == total and total > 0
-                got = f"{passed}/{total} still pass"
+                # A meaning-preserving edit (or a clone with no local history) must not make the
+                # score worse: the same checks, and never fewer passing than the unmutated copy.
+                ok = total == base_total and passed >= base_passed and total > 0
+                got = f"{passed}/{total} vs base {base_passed}/{base_total}"
             else:
                 ok = res.get(expect_fail) is False
                 got = f"{expect_fail}={res.get(expect_fail)} ({passed}/{total})"
@@ -356,6 +373,16 @@ def main() -> int:
     roots_miss = [t for t in roots if t not in read(REFS / "store-map.md")]
     check("agent_roots", not roots_miss,
           f"missing: {roots_miss}" if roots_miss else "three roots named")
+
+    # 6f. every literal harness path in its README resolves (inline code, not fenced blocks)
+    harness_readme = read(ROOT / "skill_tester_harness/README.md")
+    body = re.sub(r"(?ms)^```.*?^```", "", harness_readme)
+    literals = [t for t in re.findall(r"`([^`\n]+)`", body)
+                if "/" in t and re.search(r"\.(md|py|json|txt)$", t)
+                and not t.startswith(("$", "<")) and "<" not in t]
+    missing = [t for t in literals if not (ROOT / "skill_tester_harness" / t).exists()]
+    check("harness_paths", not missing,
+          f"missing: {missing}" if missing else f"{len(literals)} paths resolve")
 
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")

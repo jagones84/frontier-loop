@@ -17,6 +17,18 @@ The loop's own proposal history is local and gitignored (`.agent/tester_harness/
 raw runs and sandboxes are local too (`.agent/tester_harness/runs/`). The records here are the test
 evidence and are tracked; the procedure and its `CHANGELOG.md` are the published face.
 
+## What is under test
+
+`fixtures/mini-agent/` is a minimal **agentic loop**, not a research agent:
+
+- tools: `read_file`, `write_file`, `shell`; **no web search**, no skill loader, no planning layer;
+- model: any OpenAI-compatible endpoint; the loop stops on an answer or `max_steps`;
+- the fixture has no approval gate, no sandbox, no timeout, no retry and no trace.
+
+The harness is **not the consumer** of the research skill. The consumer is the agent that loads
+`SKILL.md` and has read/write/shell/network; the fixture is the artifact being measured. `run_live.py`
+needs a model key; `probe_mock.py` is the offline test; `verify_target.py` checks the fixture hash.
+
 ## Run one rehearsal
 
 ```bash
