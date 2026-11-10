@@ -26,7 +26,7 @@ behind it.
 | phase | stages | what it is |
 |---|---|---|
 | **study** | A0 → A1 | the artifact itself, read in full — contract, entry points, code paths, tests, history — then the gap ledger and the seeds |
-| **research** | preflight (T0→T8) | the improvement topics the study produced: nearest prior work, current practice, and what contradicts the change |
+| **research** | preflight (T0→T8) | the topics the study produced **plus the practices the corpus holds and the artifact lacks**: nearest prior work, current practice, and what contradicts the change |
 | **proposal** | A4 | only the seeds the research did not kill, harmonised with the target |
 
 **The study is not a summary of earlier incidents.** A test run, a log or a debugging session from an
@@ -127,7 +127,7 @@ cannot name the artifact, the stage did not happen.
 |---|---|---|---|
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row |
 | 2 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
-| 3 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named |
+| 3 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded |
 | 4 | A3: the anchored report | the dated report | novelty ledger, the killed seeds, the cycle position |
 | 5 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 6 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
@@ -155,6 +155,11 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v10).** Absence now has a locator — the contract line that implies the capability, the
+  surface-map entry where it would live, and the evidence that nothing there implements it — so a
+  capability the artifact never had can enter the gap ledger. A2 can also promote what only the corpus
+  knows as a seed stub (`added at A2`), which A3's novelty ledger and A4's decision accept. Without
+  that edge, the study was the ceiling of the proposal.
 - **2026-11-10 (v9).** A0 has a verifiable minimum: the surface map is opened class by class, every
   ledger row says `read` or `observed` (with its date), a ledger of only `observed` rows is a retest,
   and a row outside the boundary stays out of the ledger. A1 reads the target's plan and proposal store

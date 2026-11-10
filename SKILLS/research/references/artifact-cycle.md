@@ -53,9 +53,12 @@ like any other.
 ### 3.2 A1 — the seed portfolio
 
 **Gap analysis comes first.** Every candidate gap is classified **DONE / PARTIAL / MISSING** with a
-locator (a `file:line`, a page, a `table.column`, a config key) before it becomes a seed. A gap that
-cannot be located is not a gap yet: it is a question for A0. A gap that is DONE is closed and stays
-out of the portfolio unless the closure itself is the defect.
+locator (a `file:line`, a page, a `table.column`, a config key) before it becomes a seed. **Absence
+has a locator too**: the contract line or purpose quotation that implies the capability, the
+surface-map entry where it would live, and the evidence that nothing there implements it (a symbol
+list, a `grep` with no hit). "Cannot be located" means "nobody yet knows where it would go" — that is
+a question for A0, never a licence to drop the gap. A gap that is DONE is closed and stays out of the
+portfolio unless the closure itself is the defect.
 
 **Read the target's own store before ideating.** Its master plan, open proposals and closed rows are
 part of the artifact: a gap it already tracks is `carried` or `expanded` — never a second portfolio —
@@ -95,6 +98,11 @@ condition, not deleted. **A-G2:** diversity guard met, a falsifier per seed, the
    through docling (§1.2). An abstract is a lead.
 7. **Stop** on saturation (two consecutive sources with no new claim) or on budget; if the budget
    stops you, the report is `partial` and the missing axes are named.
+8. **Promote what only the corpus knows.** A practice the corpus holds and the artifact lacks becomes
+   a seed stub — `added at A2`, `kind: new-method`, the source as its evidence, a falsifier — with no
+   extra retrieval. It joins the novelty ledger at A3; A4 takes it only with an operator id, and a stub
+   the budget cannot ground is proposed as `not verified`. This is the channel for a topic the artifact
+   never had: without it the study is the ceiling of the proposal.
 
 **Coverage floor per cluster:** one nearest neighbour per seed, one negative/contradicting source,
 one source from outside the anchor's subfield. Log to
@@ -105,7 +113,7 @@ or the gap named.
 
 A normal report (§6) plus: `anchor:`, `target:` and `proposal:` in the front matter (all three
 present on an anchored run; `target`/`proposal` become real paths at A4); a **novelty ledger** (one
-row per surviving seed: seed | nearest prior work `S-key` | delta | kind | verdict
+row per seed, the stubs promoted at A2 included: seed | nearest prior work `S-key` | delta | kind | verdict
 `new-question|new-method|new-measurement|engineering-fix|already-done|refuted`); negative evidence
 that includes the seeds the corpus killed; and a **cycle position** close (which stage it ends at,
 what the next stage needs, what would falsify the recommendation).
