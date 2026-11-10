@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: fourteen mutations of a temporary copy, thirteen of which must fail a named check and one
+drift audit: fifteen mutations of a temporary copy, fourteen of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -130,6 +130,12 @@ def run_probes() -> tuple[bool, str]:
         ("absolute_path", "no_local_paths",
          lambda t: (t / "README.md").write_text(read(t / "README.md") + "\n/home/agent/private\n")),
         ("duplicate_batch", "batch_dedupe", _add_batch),
+        ("short_proposal_row", "proposal_rows",
+         lambda t: (t / "SKILLS/research/proposals/2026-01-04_probe.md").write_text(
+             "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "|---|---|---|---|---|---|\n"
+             "| X-1 | accepted | a command |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -308,7 +314,9 @@ def main() -> int:
             if re.match(r"^\|[\s:|-]+\|$", line):
                 continue
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) <= max(idx.values()):
+            if len(cells) != len(header):
+                prop_bad.append(f"{page.name}: row {cells[0] if cells else '?'} has "
+                                f"{len(cells)} cells, header has {len(header)}")
                 continue
             status = cells[idx["status"]]
             proof = cells[idx["proof"]].lower()

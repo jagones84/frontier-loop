@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v36).** Iteration I21: a malformed proposal row fails instead of disappearing.
+  `proposal_rows` required `len(cells) > max(index)` and skipped a short row, so an accepted row with a
+  missing proof could pass; the row's cell count must now equal the header's. A fifteenth probe
+  (`short_proposal_row`) proves it. Checks `32/32` + probes `15/15`.
 - **2026-11-11 (v35).** Iteration I20: the generated HTML is link-checked. `check_links.py` resolves
   `href`/`src` in curated HTML outside the payload — the proposal pages and their index — and fails a
   missing target; 9 links, 0 broken today, and a temp root with a broken href fails.
