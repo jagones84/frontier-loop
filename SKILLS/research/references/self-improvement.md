@@ -180,3 +180,25 @@ A loop that measures only structure cannot tell whether its hypotheses were righ
   match the outcome.
 - The ledger measures the judgment that changed the artifact; the scorecard measures the artifact. A
   loop with one and not the other learns to look busy.
+
+### I.13 The rules and their instruments
+
+A rule with no instrument is a wish. This is the whole list of hard rules, and for each one the thing
+that fails when it is broken — or `judgement`, said out loud.
+
+| rule | instrument |
+| --- | --- |
+| `one copy` per source | `gate:3` |
+| `register first` | `gate:3` |
+| `no copy, no number` | `gate:3` |
+| `generated files` never hand-edited | `gate:4-7` |
+| `append-only payload` | `judgement` |
+| `no secrets` | `judgement` |
+| `six report fields` | `gate:3` |
+| `procedure is the text` | `script:eval_skill.py` |
+| `gates before done` | `check:store_map_gates` |
+
+`check:NAME` is a scorecard check, `gate:N` one of the seven in `store-map.md` §5, `script:FILE` a
+tool under `scripts/`, and `judgement` a rule no command can settle. The two `judgement` rows are the
+honest cost of the procedure: a byte overwritten in the payload and a secret pasted into a report are
+seen by a reader, not by a script.

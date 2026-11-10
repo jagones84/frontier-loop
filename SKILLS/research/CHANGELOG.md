@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v41).** Iteration I26: every hard rule names its instrument. §I.13 lists the nine rules
+  with `gate:N`, `check:NAME`, `script:FILE` or `judgement`; `rule_coverage` fails a missing rule or an
+  instrument that does not resolve. Two rules — the append-only payload and no secrets — are
+  `judgement`, said out loud. A nineteenth probe (`rule_without_instrument`) proves it. Procedure
+  `1395/1400` lines. Checks `36/36` + probes `19/19`.
 - **2026-11-11 (v40).** Iteration I25: `scripts/` holds the tools the procedure names, and nothing
   more. `named_scripts_exist` only proved the forward direction; a dead or undocumented tool passed
   while `README.md` forbids it in prose. `scripts_named` fails a `.py`/`.sh` under `scripts/` that the

@@ -16,3 +16,4 @@ One row per iteration from I15 on. `predicted` is written before the change; `ob
 | `2026-11-11_i23.md` | I23 | procedure `1373` (±2, script); eval checks `32 → 33`; probes `15 → 16`; shingles `13` | lines `1373`; checks `33`; probes `16`; shingles `13` | yes |
 | `2026-11-11_i24.md` | I24 | procedure `1373` (±2, script); eval checks `33 → 34`; probes `16 → 17`; shingles `13` | lines `1373`; checks `34`; probes `17`; shingles `13` | yes |
 | `2026-11-11_i25.md` | I25 | procedure `1373` (±2, script); eval checks `34 → 35`; probes `17 → 18`; shingles `13` | lines `1373`; checks `35`; probes `18`; shingles `13` | yes |
+| `2026-11-11_i26.md` | I26 | procedure `1373 → 1395` (±5, §I.13); eval checks `35 → 36`; probes `18 → 19`; self-improvement `351 → 373` | lines `1395`; checks `36`; probes `19`; self-improvement `373` | yes |

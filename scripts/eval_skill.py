@@ -106,6 +106,11 @@ def run_probes() -> tuple[bool, str]:
         ("unnamed_script", "scripts_named",
          lambda t: (t / "scripts" / "zz_probe.py").write_text(
              "#!/usr/bin/env python3\n\"\"\"A tool the procedure never names.\"\"\"\n")),
+        ("rule_without_instrument", "rule_coverage",
+         lambda t: (t / refs / "self-improvement.md").write_text(
+             read(t / refs / "self-improvement.md").replace(
+                 "| `one copy` per source | `gate:3` |",
+                 "| `one copy` per source | `check:ghost_check` |", 1))),
         ("tool_in_agent", "tools_official",
          lambda t: (t / refs / "self-improvement.md").write_text(
              read(t / refs / "self-improvement.md") + "\nRun `.agent/dev/tool.py`.\n")),
@@ -421,7 +426,7 @@ def main() -> int:
     check("prediction_ledger", not ledger_bad,
           "; ".join(ledger_bad) if ledger_bad else f"{len(ledger_rows)} predictions scored")
 
-    # 10i. a published file names no absolute local path: a clone lives somewhere else
+    # 10j. a published file names no absolute local path: a clone lives somewhere else
     published = [SKILL, README, ROOT / "SCOPE.md", *sorted(REFS.glob("*.md"))]
     template_dir = ROOT / "template"
     if template_dir.is_dir():
@@ -559,6 +564,40 @@ def main() -> int:
     check("cost_budget", not over,
           "; ".join(over) if over
           else f"{total_lines}/{ceilings['procedure']} lines, {dup_shingles}/20 shingles")
+
+    # 19b. every hard rule names the instrument that fails when it breaks, and the instrument resolves
+    si_text = read(REFS / "self-improvement.md")
+    rule_table: list[tuple[str, str]] = []
+    if "### I.13" in si_text:
+        for line in si_text.split("### I.13", 1)[1].splitlines():
+            if line.startswith("|"):
+                cells = [c.strip().replace("`", "") for c in line.strip().strip("|").split("|")]
+                if len(cells) == 2 and cells[0] != "rule" and not cells[0].startswith("---"):
+                    rule_table.append((cells[0], cells[1]))
+    want = ["one copy per source", "register first", "no copy, no number",
+            "generated files never hand-edited", "append-only payload", "no secrets",
+            "six report fields", "procedure is the text", "gates before done"]
+    have = [rule for rule, _ in rule_table]
+    rule_bad = [f"missing rule: {r}" for r in want if r not in have]
+    known = {n for n, _, _ in checks}
+    for rule, inst in rule_table:
+        if inst == "judgement":
+            continue
+        m = re.fullmatch(r"(check|gate|script):(.+)", inst)
+        if not m:
+            rule_bad.append(f"{rule}: {inst!r} is not check:/gate:/script:/judgement")
+        elif m.group(1) == "check" and m.group(2) not in known:
+            rule_bad.append(f"{rule}: no check named {m.group(2)}")
+        elif m.group(1) == "gate":
+            lo, _, hi = m.group(2).partition("-")
+            nums = [int(x) for x in (lo, hi or lo) if x.isdigit()]
+            if len(nums) != 2 or not (1 <= nums[0] <= nums[1] <= 7):
+                rule_bad.append(f"{rule}: gate {m.group(2)} is not inside 1-7")
+        elif m.group(1) == "script" and not (ROOT / "scripts" / m.group(2)).exists():
+            rule_bad.append(f"{rule}: no script {m.group(2)}")
+    judged = sum(1 for _, inst in rule_table if inst == "judgement")
+    check("rule_coverage", not rule_bad,
+          "; ".join(rule_bad) if rule_bad else f"{len(rule_table)} rules, {judged} judgement")
 
     # 20. drift audit (only with --probes): mutations must fail, a meaning-preserving edit must not
     if "--probes" in sys.argv:
