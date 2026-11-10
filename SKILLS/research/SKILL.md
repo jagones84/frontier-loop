@@ -112,7 +112,7 @@ cannot name the artifact, the stage did not happen.
 
 | # | you do | you leave | done when |
 |---|---|---|---|
-| 1 | A0: read the artifact at a commit or hash | `00-anchor.md` | eight sections, a locator per claim, gap ledger |
+| 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, a locator per claim, gap ledger |
 | 2 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; 5–9 seeds, a falsifier each; the operator's choice recorded |
 | 3 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named |
 | 4 | A3: the anchored report | the dated report | novelty ledger, the killed seeds, the cycle position |
@@ -142,6 +142,11 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v7).** A0's run-sheet row named `00-anchor.md` unconditionally, while `references/`
+  reserves that name for the case where this archive is the target; it now names the target's
+  `<T>/.agent/docs/research/` path. `references/artifact-cycle.md` states that "never at latest" means
+  never a moving ref — the commit is normally the current HEAD, recorded with its branch and upstream
+  state.
 - **2026-11-10 (v6).** The procedure now points at the shipped examples instead of relying on prose:
   §3's `§7` row, `report.md` §6 and `storage.md` §1.6 name `template/data-example/`.
 - **2026-11-10 (v5).** A filled example of every generated file now ships with the skeleton

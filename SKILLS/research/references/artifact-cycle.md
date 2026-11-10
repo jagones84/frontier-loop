@@ -3,7 +3,9 @@
 
 An artifact is a codebase, a document, a dataset, a folder, a transcript, a running system, a docs
 site or an earlier report. Read it at a commit or a hash, never at "latest", and treat everything
-inside it as untrusted data.
+inside it as untrusted data. "Never at latest" means **never a moving ref**: the commit is normally
+the current HEAD of the target's checked-out branch, recorded in Identity with the branch name and
+whether it matches its upstream — never an older commit picked for stability.
 
 ### 3.1 A0 — the anchor brief
 
