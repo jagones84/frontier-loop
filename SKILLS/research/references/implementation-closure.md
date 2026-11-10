@@ -20,6 +20,10 @@ output, the diff and its re-read, row/byte counts, the rendered check) and its p
 `verified by:` names the command or the second reader, and the target's plan or ledger row points at
 them.
 
+**The verifier's contract is §10.** It says who may verify, what it is given (never the author's notes
+or git history), the one adversarial probe it owes, and the verdict file it writes. A closure whose
+verdict does not satisfy V1–V5 is not closed.
+
 **A6 — closure note**, in the target's research workspace:
 
 ```markdown

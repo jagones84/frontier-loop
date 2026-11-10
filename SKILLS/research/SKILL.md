@@ -137,7 +137,7 @@ cannot name the artifact, the stage did not happen.
 | 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
 | 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
-| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor, `verified by` |
+| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
 
 **You never edit the target's code.** A4 ends with a decision; A5 belongs to the target's own rules.
 
@@ -157,6 +157,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the 75 questions, 16 of them `[MUST]` |
 | §8 | [`references/traps.md`](references/traps.md) | something behaves oddly |
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
+| §10 | [`references/verifier.md`](references/verifier.md) | A6: the independent verdict behind `verified by:` |
 
 History: [`CHANGELOG.md`](CHANGELOG.md) — one entry per change to the procedure.
 

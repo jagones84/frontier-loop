@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-10 (v15).** A sixth stage file, `references/verifier.md` (§10): the contract behind
+  `verified by:`. Who may verify (a different agent family, or the deterministic command), what it is
+  given and never given (no notes, no git history, no draft), the one adversarial probe it owes, the
+  verdict file it writes, and the rule that a verdict built on the author's notes is invalid. Wired into
+  A-G6, the A6 run-sheet row and `store-map.md`.
 - **2026-11-10 (v14).** The date is enforced end to end: `fetch_sources.sh` writes `published.txt`
   from the arXiv API, `md_format.py` puts `published`/`published_source` in the front matter (arXiv
   id's `YYMM` as the fallback, `unknown` otherwise), and `check_sources.py` fails a registered PDF

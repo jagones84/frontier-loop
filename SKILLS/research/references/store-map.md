@@ -18,6 +18,7 @@
 | proposal page | `<T>/.agent/docs/proposals/<D>_<topic>.md` (append a round; the extension follows the target's store) |
 | plan | `<T>/.agent/docs/plans/<D>_<slug>.md` |
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
+| verdict (§10) | `<T>/.agent/docs/research/<D>_<slug>-verdict.md` — beside the closure, never a report |
 
 Cycle folders are numbered by **stage**, not by sequence: a stage that belongs to the target is
 simply absent, so a non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` and —
@@ -54,6 +55,7 @@ git add <the files you touched>; git commit -m "<one imperative line>"; git push
 baseline exists at its path with a stored source per row; its
 TL;DR bullets each carry a key or a locator; the index lists every retrieved source and generated
 file; `SOURCES.md` has one row per new source with a local copy that exists; `CYCLES.tsv` has a row
-for an anchored report (rendered, never hand-written); the seven gates print PASS; `HANDOFF.md` says
+for an anchored report (rendered, never hand-written); the seven gates print PASS; the closure names
+`verified by:` and the verdict file it points at exists; `HANDOFF.md` says
 where the cycle ended; nothing was written outside `<R>` except the brief, the proposal and the plan
 in `<T>`.
