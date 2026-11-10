@@ -603,8 +603,8 @@ def main() -> int:
             shingle_owner.setdefault(tuple(words[i:i + 8]), set()).add(p.name)
     dup_shingles = sum(1 for owners in shingle_owner.values() if len(owners) > 1)
 
-    # 19. duplication budget: set at 20 after I3 (I2 measured 44, I3 13)
-    check("duplication_budget", dup_shingles <= 20, f"{dup_shingles} shingles (budget 20)")
+    # 19. duplication budget: 20 after I3, tightened to 10 in I31 (measured 4)
+    check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
     ceilings = {"procedure": 1400, "question": 700, "artifact": 1100, "self_improvement": 380}
@@ -613,7 +613,7 @@ def main() -> int:
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]
     check("cost_budget", not over,
           "; ".join(over) if over
-          else f"{total_lines}/{ceilings['procedure']} lines, {dup_shingles}/20 shingles")
+          else f"{total_lines}/{ceilings['procedure']} lines, {dup_shingles}/10 shingles")
 
     # 19b. every hard rule names the instrument that fails when it breaks, and the instrument resolves
     si_text = read(REFS / "self-improvement.md")

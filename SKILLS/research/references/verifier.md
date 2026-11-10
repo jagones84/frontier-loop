@@ -33,7 +33,7 @@ verdict says `independence: command-only`; where neither exists, the row stays `
 
 ### V.4 What it writes
 
-`<T>/.agent/docs/research/<D>_<slug>-verdict.md` — beside the closure note, never a report:
+The closure note's sibling (`store-map.md` has the path), never a report:
 
 ```markdown
 # Verdict — <claim, as received>

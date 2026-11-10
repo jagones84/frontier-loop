@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v46).** Iteration I31: one home per path. The three cycle-artifact paths were written
+  in `SKILL.md`, `artifact-cycle.md` and `store-map.md`; the map keeps them, the run sheet and the
+  stage text name the file. Duplicated 8-word shingles `13 → 4`, the procedure stays `1396/1400` and
+  every check passes. Checks `38/38` + probes `21/21`.
 - **2026-11-11 (v45).** Iteration I30: a batch line the fetcher would skip fails before the fetch.
   `batch_lines` requires every non-comment line to be one of the three shapes `template/batches/
   example.txt` documents (`<id> <slug> <leaf>`, `web …`, `yt …`); 359 lines across 25 batches pass,

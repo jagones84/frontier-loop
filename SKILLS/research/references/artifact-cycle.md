@@ -74,7 +74,7 @@ state of the art. So one bounded, outward pass, after A0 and before the portfoli
    cell is one verdict against the object — `present | partial | absent` — with an artifact locator,
    including the empty locator that §3.3 makes citable.
 
-Written to `<R>/.agent/cycles/<D>_<slug>/00-baseline.md`. **A-G2b:** three to eight sourced rows, every
+Written to `00-baseline.md` in the cycle folder (`store-map.md` has the path). **A-G2b:** three to eight sourced rows, every
 row tiered, every cell carrying a verdict and an artifact locator, the class stated in one sentence.
 
 **Why this is not the generic literature review.** Its terms come from the class and the purpose, not
@@ -115,7 +115,7 @@ assumption), one **unmeasured** item; no more than half the seeds sharing one me
 paper. Deliberate moves: remove an assumption, invert the goal, move the boundary, transfer the
 mechanism, measure the unmeasured, attack the weakest claim.
 
-Written to `<R>/.agent/cycles/<D>_<slug>/01-seeds.md`. **Human gate:** present the portfolio with a
+Written to `01-seeds.md` in the cycle folder. **Human gate:** present the portfolio with a
 recommendation and the reasons; the operator chooses 1–3 seeds; the rest are parked with a reopen
 condition, not deleted. **A-G2:** both provenances represented or their absence explained, diversity
 guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `operator: pending`.
@@ -145,7 +145,7 @@ guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `op
 
 **Coverage floor per cluster:** one nearest neighbour per seed, one negative/contradicting source,
 one source from outside the anchor's subfield. Log to
-`<R>/.agent/cycles/<D>_<slug>/02-retrieval.md`. **A-G3:** corpus keyed, deduped, logged, floor met
+`02-retrieval.md` in the cycle folder. **A-G3:** corpus keyed, deduped, logged, floor met
 or the gap named.
 
 ### 3.5 A3 — the anchored report
