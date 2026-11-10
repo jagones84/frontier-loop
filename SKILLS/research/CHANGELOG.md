@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v55).** Iteration I41: local state is organised by kind. `self-improvement.md` §I.6
+  says one folder per artefact and no loose file at the state root; `.agent/README.md` maps
+  `scorecards/`, `gates/`, `logs/`, `cycles/`, `tester_harness/proposals/`, `dev/`, `ci/`, `backups/`
+  and `trash/` (disposable). `state_layout` fails a loose file, `loose_state_file` proves it; the
+  278 MB trash tree is gone. Procedure `1400/1400`; 42 checks and 26 probes, with `consumer_run`
+  correctly asking for the third rehearsal after six iterations.
 - **2026-11-11 (v54).** Iteration I40: the skill is a procedure, not a project. `SKILL.md` §2 says
   it: no target code, fixture, harness or payload inside the skill folder; target artefacts in `<T>`,
   sources in `<R>/data/`, a tester harness a separate tool. A new `skill_not_project` check fails any

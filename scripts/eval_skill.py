@@ -121,6 +121,12 @@ def _drop_local_history(tmp: Path) -> None:
         shutil.rmtree(folder)
 
 
+def _loose_state(tmp: Path) -> None:
+    """A loose file at the state root must fail `state_layout`."""
+    (tmp / ".agent").mkdir(parents=True, exist_ok=True)
+    (tmp / ".agent/scorecard-probe.txt").write_text("loose\n", encoding="utf-8")
+
+
 def run_probes() -> tuple[bool, str]:
     """Drift audit: mutations of a copy must fail a named check; an edit that preserves meaning must not."""
     skill_p = "SKILLS/research/SKILL.md"
@@ -209,6 +215,7 @@ def run_probes() -> tuple[bool, str]:
         ("local_history_absent", None, _drop_local_history),
         ("project_inside_skill", "skill_not_project",
          lambda t: (t / "SKILLS/research/fixtures").mkdir(parents=True, exist_ok=True)),
+        ("loose_state_file", "state_layout", _loose_state),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -332,6 +339,17 @@ def main() -> int:
     allowed = {"SKILL.md", "CHANGELOG.md", "references"}
     extra = sorted(p.name for p in (ROOT / "SKILLS/research").iterdir() if p.name not in allowed)
     check("skill_not_project", not extra, f"unexpected: {extra}" if extra else "procedure only")
+
+    # 6d. local state is organised by kind: no loose files at the .agent root
+    state = ROOT / ".agent"
+    if state.is_dir():
+        allowed_state = {"HANDOFF.md", "USER_PROMPTS.md", "README.md"} | {
+            p.name for p in state.glob("README-*.md")}
+        loose = sorted(p.name for p in state.iterdir()
+                       if p.is_file() and p.name not in allowed_state)
+        check("state_layout", not loose, f"loose: {loose}" if loose else "state organised")
+    else:
+        check("state_layout", True, "local state absent")
 
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")

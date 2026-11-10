@@ -64,8 +64,8 @@ compresses first, or raises it in a verdict that says why.
 ### I.6 What an iteration leaves
 
 In the cycle folder: the files named in §9, plus `verdict-<i>.md` and the raw scorecard. In the
-repository: the change, its version bump, its changelog entry and the gates green. A closure with no
-raw scorecard and no verdict is not closed.
+repository: the change, its version, its changelog entry and the gates green. A closure without a raw
+scorecard and a verdict is not closed. Local state: one folder per artefact, no loose file; `trash/` disposable.
 
 ### I.7 Systematicity — the ratchet
 
