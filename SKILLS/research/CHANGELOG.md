@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v48).** Iteration I34: the skill is tested by using it. The scorecard gains a sixth
+  family, `use`: a batch of five iterations carries a rehearsal in which an agent that did not write
+  the change runs the skill on an object in a sandbox, and gates 3–7 judge the artefact; the record is
+  published under `SKILLS/research/rehearsals/` and `check:consumer_run` fails when it is older than
+  five iterations or misses a field. The first rehearsal — a fresh subagent, one stored paper —
+  produced a 139-line contract-shaped report and passed gate 3 on its first sandbox round, then had to
+  guess four things the text does not settle (N16–N19). Fourteen lines paid by compression; procedure
+  `1400/1400`. Checks `39/39` + probes `22/22`.
 - **2026-11-11 (v47).** Iteration I33: the report contract is enforced, not only written. Gate 3 now
   requires the eight headings in order, refuses a body whose function words are not English, and
   refuses an absolute local path, for reports dated 2026-11-11 or later; `report.md` and A-G1 say

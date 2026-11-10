@@ -10,8 +10,8 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: fifteen mutations of a temporary copy, fourteen of which must fail a named check and one
-meaning-preserving edit that must not.
+drift audit: mutations of a temporary copy, each of which must fail a named check, plus one
+meaning-preserving edit that must not change the score.
 """
 from __future__ import annotations
 
@@ -53,6 +53,19 @@ def reference_map(text: str) -> dict[str, str]:
         if m:
             mapping[m.group(1)] = m.group(2)
     return mapping
+
+
+def _stale_rehearsal(tmp: Path) -> None:
+    """Replace every rehearsal record with one from an old iteration: the window must fail."""
+    folder = tmp / "SKILLS/research/rehearsals"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.md"):
+        old.unlink()
+    (folder / "2026-01-01_r1_probe.md").write_text(
+        "---\ntitle: probe\niteration: I1\n---\n\n"
+        "consumer: a fresh subagent\nobject: one stored source\n"
+        "sandbox: .agent/rehearsal/probe\nbrief: produce one report\n"
+        "artefacts: one report\ngate: gate 3 PASS\nambiguity: none\n")
 
 
 def _prepare(tmp: Path) -> None:
@@ -164,6 +177,7 @@ def run_probes() -> tuple[bool, str]:
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "| --- | --- | --- | --- | --- | --- |\n"
              "| I98-1 | accepted | a command | one check | none | — |\n")),
+        ("rehearsal_out_of_window", "consumer_run", _stale_rehearsal),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -334,9 +348,37 @@ def main() -> int:
     check("self_proposal_contract", not prop_miss,
           f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
 
-    # 10f. an accepted proposal row must name a proof and a measured metric
+    # 10e-b. the cycle carries a consumer run: an agent that did not write the change, judged by a gate
     proposals = [p for p in sorted((ROOT / "SKILLS/research/proposals").glob("*.md"))
                  if p.name != "LEDGER.md"]
+    rehearse_dir = ROOT / "SKILLS/research/rehearsals"
+    rehearse = sorted(rehearse_dir.glob("*.md")) if rehearse_dir.is_dir() else []
+    fields = ("iteration:", "consumer:", "object:", "sandbox:", "brief:", "artefacts:", "gate:",
+              "ambiguity:")
+    latest = max((int(m.group(1)) for p in proposals
+                  for m in [re.search(r"^iteration:\s*I(\d+)", read(p), re.M)] if m), default=0)
+    rehearse_bad: list[str] = []
+    ages: list[int] = []
+    for rec in rehearse:
+        body = read(rec)
+        miss = [f for f in fields if not re.search(rf"^{f}", body, re.M)]
+        who = re.search(r"^consumer:\s*(.+)$", body, re.M)
+        it = re.search(r"^iteration:\s*I(\d+)", body, re.M)
+        if miss:
+            rehearse_bad.append(f"{rec.name}: missing {miss}")
+        elif who and re.search(r"\bauthor\b|\bcurator\b", who.group(1), re.I):
+            rehearse_bad.append(f"{rec.name}: the author is not a consumer")
+        if it:
+            ages.append(latest - int(it.group(1)))
+    if not rehearse:
+        rehearse_bad.append("no record: SKILLS/research/rehearsals/ is empty")
+    elif ages and min(ages) > 5:
+        rehearse_bad.append(f"newest rehearsal is {min(ages)} iterations behind I{latest}")
+    check("consumer_run", not rehearse_bad,
+          "; ".join(rehearse_bad) if rehearse_bad
+          else f"{len(rehearse)} rehearsal(s), newest within {min(ages)} of I{latest}")
+
+    # 10f. an accepted proposal row must name a proof and a measured metric
     prop_bad: list[str] = []
     for page in proposals:
         body = read(page)
