@@ -206,7 +206,19 @@ def main() -> int:
         conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
         if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
             problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
+        # A pointer either says none/pending or names a file that exists, resolved from the archive
+        # root or from the workspace that holds it (a target's own store lives beside the archive).
         if date and date.group(1) >= CONTRACT_FROM:
+            for field in ("anchor", "proposal", "closure"):
+                pointer = re.search(rf"^{field}:\s*(.+?)\s*$", fm, re.M)
+                if not pointer:
+                    continue
+                value = pointer.group(1).strip().strip("\"'")
+                if value.lower() in ("none", "pending", "—", "-", ""):
+                    continue
+                bases = (ROOT, os.path.dirname(ROOT))
+                if not any(os.path.exists(os.path.join(base, value)) for base in bases):
+                    problems.append(f"{rel}: {field} points at a file that does not exist: {value}")
             body = text[match.end():]
             heads = [re.search(rf"^## {re.escape(s)}\s*$", body, re.M) for s in REPORT_SECTIONS]
             missing = [s for s, h in zip(REPORT_SECTIONS, heads) if h is None]

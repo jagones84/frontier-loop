@@ -20,10 +20,12 @@
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
 | verdict (§10) | `<T>/.agent/docs/research/<D>_<slug>-verdict.md` — beside the closure, never a report |
 
-Cycle folders are numbered by **stage**, not by sequence: a stage that belongs to the target is
-simply absent, so a non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` and —
-when the archive keeps a copy — `05-closure.md`, with `00-anchor.md`, `03-proposal.md` and
-`04-implementation.md` living in `<T>`.
+`<R>` is fixed once per run, written in the anchor: the workspace's own archive when it holds
+`SOURCES.md` and `data/`, else the one that ships the skill — one registry, never two.
+
+Cycle folders are numbered by **stage**, not sequence: a stage the target owns is absent, so a
+non-archive cycle holds `00-baseline.md`, `01-seeds.md`, `02-retrieval.md` in `<R>`, and
+`00-anchor.md`, `03-proposal.md`, `04-implementation.md` in `<T>`.
 
 Nothing durable lives under `.agent/` inside `<R>`: it is gitignored working state. Nothing
 generated is edited by hand.
@@ -51,15 +53,12 @@ python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
 
-When the artifact is this procedure, its scorecard is `python3 scripts/eval_skill.py --probes`; it
-is not an eighth gate and it does not replace any of the seven.
+`python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate.
 
-**What "done" looks like:** the report exists at its path and every `sources:` key resolves; the class
-baseline exists at its path with a stored source per row; its
-TL;DR bullets each carry a key or a locator — enforced by gate 3 for reports dated 2026-11-11 or
-later; the index lists every retrieved source and generated
-file; `SOURCES.md` has one row per new source with a local copy that exists; `CYCLES.tsv` has a row
-for an anchored report (rendered, never hand-written); the seven gates print PASS; the closure names
-`verified by:` and the verdict file it points at exists; `HANDOFF.md` says
-where the cycle ended; nothing was written outside `<R>` except the brief, the proposal and the plan
-in `<T>`.
+**What "done" looks like:** the report exists and every `sources:` key resolves; the class baseline
+exists with a stored source per row; TL;DR bullets carry a key or a locator (gate 3, reports dated
+2026-11-11 or later); the index lists every retrieved source and generated file; `SOURCES.md` has one
+row per new source with a local copy that exists; `CYCLES.tsv` has a row for an anchored report
+(rendered, never hand-written); the seven gates print PASS; the closure names `verified by:` and its
+verdict file exists; nothing was written outside `<R>` except the brief, the proposal and the plan in
+`<T>`.

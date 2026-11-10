@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v49).** Iteration I35: one research root per run. `store-map.md` now fixes `<R>` once
+  per run and writes it in the anchor — the workspace's own archive when it has `SOURCES.md` and
+  `data/`, otherwise the archive that ships the skill — so an agent improving a foreign codebase keeps
+  one registry; and gate 3 refuses a front-matter pointer (`anchor:`, `proposal:`, `closure:`) that
+  names a file which does not exist. Rehearsal 2 (a Longrun session against a five-file agent harness,
+  one archive beside the target): fifteen sources stored and registered in `<R>`, anchor, proposal and
+  plan in `<T>`, target code untouched, gate 3 green, and three harness-level ambiguities left as
+  queue rows. Checks `39/39` + probes `22/22`; procedure `1400/1400`.
 - **2026-11-11 (v48).** Iteration I34: the skill is tested by using it. The scorecard gains a sixth
   family, `use`: a batch of five iterations carries a rehearsal in which an agent that did not write
   the change runs the skill on an object in a sandbox, and gates 3–7 judge the artefact; the record is
