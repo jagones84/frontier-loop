@@ -13,7 +13,7 @@ This file exists so the claim "it runs with an LLM" and the failures below are t
   That guard is the DRIVER, not the fixture: `mini_agent/*.py` was not edited, and the target's five files still match
   `target-before.json`.
 - Working directory: `scratch/`, `scratch2/`, `scratch3/` in this folder (throwaway fixtures).
-- Raw output: `live_run.json`, `live_run_2.json`, `live_run_3.json`. Host clock 2026-11-10; rehearsal date 2026-11-11.
+- Raw output: the `live_run*.json` files were in the removed sandbox; this record is the evidence. Host clock 2026-11-10; rehearsal date 2026-11-11.
 - n = 1 run per scenario, one model, no repeats. Every rate below is a single observation, not a measurement.
 
 ## Results

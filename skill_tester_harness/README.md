@@ -45,4 +45,4 @@ and exits 1 on any change; a rehearsal that edits its fixture has failed its own
 `records/<date>_r<n>_<slug>.md` carries `iteration`, `skill` (path and `version:`), `consumer`,
 `object`, `sandbox`, `brief`, `artefacts`, `gate` verbatim and `ambiguity`. The scorecard's
 `consumer_run` check reads this folder; a missing field or an author posing as a consumer is a
-failure. `records/2026-11-11_r2_live-probe.md` is the live evidence a mocked probe missed.
+failure. `records/evidence/2026-11-11_r2_live-probe.md` is the live evidence a mocked probe missed.

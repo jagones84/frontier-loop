@@ -74,7 +74,7 @@ is systematic or it is entropy:
 
 - **One iteration, one atomic commit.** Name it `<type>(skill): <effect> (I<n>)`; run the gates
   before it; it must revert alone; no formatting or renaming rides along with behaviour.
-- **Officialize a tool before it is relied on.** `.agent/` is scratch; a tool that proves useful
+- **Officialize a tool before it is relied on.** `.agent/` is local state; a tool that proves useful
   moves to `scripts/`, is named by the procedure and the README, and a check covers it. A tool that
   exists only in `.agent/` is not part of the skill.
 - **Keep the structure.** One fact, one home; stable names; generated files separate from curated

@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v57).** I41 follow-up 2: a text-correctness pass. `SKILL.md` reads `HANDOFF.md` only
+  when it exists; §I.7 calls `.agent/` local state, not scratch; the project rules separate rebuilt
+  payload from the loop's history and number the skill-folder rule; `skill_tester_harness/README.md`
+  and the live-probe record point at `records/evidence/`; the I41 page and closure no longer list the
+  removed `backups/`. No new check; procedure `1400/1400`; score `41/43`, red only on `consumer_run`
+  (the third rehearsal is due).
 - **2026-11-11 (v56).** I41 follow-up: the three `.agent` roots are named once, in `store-map.md` —
   `<R>/.agent` (research-root state), `<T>/.agent` (target store), `skill_tester_harness/` (tracked
   bench; raw runs in `<R>/.agent/tester_harness/runs/`) — and a consumer writes in its own roots,
