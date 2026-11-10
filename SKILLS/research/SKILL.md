@@ -129,14 +129,14 @@ cannot name the artifact, the stage did not happen.
 
 | # | you do | you leave | done when |
 |---|---|---|---|
-| 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row |
-| 2 | B0: the class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator |
+| 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row, the artifact's gate state at the anchor |
+| 2 | B0: the class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator; the competitor set and the applied window are stated |
 | 3 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
 | 4 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded |
 | 5 | A3: the anchored report | the dated report | novelty ledger, class delta, the killed seeds, the cycle position |
 | 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
-| 8 | A5: implement in the target | the change + its raw measurement | the protocol sits beside the evidence |
+| 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
 | 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor |
 
 **You never edit the target's code.** A4 ends with a decision; A5 belongs to the target's own rules.

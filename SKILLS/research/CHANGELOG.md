@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-10 (v12).** Freshness and provenance are wired into both research waves: B0 records the
+  §1.7 window, a `frontier` row needs a source inside it **and newer than the object's version**, and
+  every capability family a named competitor advertises is a row or a recorded skip; A2 reuses a stored
+  source instead of refetching it and writes the window in the batch header. A0 runs the artifact's own
+  gate once and records its state at the anchor, and probes any `documented` claim a seed leans on.
+  Closure now requires a **before** number taken with the same `n`, calls a spread wider than the effect
+  `inconclusive`, and accepts only the command with its raw output as evidence.
 - **2026-11-10 (v11).** The research no longer starts from the artifact's own shape. A new stage, **B0
   the class baseline**, runs after A0 and before the portfolio: three to eight sourced capabilities of
   the artifact's *class*, tiered `standard|frontier`, each joined to the object with a

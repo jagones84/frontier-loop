@@ -39,7 +39,7 @@ that version.
 | `what / why` | the change, and the cost of not doing it, in operator terms |
 | `proof` | report section + `S-…` key, a locator, or a measurement; `not verified` otherwise |
 | `evidence level` | the level reached and the level targeted, `R0`–`R5` (§4.5) |
-| `success metric` | the measurement that counts as success, **with its protocol** |
+| `success metric` | the measurement that counts as success, **with its protocol** — the before number it will be compared against, the `n`, and the noise rule |
 | `entropy ledger` | files · symbols · config · API · UI · events · states · branches · dependencies · second truths → `reduces | neutral | adds-low | adds-high` |
 | `size / risk` | `S/M/L`, and what can break |
 | `depends / blocks` | the ids it needs, and the ids that need it |

@@ -25,12 +25,15 @@ impact, confidence),
 **Constraints**, **Boundary**, **Untrusted-input note**.
 
 **A-G1:** every claim about the artifact carries a locator; every inference is labelled; the brief
-names a version/commit/hash. The study covers the surface map class by class: every entry point and
-every module family is **opened**, not merely listed. Every ledger row is marked `read` or
-`observed` (an `observed` row carries its date), and a ledger of only `observed` rows is a retest,
-not a study. A row whose locator falls outside the boundary names its own target and stays out of the
-ledger; it may seed a `transfer`. If the artifact cannot be read, stop and say so — never reconstruct
-it from memory.
+names a version/commit/hash. The artifact's own gate or check is run **once at the anchor**, and its
+state (green, red, absent) is recorded with the command — without it, A5's before/after has nothing to
+compare against. The study covers the surface map class by class: every entry it lists for
+its class is **opened**, not merely listed. A `documented` claim a seed will rely on is probed before
+A4 and marked `probed`; an unprobed claim is cited as `documented`, never as proof. Every ledger row is
+marked `read` or `observed` (an `observed` row carries its date), and a ledger of only `observed` rows
+is a retest, not a study. A row whose locator falls outside the boundary names its own target and stays
+out of the ledger; it may seed a `transfer`. If the artifact cannot be read, stop and say so — never
+reconstruct it from memory.
 
 **The surface map, by class** — read broadly before you read deeply: the entry points and the
 build/test path before any single file in detail.
@@ -58,14 +61,19 @@ failures someone happened to hit — and the proposal improves the artifact inst
 state of the art. So one bounded, outward pass, after A0 and before the portfolio:
 
 1. **Classify.** One sentence: what kind of thing this is (an agent harness, a compiler, a docs site)
-   and who else ships that kind. It comes from Identity and Purpose, never from the gap ledger.
+   and who else ships that kind — the competitor set is **named**, not implied, so the operator can
+   correct it at the gate. It comes from Identity and Purpose, never from the gap ledger.
 2. **Reference model.** From the field — standards, official docs, competing implementations,
    benchmarks, recent papers — build a capability table: `capability | source | tier`, where tier is
    `standard` (what a competent artifact of this class does today) or `frontier` (what current research
-   shows is possible). Every row names a stored source; a row without one is not in the model.
+   shows is possible). `frontier` needs a source inside the freshness window of §1.7 **and newer than
+   the object's version**; `standard` may rest on a stable spec. Every row names a stored source; a row
+   without one is not in the model.
 3. **Bound it.** Three to eight rows, one per capability family, deduped against the registry before
-   anything is fetched. It produces the table and nothing else — no prose, no draft report. Saturation
-   or budget ends it, and the families it did not reach are named.
+   anything is fetched, with the freshness window it applied written in the file header. Every family a
+   named competitor advertises is either a row or a recorded skip with its reason — the table may not
+   omit the family where the artifact is weakest. It produces the table and nothing else — no prose, no
+   draft report. Saturation or budget ends it, and the families it did not reach are named.
 4. **Join, do not replace.** A1 keeps its object-derived rows and adds the class-derived ones: each
    cell is one verdict against the object — `present | partial | absent` — with an artifact locator,
    including the empty locator that §3.3 makes citable.
@@ -123,7 +131,9 @@ guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `op
 3. **Search** mechanically (`discover_arxiv.py`); `arxiv`, `tavily`, `perplexity` for discovery
    only; `rss-feeds` for releases; `reddit-reading` for practitioner signal. A discovery answer is
    a lead, never a source. Search terms come from the gap's mechanism and class, not from the
-   incident that exposed it.
+   incident that exposed it. The window is §1.7's and is written in the batch header; a source already
+   under `data/` is **reused, never re-fetched**, and its date decides whether it still counts as
+   current.
 4. **Snowball** backward from references and forward from citations, one hop at a time; record every
    hop.
 5. **Dedupe** (§1.7) before fetching anything.

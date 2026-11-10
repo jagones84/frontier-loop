@@ -6,7 +6,11 @@ acceptance protocol. The target's rules own the work; when the target is another
 edit its code. When the target is the archive itself, the acceptance proof is its gate list plus CI,
 and the change lands as one commit.
 
-Record model, harness, configuration, `n`, environment, cost and date beside the result. **Never run
+Record model, harness, configuration, `n`, environment, cost and date beside the result. **Measure
+before you change:** the protocol names the number taken *before* the change, with the same `n`, and
+the after number is compared against it, never against nothing. If the run-to-run spread exceeds the
+effect, the result is `inconclusive` — not a win. Evidence is the command and its raw output on disk;
+a summary of the output is not evidence, and the agent's own judgement is not either. **Never run
 a benchmark or an eval unless the operator asks.** **A-G6:** the class's acceptance evidence (test
 output, the diff and its re-read, row/byte counts, the rendered check) and its protocol are on disk,
 and the target's plan or ledger row points at them.
