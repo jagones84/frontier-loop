@@ -135,8 +135,14 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / "SKILLS/research/proposals/2026-01-04_probe.md").write_text(
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
-             "|---|---|---|---|---|---|\n"
+             "| --- | --- | --- | --- | --- | --- |\n"
              "| X-1 | accepted | a command |\n")),
+        ("iteration_filename_mismatch", "proposal_identity",
+         lambda t: (t / "SKILLS/research/proposals/2026-11-11_i99.md").write_text(
+             "---\ntitle: probe\niteration: I98\ndate: 2026-11-11\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "| --- | --- | --- | --- | --- | --- |\n"
+             "| X-1 | accepted | a command | one check | none | — |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -345,6 +351,24 @@ def main() -> int:
             prop_bad.append(f"{page.name}: no accepted or probe row")
     check("proposal_rows", not prop_bad,
           "; ".join(prop_bad) if prop_bad else f"{len(proposals)} pages, every landed row has proof")
+
+    # 10f. the filename is the page's identity: its date and iteration must agree with the fields
+    ident_bad = []
+    for page in proposals:
+        name_m = re.match(r"(\d{4}-\d{2}-\d{2})_i(\d+)\.md$", page.name)
+        body = read(page)
+        meta_it = re.search(r"^iteration:\s*I(\d+)", body, re.M)
+        meta_date = re.search(r"^date:\s*(\d{4}-\d{2}-\d{2})", body, re.M)
+        if not name_m:
+            ident_bad.append(f"{page.name}: not named <date>_i<NN>.md")
+        elif not meta_it or int(name_m.group(2)) != int(meta_it.group(1)):
+            ident_bad.append(f"{page.name}: name says I{name_m.group(2)}, "
+                             f"field says I{meta_it.group(1) if meta_it else '?'}")
+        elif not meta_date or name_m.group(1) != meta_date.group(1):
+            ident_bad.append(f"{page.name}: name says {name_m.group(1)}, "
+                             f"field says {meta_date.group(1) if meta_date else '?'}")
+    check("proposal_identity", not ident_bad,
+          "; ".join(ident_bad) if ident_bad else f"{len(proposals)} names match their fields")
 
     # 10g. the pages have one reading path, and it lists every page
     index_path = ROOT / "SKILLS/research/proposals/INDEX.html"

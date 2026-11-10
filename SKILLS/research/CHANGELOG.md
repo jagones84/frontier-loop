@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v38).** Iteration I23: a page's name and its iteration cannot disagree.
+  `prediction_ledger` reads the iteration from the front matter while the ledger row is keyed by the
+  filename, so a renamed or copied page would be scored under the wrong iteration. The new
+  `proposal_identity` check requires `<date>_i<NN>.md` and a matching `date:`/`iteration:` pair; a
+  sixteenth probe (`iteration_filename_mismatch`) proves it. Checks `33/33` + probes `16/16`.
 - **2026-11-11 (v37).** Iteration I22: the table rule reaches the proposal pages. `markdown_tables`
   scanned only the procedure, README and SCOPE, while `proposals/` grew twelve pages and a ledger, all
   with compact separators — the same preview defect I9 fixed, one page away. The check now scans every
