@@ -99,6 +99,10 @@ def run_probes() -> tuple[bool, str]:
         ("version_drift", "changelog_version",
          lambda t: (t / skill_p).write_text(
              re.sub(r"^version:\s*\d+", "version: 99", read(t / skill_p), count=1, flags=re.M))),
+        ("changelog_duplicate_version", "changelog_sequence",
+         lambda t: (t / "SKILLS/research/CHANGELOG.md").write_text(
+             read(t / "SKILLS/research/CHANGELOG.md").replace(
+                 "- **2026-11-11 (v37).", "- **2026-11-11 (v38).", 1))),
         ("tool_in_agent", "tools_official",
          lambda t: (t / refs / "self-improvement.md").write_text(
              read(t / refs / "self-improvement.md") + "\nRun `.agent/dev/tool.py`.\n")),
@@ -182,6 +186,14 @@ def main() -> int:
     check("changelog_version", bool(cl_v and fm_v and cl_v.group(1) == fm_v.group(1)),
           f"front matter v{fm_v.group(1) if fm_v else '?'} vs changelog "
           f"v{cl_v.group(1) if cl_v else '?'}")
+
+    # 1b-b. the changelog is a sequence: contiguous, descending, starting at the front matter
+    versions = [int(v) for v in re.findall(r"^-\s+\*\*\d{4}-\d{2}-\d{2} \(v(\d+)\)", changelog, re.M)]
+    seq_ok = (bool(versions) and bool(fm_v) and versions[0] == int(fm_v.group(1))
+              and versions == list(range(versions[0], versions[-1] - 1, -1)))
+    check("changelog_sequence", seq_ok,
+          f"v{versions[0]} … v{versions[-1]}, {len(versions)} entries, contiguous and descending"
+          if seq_ok else f"not contiguous: {versions[:6]} … {versions[-3:]}" if versions else "no entries")
 
     # 1c. a useful tool lives in scripts/, never in gitignored .agent/ scratch
     check("tools_official", ".agent/dev" not in all_proc,

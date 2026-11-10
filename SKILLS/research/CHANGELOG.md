@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v39).** Iteration I24: the changelog is checked as a sequence. `changelog_version`
+  compared only the newest heading, so a duplicated or swapped entry left the top right and the
+  history wrong. `changelog_sequence` requires the `(vN)` headings to descend by one from the
+  front-matter version; today `v39 … v2`, 38 entries. A seventeenth probe
+  (`changelog_duplicate_version`) proves it. Checks `34/34` + probes `17/17`.
 - **2026-11-11 (v38).** Iteration I23: a page's name and its iteration cannot disagree.
   `prediction_ledger` reads the iteration from the front matter while the ledger row is keyed by the
   filename, so a renamed or copied page would be scored under the wrong iteration. The new
