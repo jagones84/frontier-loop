@@ -13,7 +13,7 @@ and is gitignored.
 
 | path | what it is |
 | --- | --- |
-| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `proposals/` the decision page of each loop iteration (Markdown canonical, HTML its render), `CHANGELOG.md` its history |
+| `SKILLS/research/` | the procedure: `SKILL.md` is the entrypoint, `references/` holds one file per stage, `proposals/` the decision page of each loop iteration (Markdown canonical, HTML its render), `rehearsals/` the record of each consumer run, `CHANGELOG.md` its history |
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
