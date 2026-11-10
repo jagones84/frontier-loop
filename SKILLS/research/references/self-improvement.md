@@ -199,6 +199,4 @@ that fails when it is broken — or `judgement`, said out loud.
 | `gates before done` | `check:store_map_gates` |
 
 `check:NAME` is a scorecard check, `gate:N` one of the seven in `store-map.md` §5, `script:FILE` a
-tool under `scripts/`, and `judgement` a rule no command can settle. The two `judgement` rows are the
-honest cost of the procedure: a byte overwritten in the payload and a secret pasted into a report are
-seen by a reader, not by a script.
+tool under `scripts/`, `judgement` a rule no command settles: the two rows above are the honest cost.

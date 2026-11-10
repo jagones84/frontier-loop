@@ -40,8 +40,16 @@ ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", re.I)
 REPORT_FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 REPORT_FIELDS = ("date", "topic", "question", "type", "sources", "confidence")
 ALLOWED_CONFIDENCE = ("high", "medium", "low", "partial")
-# From this date a report is held to the TL;DR locator rule; earlier ones predate it.
-EVIDENCE_FROM = "2026-11-11"
+REPORT_SECTIONS = ("Scope", "Method", "TL;DR", "Findings", "Evidence table",
+                   "Negative and contradicting evidence", "Open questions",
+                   "Coverage and dedupe record")
+# A report is English; the count is a stopword density, not a language guess.
+NON_ENGLISH = re.compile(
+    r"\b(il|lo|la|gli|le|che|non|per|con|una|del|della|dei|delle|sono|più|anche|questo|"
+    r"questa|come|dove|senza|tra|fra)\b", re.I)
+ABS_PATH = re.compile(r"(?:/home/|/Users/|[A-Z]:\\)\S+")
+# From this date a report is held to the contract below; earlier ones predate it.
+CONTRACT_FROM = "2026-11-11"
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
@@ -198,30 +206,41 @@ def main() -> int:
         conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
         if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
             problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
-        if date and date.group(1) >= EVIDENCE_FROM:
+        if date and date.group(1) >= CONTRACT_FROM:
             body = text[match.end():]
+            heads = [re.search(rf"^## {re.escape(s)}\s*$", body, re.M) for s in REPORT_SECTIONS]
+            missing = [s for s, h in zip(REPORT_SECTIONS, heads) if h is None]
+            if missing:
+                problems.append(f"{rel}: missing sections {missing}")
+            elif [h.start() for h in heads] != sorted(h.start() for h in heads):
+                problems.append(f"{rel}: sections out of contract order")
+            words = len(re.findall(r"[A-Za-zÀ-ù]+", body))
+            foreign = len(NON_ENGLISH.findall(body))
+            if words and foreign >= 20 and foreign / words > 0.03:
+                problems.append(f"{rel}: {foreign}/{words} function words are not English "
+                                f"(a report is English, always)")
+            if ABS_PATH.search(text):
+                problems.append(f"{rel}: absolute local path (front matter and body are portable)")
             tldr = re.search(r"^## TL;DR\s*$(.*?)^## ", body, re.M | re.S)
-            if not tldr:
-                problems.append(f"{rel}: no TL;DR section")
-                continue
-            bullets, cur = [], ""
-            for line in tldr.group(1).splitlines():
-                if line.startswith("- "):
-                    if cur:
+            if tldr:
+                bullets, cur = [], ""
+                for line in tldr.group(1).splitlines():
+                    if line.startswith("- "):
+                        if cur:
+                            bullets.append(cur)
+                        cur = line[2:]
+                    elif cur and line.strip():
+                        cur += " " + line.strip()
+                    elif cur:
                         bullets.append(cur)
-                    cur = line[2:]
-                elif cur and line.strip():
-                    cur += " " + line.strip()
-                elif cur:
+                        cur = ""
+                if cur:
                     bullets.append(cur)
-                    cur = ""
-            if cur:
-                bullets.append(cur)
-            tldr_bullets += len(bullets)
-            bare = [b for b in bullets
-                    if not KEY_RE.search(b) and not re.search(r"`[^`]+`", b)]
-            if bare:
-                problems.append(f"{rel}: {len(bare)} TL;DR bullet(s) carry no key and no locator")
+                tldr_bullets += len(bullets)
+                bare = [b for b in bullets
+                        if not KEY_RE.search(b) and not re.search(r"`[^`]+`", b)]
+                if bare:
+                    problems.append(f"{rel}: {len(bare)} TL;DR bullet(s) carry no key and no locator")
 
     # 2. every registered local copy exists.
     # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence

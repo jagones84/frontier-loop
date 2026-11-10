@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-proposal I33 — the report contract, enforced</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1.2rem;color:#1c1e21;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:#f4f6fa;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
+.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
+.status-parked{color:#8a5a00;font-weight:600}
+.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+</style></head><body>
+<h1>Self-proposal I33 — the report contract, enforced</h1>
+<div class="meta">date: 2026-11-11 · iteration: I33 · cycle: 2026-11-11_research-skill-self-improvement · status: applied</div>
+<div class="decision">Decision asked: approve I33-1. I33-2 and I33-3 are rejected.</div>
+<h2>Rows</h2>
+<table><thead><tr><th>id</th><th>status</th><th>title</th><th>subject</th><th>impact</th><th>proof</th><th>metric + protocol</th><th>entropy</th><th>rollback</th><th>falsifier</th></tr></thead><tbody><tr><td>I33-1</td><td><span class="status-accepted">accepted</span></td><td>Gate 3 holds three clauses of the report contract that only prose held: the eight headings in order, an English body, and no absolute local path</td><td><code>scripts/check_sources.py</code> + <code>references/report.md</code> + A-G1 in <code>artifact-cycle.md</code></td><td>a non-conforming report fails at the gate instead of at an operator&#x27;s review, for any object</td><td>a sabotaged report fails three times and the five legitimate recent reports stay green</td><td>3 new failures on a seeded report; <code>contract_checked=54</code>, <code>reports_scanned=53</code>; gate 3 PASS; procedure <code>1400/1400</code></td><td>adds-low: one code block, four compressed lines</td><td>delete the three clauses; the procedure returns to <code>1396</code></td><td>a legitimate English report rejected for a quoted Italian sentence, or a section list a valid report cannot meet</td></tr><tr><td>I33-2</td><td><span class="status-rejected">rejected</span></td><td>Use a language-detection library instead of a function-word density</td><td>the gate</td><td>—</td><td>none</td><td>not measured</td><td>adds-high: a dependency and a non-deterministic verdict in a gate</td><td>—</td><td>a false negative on a short report</td></tr><tr><td>I33-3</td><td><span class="status-rejected">rejected</span></td><td>Retrofit the round-3 longrun report to the new contract</td><td><code>data/AI/Harness/Agent_Architecture_Orchestration/reports/2026-11-10_harness-tooling-round3.md</code></td><td>—</td><td>none</td><td>not measured</td><td>adds-high: rewriting another agent&#x27;s artefact hides the defect that the next round must fix</td><td>—</td><td>an operator who wants the producer to see its own failure</td></tr></tbody></table>
+<h2>Why</h2>
+<p>The round-3 report from the longrun agent used seven custom sections, wrote in Italian and put an</p>
+<p>absolute path in its front matter; nothing failed, because the contract lived in prose that the gate</p>
+<p>did not read. A skill that is used by other agents on arbitrary objects has to make the miss visible</p>
+<p>to the producer, not to the curator. The clauses are dated <code>2026-11-11</code> so history stays intact, and</p>
+<p>the rejected row records the boundary: repairing a target&#x27;s artefact is the target agent&#x27;s work.</p>
+<p><b>Deviation, stated:</b> the falsifiable prediction for this iteration was written after the code change,</p>
+<p>not before it (§I.12). The change is recorded as <code>partial</code> in <code>LEDGER.md</code> for that reason.</p>
+</body></html>

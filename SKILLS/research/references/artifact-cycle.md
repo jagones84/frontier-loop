@@ -21,7 +21,9 @@ impact, confidence),
 **Constraints**, **Boundary**, **Untrusted-input note**.
 
 **A-G1:** every claim about the artifact carries a locator; every inference is labelled; the brief
-names a version/commit/hash. The artifact's own gate or check is run **once at the anchor**, and its
+names a version/commit/hash. A brief with fewer than the eight sections is not an anchor —
+`Constraints`, `Boundary` and the untrusted-input note are the ones usually skipped. The artifact's
+own gate or check is run **once at the anchor**, and its
 state (green, red, absent) is recorded with the command — without it, A5's before/after has nothing to
 compare against. The study covers the surface map class by class: every entry it lists for
 its class is **opened**, not merely listed. A `documented` claim a seed will rely on is probed before

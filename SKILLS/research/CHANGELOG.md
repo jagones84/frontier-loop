@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v47).** Iteration I33: the report contract is enforced, not only written. Gate 3 now
+  requires the eight headings in order, refuses a body whose function words are not English, and
+  refuses an absolute local path, for reports dated 2026-11-11 or later; `report.md` and A-G1 say
+  which gate holds which clause, and a report without its run index fails gate 5. The longrun round-3
+  report met none of the three and the gate stayed silent. Eleven lines added, four compressed — the
+  procedure ends at `1400/1400`. Checks `38/38` + probes `21/21`.
 - **2026-11-11 (v46).** Iteration I31: one home per path. The three cycle-artifact paths were written
   in `SKILL.md`, `artifact-cycle.md` and `store-map.md`; the map keeps them, the run sheet and the
   stage text name the file. Duplicated 8-word shingles `13 → 4`, the procedure stays `1396/1400` and
