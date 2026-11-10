@@ -164,32 +164,37 @@ def main() -> int:
                     by_dir[folder] = key
                 break
 
-    # 1c. every report carries the contract front matter, and its date matches the filename
+    # 1c. every report carries the contract front matter, and its date matches the filename.
+    # The shipped example under template/ obeys the same contract: a clone copies it verbatim.
     reports_checked = 0
-    for base, _dirs, files in os.walk(DATA):
-        if not base.endswith(os.sep + "reports"):
+    report_paths = []
+    for data_root in (DATA, os.path.join(ROOT, "template", "data-example", "data")):
+        for base, _dirs, files in os.walk(data_root):
+            if not base.endswith(os.sep + "reports"):
+                continue
+            for name in sorted(files):
+                if name.endswith(".md") and not name.endswith("_index.md"):
+                    report_paths.append(os.path.join(base, name))
+    for path in sorted(report_paths):
+        name = os.path.basename(path)
+        reports_checked += 1
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        match = REPORT_FM_RE.match(text)
+        if not match:
+            problems.append(f"{rel}: no front matter")
             continue
-        for name in sorted(files):
-            if not name.endswith(".md") or name.endswith("_index.md"):
-                continue
-            reports_checked += 1
-            rel = os.path.relpath(os.path.join(base, name), ROOT)
-            with open(os.path.join(base, name), encoding="utf-8", errors="replace") as fh:
-                text = fh.read()
-            match = REPORT_FM_RE.match(text)
-            if not match:
-                problems.append(f"{rel}: no front matter")
-                continue
-            fm = match.group(1)
-            missing = [f for f in REPORT_FIELDS if not re.search(rf"^{f}:", fm, re.M)]
-            if missing:
-                problems.append(f"{rel}: missing front matter {missing}")
-            date = re.search(r"^date:\s*(\S+)", fm, re.M)
-            if date and not name.startswith(date.group(1)):
-                problems.append(f"{rel}: date {date.group(1)} does not match the filename")
-            conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
-            if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
-                problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
+        fm = match.group(1)
+        missing = [f for f in REPORT_FIELDS if not re.search(rf"^{f}:", fm, re.M)]
+        if missing:
+            problems.append(f"{rel}: missing front matter {missing}")
+        date = re.search(r"^date:\s*(\S+)", fm, re.M)
+        if date and not name.startswith(date.group(1)):
+            problems.append(f"{rel}: date {date.group(1)} does not match the filename")
+        conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
+        if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
+            problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
 
     # 2. every registered local copy exists.
     # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence
@@ -275,7 +280,7 @@ def main() -> int:
                 problems.append(f"{rel}: cites unknown key {key}")
 
     print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
-    print(f"reports_scanned={reports} reports_with_front_matter={reports_checked} "
+    print(f"reports_scanned={reports} contract_checked={reports_checked} "
           f"key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 
     if problems:

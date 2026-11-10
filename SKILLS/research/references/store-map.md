@@ -42,7 +42,7 @@ python3 scripts/render_sources.py
 # 5. the seven gates — all must print PASS, run on the host that sees the symlinks
 bash scripts/check_skills.sh                 # skills well formed, one copy, rule->skill links resolve
 python3 scripts/check_links.py               # markdown links and symlinks resolve
-python3 scripts/check_sources.py             # every registry row has a local copy, every cited key exists
+python3 scripts/check_sources.py             # registry, local copies, cited keys, report contract (example too)
 python3 scripts/render_sources.py --check    # the byte ledger inside SOURCES.md is current
 python3 scripts/render_indices.py --check    # leaf views, url.txt and run indexes are current
 python3 scripts/render_manifest.py --check   # MANIFEST.tsv is a render of the folders

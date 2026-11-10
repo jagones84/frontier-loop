@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v43).** Iteration I28: the shipped example obeys the contract it teaches.
+  `check_sources.py` walks `template/data-example` as well as `data/`, so an edit to the one report a
+  clone copies cannot ship a shape the gate rejects; the example passes unchanged and the gate prints
+  `contract_checked=52`. The gate's line in `store-map.md` §5 names the new scope. Checks `37/37` +
+  probes `20/20`.
 - **2026-11-11 (v42).** Iteration I27: a row id belongs to its page's iteration, once. The closure and
   the ledger cite rows by id, and nothing tied `I27-1` to the page that holds it. `proposal_ids`
   requires `<iteration>-<n>` and rejects an id used on two pages; fifty-two ids, all tied. A twentieth
