@@ -84,3 +84,19 @@ does not change between iterations; the artifact does. So the loop is systematic
 - **Preserve the gain.** Version, changelog and scorecard move together; a check is never deleted to
   make a change pass; a regression parks the row.
 - **One branch per loop**, merged to `main` only when every gate is green; never a force push.
+
+### I.8 The loop does not end — the queue and the pause
+
+- Every A6 writes, beside the closure, `06-next.md`: a ranked queue of open seeds, each with a
+  falsifier and a reopen condition, plus the next anchor. The next session starts from
+  `HANDOFF.md` and that queue, never from memory.
+- A **process iteration** — no new claim about the field — closes with the closure, the scorecard
+  and the queue; it writes no new dated report. A **research iteration** — a new claim — writes the
+  report too. The closure says which one it was.
+- The loop has no terminal "done". It **pauses** on a plateau (two iterations without a new check
+  or metric gain) or on the operator's budget; both are states with a reopen condition, not an end.
+- **Self-modification is allowed everywhere**, this file included. Three boundaries stay
+  operator-gated: storage and payload, publication scope, credentials. A change to this contract
+  needs the same gates and an independent verdict as any other.
+- A pause is not a block: the queue names what would reopen it — a new source, a reader, a check,
+  a target artifact.

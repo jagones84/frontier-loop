@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v23).** Iteration I8: the loop says how it continues. `self-improvement.md` gains
+  §I.8 — every A6 leaves a ranked `06-next.md` queue with a falsifier and a reopen condition; a
+  process iteration closes without a new dated report, a research iteration writes one; the loop has
+  no terminal "done", only a plateau or a budget pause, both reopenable; self-modification is allowed
+  everywhere except storage/payload, publication scope and credentials. The scorecard gains
+  `continuation_protocol` and the drift suite gains `version_drift` and `tool_in_agent` (9 probes).
+  Checks `22/22` + probes `9/9` = `23/23`.
 - **2026-11-11 (v22).** Iteration I7, systematicity. `self-improvement.md` gains §I.7: one iteration
   is one atomic, revertable commit; a useful tool is officialized from `.agent/` scratch to
   `scripts/` before it is relied on; version, changelog and scorecard move together; one branch per

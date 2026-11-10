@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: seven mutations of a temporary copy, six of which must fail a named check and one
+drift audit: nine mutations of a temporary copy, eight of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -88,6 +88,12 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "store-map.md").write_text(
              read(t / refs / "store-map.md").replace(
                  "python3 scripts/render_sources.py --check", "python3 scripts/render_sources.py"))),
+        ("version_drift", "changelog_version",
+         lambda t: (t / skill_p).write_text(
+             re.sub(r"^version:\s*\d+", "version: 99", read(t / skill_p), count=1, flags=re.M))),
+        ("tool_in_agent", "tools_official",
+         lambda t: (t / refs / "self-improvement.md").write_text(
+             read(t / refs / "self-improvement.md") + "\nRun `.agent/dev/tool.py`.\n")),
         ("crlf", "lf_no_bom",
          lambda t: (t / skill_p).write_bytes(read(t / skill_p).replace("\n", "\r\n").encode())),
         ("duplicate_fact", "duplication_budget",
@@ -232,6 +238,12 @@ def main() -> int:
     si_miss = [t for t in si_terms if t not in si.lower()]
     check("self_improvement_contract", bool(si) and not si_miss and "§11" in skill,
           f"missing: {si_miss}" if si_miss or not si else "scorecard, non-regression, drift, verdict, plateau, mapped")
+
+    # 10c. the loop says how it continues: a queue, a pause, a reopen condition, process iterations
+    cont_terms = ["06-next", "plateau", "reopen", "process iteration"]
+    cont_miss = [t for t in cont_terms if t not in si.lower()]
+    check("continuation_protocol", not cont_miss,
+          f"missing: {cont_miss}" if cont_miss else "queue, pause, reopen, process iteration")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")
