@@ -6,8 +6,8 @@ sources, and leave behind a ranked, verifiable update plan. Every source it read
 so each number in a report resolves to a file and a page.
 
 The procedure is one skill. This repository ships that skill, the scripts it names and the empty
-archive it fills; the archive itself (`data/`, `SOURCES.md`, `config/`, `.agent/`, `.trae/`) is
-created locally and is gitignored.
+archive it fills; the archive itself (`data/`, `SOURCES.md`, `.agent/`, `.trae/`) is created locally
+and is gitignored.
 
 ## What is here
 

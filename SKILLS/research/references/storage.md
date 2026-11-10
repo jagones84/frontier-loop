@@ -84,9 +84,11 @@ never as current.
 
 ### 1.3 What is versioned, what is rebuilt
 
-Versioned: the report, `sources/_SOURCES.md`, `sources/_INDEX.tsv`, `data/MANIFEST.tsv`, the batch
-file under `scripts/batches/`. **Gitignored payload:** the whole `sources/urls/` tree (`url.txt`,
-bytes, docling output). `bash <R>/scripts/fetch_sources.sh` recreates the bytes;
+Which of these is committed is the caller's `.gitignore`, not this file: an archive that publishes
+its reports versions the report, `sources/_SOURCES.md`, `sources/_INDEX.tsv`, `data/MANIFEST.tsv`
+and the batch file under `scripts/batches/`; one that publishes only the machine may ignore `data/`
+as a whole. **Gitignored payload, always:** the `sources/urls/` tree (`url.txt`, bytes, docling
+output). `bash <R>/scripts/fetch_sources.sh` recreates the bytes;
 `python3 <R>/scripts/render_indices.py` recreates `url.txt` from the registry. On a fresh clone the
 gates count absent payload instead of failing; a dangling symlink still fails.
 

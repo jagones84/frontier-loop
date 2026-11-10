@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v16).** Iteration I1 of the self-improvement loop (`SCOPE.md` §2): the procedure
+  can now name the version it is (`version: 16`), and four contradictions found by the A0 study are
+  closed. `README.md` no longer names the removed `config/`; the router's procedures are marked
+  **optional accelerators** with a fallback, and only the target's own procedure is mandatory at
+  A4/A5; A5's owner is stated once (the target's rules, never this file's authority); the battery is
+  cited as §7A everywhere; `storage.md` §1.3 says publication is the caller's `.gitignore` decision
+  instead of calling reports "versioned" against a checkout that ignores all of `data/`. The
+  deterministic scorecard (`.agent/dev/eval_skill.py`) measured 14/17 before and 17/17 after.
 - **2026-11-10 (v15).** A sixth stage file, `references/verifier.md` (§10): the contract behind
   `verified by:`. Who may verify (a different agent family, or the deterministic command), what it is
   given and never given (no notes, no git history, no draft), the one adversarial probe it owes, the

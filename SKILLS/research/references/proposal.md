@@ -73,7 +73,7 @@ a row id. A sentence with neither a locator nor a disposition is `not verified`.
 ### 4.6 Standard and full mode
 
 Standard by default: the twelve fields, plus **one line for each of the 16 `[MUST]` questions** of
-§7 — those are never optional, in any mode. **Full** when any row changes a gate, an approval path, a
+§7A — those are never optional, in any mode. **Full** when any row changes a gate, an approval path, a
 published contract or a permission boundary; is irreversible or needs a migration; costs more than a
 day or spends money; competes with another row; or rests on a paper claim not reproduced here.
 
@@ -84,7 +84,7 @@ Full mode adds the phase order, the remaining 59 questions and the appendices:
 | 0 | source intake | every claim labelled (observed / documented / inferred) with a locator |
 | 1 | gap analysis | DONE / PARTIAL / MISSING with a locator or a grep |
 | 2 | artifact study | the impact map, the cross-reference sweep, the fit |
-| 3 | self-interrogation | the battery (§7), in Appendix A |
+| 3 | self-interrogation | the battery (§7A), in Appendix A |
 | 4 | ranking | the six-axis table |
 | 5 | the page or round | the rows in the target's store |
 | 6 | verification checklist | every A-G5 item checked |

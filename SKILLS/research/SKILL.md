@@ -1,6 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
+version: 16
 ---
 
 # Research — one procedure, two tracks
@@ -90,7 +91,9 @@ Read, in this order, only what you need:
 **Not every question is a report.** A stable question with a known answer is answered in chat.
 Never create a report to look thorough.
 
-**Procedures you may call** (skills are procedures, never sources — they get no `S-…` row):
+**Procedures you may call** (skills are procedures, never sources — they get no `S-…` row). The
+procedures below are **optional accelerators**: when one is not installed, the stage still runs from
+this file's own instructions, and only the target's procedure (last row) is mandatory at A4/A5.
 
 | stage | procedure |
 |---|---|
@@ -139,7 +142,9 @@ cannot name the artifact, the stage did not happen.
 | 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
 | 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
 
-**You never edit the target's code.** A4 ends with a decision; A5 belongs to the target's own rules.
+**Who edits the target.** A4 ends with a decision. A5 is executed under the target's own rules, by
+the target's agent; when this run also owns the target, the target's rules win and this file supplies
+only the evidence package. This procedure never writes into `<T>`'s code on its own authority.
 
 ## 3. Where the detail lives
 
