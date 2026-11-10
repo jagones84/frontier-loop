@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the per-argument source view, the agent index and the per-run retrieval index.
 
-Layout contract (rules §4) — the URL is the primary record, so one folder per source:
+Layout contract (storage §1.1) — the URL is the primary record, so one folder per source:
 
     data/<domain>/<leaf>/reports/…                        the reports
     data/<domain>/<leaf>/sources/urls/<stem>/url.txt      canonical URL + recipe (rendered)
@@ -334,6 +334,32 @@ def rebuild(check: bool) -> int:
         }
         problems += apply(leaf, markdown, index_tsv, records, links, check)
         link_count += len(links)
+    if check:
+        # The run index is part of the report contract. Comparing every index byte-for-byte with a
+        # fresh render would mark history stale whenever the registry grows, so the gate checks the
+        # properties that matter: the index exists, lists its report, names only paths on disk, and
+        # carries the report's keys.
+        for reports in tree.values():
+            for report in reports:
+                front = read(report).split("---", 2)[1] if read(report).startswith("---") else ""
+                match = re.search(r"^date:\s*(\d{4}-\d{2}-\d{2})", front, re.M)
+                date = match.group(1) if match else "1970-01-01"
+                slug = os.path.splitext(os.path.basename(report))[0].replace(f"{date}_", "")
+                destination = os.path.join(os.path.dirname(report), f"{date}_{slug}_index.md")
+                if not os.path.exists(destination):
+                    problems.append(f"missing run index {repo_path(destination)}")
+                    continue
+                text = read(destination)
+                if os.path.basename(report) not in text:
+                    problems.append(f"run index does not list its report: {repo_path(destination)}")
+                for rel in re.findall(r"`(data/[^`]+)`", text):
+                    if not os.path.exists(os.path.join(ROOT, rel)):
+                        problems.append(f"run index names a missing path: {rel}")
+                if front:
+                    index_front = text.split("---", 2)[1] if text.startswith("---") else ""
+                    for key in sorted(report_keys(report)):
+                        if key not in index_front:
+                            problems.append(f"run index omits {key}: {repo_path(destination)}")
     if not check:
         from render_manifest import write_manifest
         from render_cycles import write_cycles
@@ -351,7 +377,7 @@ def rebuild(check: bool) -> int:
     return 0
 
 
-def run_index(reports: list[str], batch: str, slug: str) -> int:
+def run_index_text(reports: list[str], batch: str, slug: str) -> tuple[str, str]:
     rows = registry()
     keys: set[str] = set()
     for report in reports:
@@ -410,9 +436,13 @@ def run_index(reports: list[str], batch: str, slug: str) -> int:
         size = f"{os.path.getsize(path):,}" if os.path.exists(path) else "MISSING"
         lines.append(f"| `{portable(os.path.abspath(path))}` | {size} |")
     lines.append("")
+    return "\n".join(lines) + "\n", destination
 
+
+def run_index(reports: list[str], batch: str, slug: str) -> int:
+    text, destination = run_index_text(reports, batch, slug)
     with open(destination, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write(text)
     print(destination)
     return 0
 

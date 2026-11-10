@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the registry half of the quality gates (rules §12 gates 2 and 12).
+"""Enforce the registry half of the quality gates (storage §1.6–§1.7).
 
 Checks, in this order:
 
@@ -109,7 +109,11 @@ def machine_local_recipe(target: str, unowned: set[str]) -> bool:
 
 def main() -> int:
     if not os.path.isfile(REGISTRY):
-        # The registry is content, not skeleton: a clone starts without one.
+        # A clone starts without a registry. A populated archive that lost it is a failure: the
+        # manifest proves bytes exist, and no row can be checked without the registry.
+        if os.path.isfile(os.path.join(ROOT, "data/MANIFEST.tsv")):
+            print("FAIL: SOURCES.md is missing but data/MANIFEST.tsv exists — the registry is required")
+            return 1
         print("PASS: registry skipped (no SOURCES.md — the registry is local content)")
         return 0
 
@@ -148,7 +152,10 @@ def main() -> int:
                     absent_recipes += 1
                 else:
                     problems.append(f"{key}: acquired via missing file: {target}")
-        for rel in expand_local_cells(row.get("local copy", "")):
+        paths = expand_local_cells(row.get("local copy", ""))
+        if not paths and row.get("status") != "cited-only":
+            problems.append(f"{key}: no `local copy` path (a row without one is incomplete)")
+        for rel in paths:
             checked_paths += 1
             full = os.path.join(ROOT, rel)
             if os.path.exists(full):
@@ -168,7 +175,7 @@ def main() -> int:
             problems.append(f"{key}: local copy missing: {rel}")
 
         # A paper is dated. Without `published:` in the structural copy the freshness window cannot
-        # be applied (rules §1.2 and §1.7), so a registered PDF without it is an incomplete row.
+        # be applied (storage §1.2 and §1.7), so a registered PDF without it is an incomplete row.
         # On a fresh clone the payload is absent and counted, never failed.
         for rel in expand_local_cells(row.get("local copy", "")):
             if not rel.endswith(".pdf") or not os.path.exists(os.path.join(ROOT, rel)):

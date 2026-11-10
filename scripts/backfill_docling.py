@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Backfill the docling structural copy for every stored PDF (rules §4.2 and §4.3).
+"""Backfill the docling structural copy for every stored PDF (storage §1.2).
 
-A source folder counts as *adequately* processed only when all of this holds (rules §4.2):
+A source folder counts as *adequately* processed only when all of this holds (storage §1.2):
 
 - `<stem>.md` exists and is non-empty;
 - `index.json` parses, names the same PDF, and its `sha256` matches the bytes on disk;

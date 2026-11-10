@@ -12,7 +12,7 @@ All of it is derived payload (gitignored), like `<stem>.txt`: the PDF and `url.t
 primary artifacts and everything here can be regenerated.
 
 `pdftotext` (`<stem>.txt`) is the prose reading copy. This structural copy is part of storage, not
-an optional extra (rules §4.3): it is what keeps a table, a figure or an equation from disappearing
+an optional extra (storage §1.2): it is what keeps a table, a figure or an equation from disappearing
 in plain text. `--pages` is for a narrow re-read, not for a stored article. `index.json` is what
 makes retrieval cheap: an agent can decide which page to open without reading the paper.
 
@@ -189,7 +189,7 @@ def main() -> int:
         json.dump(index, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 
-    # A whole-document copy is stored in the archive Markdown format (rules §4.2); a --pages run is
+    # A whole-document copy is stored in the archive Markdown format (storage §1.2); a --pages run is
     # a reading aid, so it stays as docling wrote it.
     if pages is None:
         from md_format import normalize as normalize_markdown

@@ -43,9 +43,10 @@ environment out, with nine builder passes, a milestone ladder, exactly three ter
 that writes into the target without a gate; not a corpus, a leaderboard or a training gym.
 
 **Success criteria.** A stranger clones the repository and reproduces the last run from `README.md`
-plus the rule; the seven gates print `PASS`; every report number resolves to a stored file and a
-page; every proposal row is implementable under the target's rules; every closure names a before
-number, an after number and a `verified by:`; nothing is claimed that a file does not contain.
+plus `SKILLS/research/SKILL.md` (the local rule is machine-local by design); the seven gates print
+`PASS`; every report number resolves to a stored file and a page; every proposal row is implementable
+under the target's rules; every closure names a before number, an after number and a `verified by:`;
+nothing is claimed that a file does not contain.
 
 ## 2. (automiglioramento enabled) — the exponential self-improvement loop
 

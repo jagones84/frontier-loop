@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render `data/MANIFEST.tsv` from the source folders — a generated file, never a curated one.
 
-Every column is derivable from the folder itself (rules §4.1, §6.2):
+Every column is derivable from the folder itself (storage §1.4):
 
     arxiv_id    the id suffix of the folder name, or `web` for a page snapshot
     slug        the folder name without `<id>` / without the `YYYY-MM-DD_` web prefix

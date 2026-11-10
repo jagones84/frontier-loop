@@ -146,6 +146,14 @@ def main() -> int:
             base = re.match(r"\d+", token).group()
             if token not in mapping and base not in mapping:
                 unknown.add(token)
+    for p in sorted((ROOT / "scripts").glob("*.py")) + sorted((ROOT / "scripts").glob("*.sh")):
+        if p.name == "eval_skill.py":
+            continue
+        for m in re.finditer(r"§([0-9]+[A-Z]?)(?:\.[0-9]+)?", read(p)):
+            token = m.group(1)
+            base = re.match(r"\d+", token).group()
+            if token not in mapping and base not in mapping:
+                unknown.add(f"{p.name}:§{token}")
     check("section_refs_resolve", not unknown, f"unknown: {sorted(unknown)}" if unknown else "all resolve")
 
     # 5. every procedure named in the router resolves, or the table says it is optional

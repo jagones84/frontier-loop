@@ -92,6 +92,9 @@ def build_block() -> str:
 def main() -> int:
     check = "--check" in sys.argv
     if not os.path.isfile(REGISTRY):
+        if os.path.isfile(MANIFEST):
+            print("FAIL: SOURCES.md is missing but data/MANIFEST.tsv exists — registry and payload disagree")
+            return 1
         print("PASS: byte ledger skipped (no SOURCES.md — the registry is local content)")
         return 0
     if not os.path.isfile(MANIFEST):
