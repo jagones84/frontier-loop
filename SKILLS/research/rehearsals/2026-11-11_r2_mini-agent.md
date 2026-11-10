@@ -4,6 +4,7 @@ date: 2026-11-11
 iteration: I35
 ---
 
+skill: `archive/SKILLS/research/SKILL.md` v48 plus the I35 working tree — the path the brief named; the harness's own `skills/research/` copy was visible but not the one read (N20)
 consumer: a Longrun session (`510162f477f0`, a different agent family, headless through `forge.py chat`), bound to the sandbox workspace; it did not write I35 and was given only the skill path, the target path and the task
 object: `workspace/mini-agent/`, a five-file agent harness (one loop, three tools, two tests), written as a fixture for this rehearsal
 sandbox: `.agent/rehearsal/2026-11-11_r2/` — `workspace/mini-agent/` is `<T>`, `archive/` is `<R>` (a copy of the shipped skill plus an empty registry); the real archive was never opened for writing

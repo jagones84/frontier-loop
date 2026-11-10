@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v50).** Iteration I36: who approved, and which text was read. An operator gate now
+  names the person who passed it — a harness that answers its own question is recorded as `gate: auto`
+  and the proposal keeps `operator: pending`, because rehearsal 2's harness did exactly that. A
+  rehearsal record also carries `skill:` with the `version:` it read, so two visible copies of the
+  procedure cannot be confused; `check:consumer_run` requires the field and rejects a line without a
+  version, and a twenty-third probe strips it. Both records gained the version they actually ran.
+  Checks `39/39` + probes `23/23`; procedure `1400/1400`.
 - **2026-11-11 (v49).** Iteration I35: one research root per run. `store-map.md` now fixes `<R>` once
   per run and writes it in the anchor — the workspace's own archive when it has `SOURCES.md` and
   `data/`, otherwise the archive that ships the skill — so an agent improving a foreign codebase keeps

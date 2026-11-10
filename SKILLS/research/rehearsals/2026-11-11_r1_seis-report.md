@@ -4,6 +4,7 @@ date: 2026-11-11
 iteration: I34
 ---
 
+skill: `SKILLS/research/SKILL.md` v47 (the I33 tree, read from the repository at that commit) — the only copy visible in the sandbox
 consumer: a fresh general-purpose subagent (a different agent family), given only the entrypoint, the stage files it opens, the object and the sandbox; it did not write I34, read no proposal page, no cycle note and no earlier report
 object: the stored paper *SEIS: Self-Evolving Inference Systems* (`S-2026-11-01-097`) — one source, one question
 sandbox: `.agent/rehearsal/2026-11-11_r1` with `ARCHIVE_ROOT` pointed there; the real registry and payload untouched; the stale generated files were left in place on purpose

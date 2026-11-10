@@ -68,6 +68,14 @@ def _stale_rehearsal(tmp: Path) -> None:
         "artefacts: one report\ngate: gate 3 PASS\nambiguity: none\n")
 
 
+def _rehearsal_without_skill(tmp: Path) -> None:
+    """Strip the `skill:` line from every record: the version must be named."""
+    for rec in (tmp / "SKILLS/research/rehearsals").glob("*.md"):
+        text = rec.read_text(encoding="utf-8")
+        rec.write_text("\n".join(l for l in text.splitlines() if not l.startswith("skill:")),
+                       encoding="utf-8")
+
+
 def _prepare(tmp: Path) -> None:
     for name in ("SKILLS", "scripts", "template"):
         shutil.copytree(ROOT / name, tmp / name, symlinks=True)
@@ -178,6 +186,7 @@ def run_probes() -> tuple[bool, str]:
              "| --- | --- | --- | --- | --- | --- |\n"
              "| I98-1 | accepted | a command | one check | none | — |\n")),
         ("rehearsal_out_of_window", "consumer_run", _stale_rehearsal),
+        ("rehearsal_without_skill", "consumer_run", _rehearsal_without_skill),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -353,8 +362,8 @@ def main() -> int:
                  if p.name != "LEDGER.md"]
     rehearse_dir = ROOT / "SKILLS/research/rehearsals"
     rehearse = sorted(rehearse_dir.glob("*.md")) if rehearse_dir.is_dir() else []
-    fields = ("iteration:", "consumer:", "object:", "sandbox:", "brief:", "artefacts:", "gate:",
-              "ambiguity:")
+    fields = ("iteration:", "skill:", "consumer:", "object:", "sandbox:", "brief:", "artefacts:",
+              "gate:", "ambiguity:")
     latest = max((int(m.group(1)) for p in proposals
                   for m in [re.search(r"^iteration:\s*I(\d+)", read(p), re.M)] if m), default=0)
     rehearse_bad: list[str] = []
@@ -363,11 +372,14 @@ def main() -> int:
         body = read(rec)
         miss = [f for f in fields if not re.search(rf"^{f}", body, re.M)]
         who = re.search(r"^consumer:\s*(.+)$", body, re.M)
+        skill_line = re.search(r"^skill:\s*(.+)$", body, re.M)
         it = re.search(r"^iteration:\s*I(\d+)", body, re.M)
         if miss:
             rehearse_bad.append(f"{rec.name}: missing {miss}")
         elif who and re.search(r"\bauthor\b|\bcurator\b", who.group(1), re.I):
             rehearse_bad.append(f"{rec.name}: the author is not a consumer")
+        elif skill_line and not re.search(r"\bv\d+", skill_line.group(1)):
+            rehearse_bad.append(f"{rec.name}: skill line names no version")
         if it:
             ages.append(latest - int(it.group(1)))
     if not rehearse:

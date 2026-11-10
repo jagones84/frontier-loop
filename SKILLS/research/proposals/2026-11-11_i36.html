@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-proposal I36 — who approved, and which text was read</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1.2rem;color:#1c1e21;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:#f4f6fa;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
+.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
+.status-parked{color:#8a5a00;font-weight:600}
+.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+</style></head><body>
+<h1>Self-proposal I36 — who approved, and which text was read</h1>
+<div class="meta">date: 2026-11-11 · iteration: I36 · cycle: 2026-11-11_research-skill-self-improvement · status: applied</div>
+<div class="decision">Decision asked: approve I36-1 and I36-2. I36-3 is rejected.</div>
+<h2>Rows</h2>
+<table><thead><tr><th>id</th><th>status</th><th>title</th><th>subject</th><th>impact</th><th>proof</th><th>metric + protocol</th><th>entropy</th><th>rollback</th><th>falsifier</th></tr></thead><tbody><tr><td>I36-1</td><td><span class="status-accepted">accepted</span></td><td>An operator gate names the person who passed it; a harness that answers its own question is recorded as <code>gate: auto</code> and the proposal keeps <code>operator: pending</code></td><td>§I.10 application, the <code>judgement</code> row in §I.13</td><td>an approval cannot be fabricated by the same agent that wanted it, and the autonomy level stops being claimable on an auto-answer</td><td>rehearsal 2&#x27;s own history shows the harness answering A1 with &quot;Continue&quot;; the rule names that case instead of assuming a human</td><td>predicted: procedure <code>1400 → 1400</code> (±1, paid by compression); the rule appears in §I.10 and §I.13; no run in this archive claims L3 on an auto-answer</td><td>adds-low: two sentences</td><td>delete both sentences</td><td>a real operator approval that a harness cannot distinguish from its own continue</td></tr><tr><td>I36-2</td><td><span class="status-accepted">accepted</span></td><td>A rehearsal record carries <code>skill:</code> — the path and the <code>version:</code> read — and <code>consumer_run</code> requires it</td><td>§I.14 record, <code>scripts/eval_skill.py</code>, the two existing records</td><td>with two copies of the skill visible, the record says which text produced the artefact</td><td>a probe removes the line and <code>consumer_run</code> fails; both records gain the real version they ran</td><td>predicted: checks <code>39</code>; probes <code>22 → 23</code>; both records carry <code>skill: … v49</code></td><td>adds-low: one field, one regex</td><td>delete the field and the regex</td><td>a consumer that cannot report the version because the copy has no front matter</td></tr><tr><td>I36-3</td><td><span class="status-rejected">rejected</span></td><td>Refuse to start when two copies of the skill exist</td><td>the consumer</td><td>—</td><td>none</td><td>not measured</td><td>adds-high: a run cannot reliably know what it did not look at, and the version comparison is enough</td><td>—</td><td>a run that refuses a valid workspace because of a vendored copy</td></tr></tbody></table>
+<h2>Why</h2>
+<p>Rehearsal 2 exposed two questions the text answered by assumption: it let a harness answer the</p>
+<p>operator gate in its own words, and it produced an artefact without recording which of the two visible</p>
+<p>copies of the skill it had read. The first is the autonomy claim&#x27;s weak point; the second is</p>
+<p>reproducibility. Neither needs a new stage — one names a person, the other names a version.</p>
+</body></html>

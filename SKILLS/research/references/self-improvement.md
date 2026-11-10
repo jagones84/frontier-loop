@@ -54,9 +54,8 @@ compresses first, or raises it in a verdict that says why.
 
 ### I.5 Independence, claims, stopping
 
-- The author of a change is never its only verifier: the deterministic command is the first verdict,
-  a different agent family the second when one exists; a verdict built on the author's notes is
-  invalid (§10).
+- The author is never its only verifier: the deterministic command first, a different agent family
+  second when one exists; a verdict built on the author's notes is invalid (§10).
 - A claim of compounding is numeric: same seed, same budget, more defects found or lower context
   cost. `n=1` deterministic results say so; a variable metric needs `n ≥ 5` with its spread.
 - **Stop on a plateau:** two consecutive iterations without a metric gain end the loop and the
@@ -132,7 +131,8 @@ before the change and keep it after it lands:
   ship with the skill, so a clone keeps the why; the closure remains the record.
 - **Application.** Only an `accepted` row may be applied, and the closure cites the row ids it landed.
   A row whose metric cannot be stated is `parked`; a page edited after A5 to match what happened is a
-  rewrite, not a proposal.
+  rewrite, not a proposal. An operator gate names the person who passed it: when a harness answers its
+  own question, the run records `gate: auto` and the proposal keeps `operator: pending`.
 
 The page is not a second `06-next.md`: the queue is unfiltered candidates, the page the bounded
 decision. The instrument reads the page (`proposal_rows`): every accepted
@@ -158,8 +158,7 @@ instrument cannot rank a change it cannot see. Keep a hinge.
   that cannot be wrong is not worth an iteration.
 - After it, `proposals/LEDGER.md` records the observed value and `hit` (`yes`, `partial`, `no`); a miss
   is a finding in the closure, never a row edited to match the outcome.
-- The ledger measures the judgment, the scorecard the artifact; a loop with one and not the other
-  learns to look busy.
+- The ledger measures the judgment, the scorecard the artifact; one without the other looks busy.
 
 ### I.13 The rules and their instruments
 
@@ -177,6 +176,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `six report fields` | `gate:3` |
 | `procedure is the text` | `script:eval_skill.py` |
 | `gates before done` | `check:store_map_gates` |
+| `operator gate names a person` | `judgement` |
 
 `check:NAME` is a scorecard check, `gate:N` one of the seven in `store-map.md` §5, `script:FILE` a
 tool under `scripts/`, `judgement` a rule no command settles: the two rows above are the honest cost.
@@ -190,13 +190,13 @@ an object in a sandbox, and gates 3–7 judge the result.
 
 - **Consumer:** a different agent family, or a fresh subagent with a bounded brief, given the
   entrypoint, the stage file, the object and the sandbox — never this iteration's page or notes. What
-  it needs and cannot find is a defect of the text.
+  it needs and cannot find is a defect of the text. When two copies of the skill are visible, the one
+  the brief named wins and the record says which version it read.
 - **Sandbox:** the object copied under `.agent/rehearsal/<date>_<slug>/`, `ARCHIVE_ROOT` pointed
-  there; the real registry and payload untouched, and stale generated files left in place on purpose.
+  there; the real registry untouched, stale generated files left in place on purpose.
 - **Record:** `SKILLS/research/rehearsals/<date>_r<n>_<slug>.md`, published with the skill, carrying
-  `iteration:`, `consumer:`, `object:`, `sandbox:`, `brief:`, `artefacts:`, `gate:` verbatim and
-  `ambiguity:`. `check:consumer_run` fails when the newest record is older than five iterations or a
-  field is missing.
-- **What it buys:** a new gate enters the scorecard only after a consumer artefact has met it; a batch
-  without a rehearsal may not claim above L2. An ambiguity is a defect even when the consumer ends
-  green.
+  `iteration:`, `skill:` (path and `version:`), `consumer:`, `object:`, `sandbox:`, `brief:`,
+  `artefacts:`, `gate:` verbatim and `ambiguity:`. `check:consumer_run` fails when the newest record is
+  older than five iterations or a field is missing.
+- **What it buys:** a new gate enters only after a consumer artefact met it; a batch without a
+  rehearsal may not claim above L2. An ambiguity is a defect even when the consumer ends green.
