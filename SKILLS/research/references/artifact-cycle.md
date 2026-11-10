@@ -38,6 +38,13 @@ build/test path before any single file in detail.
 | running system | endpoints, jobs, cron ids, configuration, alerts, who reads each |
 | docs site | routes, templates, inbound links, navigation, sitemap |
 
+**The gap ledger is read, not remembered.** What an earlier session measured is one row — locator and
+date — never the ledger. The study still reads the contract, the tests and the history:
+`undocumented`, `contradicted` and `missing` are found by reading, `unmeasured` by comparing what the
+design claims with what the artifact measures. A row that reading cannot settle names the probe that
+would, and A0 or A1 runs it: a reproduction the study creates is evidence like any other, recorded
+like any other.
+
 ### 3.2 A1 — the seed portfolio
 
 **Gap analysis comes first.** Every candidate gap is classified **DONE / PARTIAL / MISSING** with a
@@ -45,7 +52,9 @@ locator (a `file:line`, a page, a `table.column`, a config key) before it become
 cannot be located is not a gap yet: it is a question for A0. A gap that is DONE is closed and stays
 out of the portfolio unless the closure itself is the defect.
 
-Ideation starts from the **gap ledger**, not from the first interesting thing. Five to nine seeds,
+Ideation starts from the **gap ledger**, not from the first interesting thing. The portfolio covers
+the ledger, not the subset an earlier session happened to exercise: a seed resting on a single
+incident says so, and its falsifier names the wider run that would settle it. Five to nine seeds,
 each with: `id`, `question` (one sentence, answerable), `gap` (ledger id + locator), `why it
 matters`, `hypothesis`, `falsifier`, `kind` (`new-question`, `new-method`, `new-measurement`,
 `engineering-fix`, `transfer`, `negative-test`), `nearest prior work` (`unknown` until A2), `size /
@@ -68,7 +77,8 @@ condition, not deleted. **A-G2:** diversity guard met, a falsifier per seed, the
 2. **Seed set** from the artifact's own references, then the archive reports already in its leaf.
 3. **Search** mechanically (`discover_arxiv.py`); `arxiv`, `tavily`, `perplexity` for discovery
    only; `rss-feeds` for releases; `reddit-reading` for practitioner signal. A discovery answer is
-   a lead, never a source.
+   a lead, never a source. Search terms come from the gap's mechanism and class, not from the
+   incident that exposed it.
 4. **Snowball** backward from references and forward from citations, one hop at a time; record every
    hop.
 5. **Dedupe** (§1.7) before fetching anything.

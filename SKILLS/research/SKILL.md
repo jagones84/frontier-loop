@@ -23,6 +23,19 @@ behind it.
 | **question** | a topic, with no artifact to change | T0→T8 → report |
 | **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → A1 → operator gate → **preflight research** (T0→T8) → A4 proposal → A5 → A6 |
 
+| phase | stages | what it is |
+|---|---|---|
+| **study** | A0 → A1 | the artifact itself, read in full — contract, entry points, code paths, tests, history — then the gap ledger and the seeds |
+| **research** | preflight (T0→T8) | the improvement topics the study produced: nearest prior work, current practice, and what contradicts the change |
+| **proposal** | A4 | only the seeds the research did not kill, harmonised with the target |
+
+**The study is not a summary of earlier incidents.** A test run, a log or a debugging session from an
+earlier session is one `observed` row — locatable and dated — never the ledger. Gaps that reading
+alone finds (`undocumented`, `contradicted`, `missing`, `unmeasured`) are the majority of a real
+ledger. Where reading cannot settle a row, **A0/A1 run a probe**: a fresh reproduction, measurement or
+experiment is the study producing evidence, not a shortcut around it. Research then searches the
+topic, never "the bugs we happened to see last week".
+
 **Preflight is post-study, never pre-study.** With an artifact in hand, no source is fetched before
 A0 has anchored it and A1 has written a gap ledger with a locator per row. Searching first yields a
 generic literature review that cannot be applied to the target, because the search terms only become
@@ -142,6 +155,11 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 
 ## 4. Changelog
 
+- **2026-11-10 (v8).** The order is stated in phases — **study** (A0–A1), **research** (preflight),
+  **proposal** (A4) — and the study is defined as the artifact read in full, not a recap of an earlier
+  session's test logs: those are one `observed` row each, the ledger is also read (`undocumented`,
+  `contradicted`, `missing`, `unmeasured`), and A0/A1 may run new probes. A2's search terms come from
+  the gap's class, not from the incident.
 - **2026-11-10 (v7).** A0's run-sheet row named `00-anchor.md` unconditionally, while `references/`
   reserves that name for the case where this archive is the target; it now names the target's
   `<T>/.agent/docs/research/` path. `references/artifact-cycle.md` states that "never at latest" means
