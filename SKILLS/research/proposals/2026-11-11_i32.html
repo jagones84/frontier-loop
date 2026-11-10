@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-proposal I32 — the reader defects, mapped to their holders</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1.2rem;color:#1c1e21;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:#f4f6fa;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
+.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
+.status-parked{color:#8a5a00;font-weight:600}
+.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+</style></head><body>
+<h1>Self-proposal I32 — the reader defects, mapped to their holders</h1>
+<div class="meta">date: 2026-11-11 · iteration: I32 · cycle: 2026-11-11_research-skill-self-improvement · status: applied</div>
+<div class="decision">Decision asked: approve I32-1. I32-2 and I32-3 are rejected.</div>
+<h2>Rows</h2>
+<table><thead><tr><th>id</th><th>status</th><th>title</th><th>subject</th><th>impact</th><th>proof</th><th>metric + protocol</th><th>entropy</th><th>rollback</th><th>falsifier</th></tr></thead><tbody><tr><td>I32-1</td><td><span class="status-accepted">accepted</span></td><td>Map each fix the two history-free readers produced to the instrument that holds it today, and publish the uncovered ones as queue rows</td><td><code>data/…/reports/2026-11-11_reader-defects-coverage.md</code> + <code>06-next.md</code></td><td>the next reader&#x27;s target, the loop&#x27;s own honesty about what is unguarded</td><td>the report passes gate 3 and gate 5 and names every uncovered fix</td><td>14 fixes mapped, <code>11</code> instrumented, <code>3</code> prose; the three become N13–N15; zero procedure lines added</td><td>adds-low: one report, three queue rows</td><td>delete the report and the three rows</td><td>a fix that has a check which cannot fail, or a prose rule a command already holds</td></tr><tr><td>I32-2</td><td><span class="status-rejected">rejected</span></td><td>Report only the count</td><td>the report</td><td>—</td><td>none</td><td>not measured</td><td>adds-high: a number with no list is not actionable</td><td>—</td><td>a reader who acts on a count alone</td></tr><tr><td>I32-3</td><td><span class="status-rejected">rejected</span></td><td>Run a third independent reader now</td><td>the loop</td><td>—</td><td>none</td><td>not measured</td><td>adds-high: that is N1 and needs its own page and budget</td><td>—</td><td>an operator who offers a reader now</td></tr></tbody></table>
+<h2>Why</h2>
+<p>Two readers found fourteen fixes; nothing said which of them the instrument now holds. Without that</p>
+<p>map the loop cannot tell a closed defect from a covered one, and a third reader would re-walk ground</p>
+<p>that already has a check. The report is the map; the three uncovered fixes are the queue.</p>
+</body></html>
