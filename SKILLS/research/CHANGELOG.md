@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v31).** Iteration I16: portability is checked, not only audited. A fresh clone built
+  with `git archive` passed all seven gates and `29/29`; `no_local_paths` now fails when a published
+  file names an absolute `/home/`, `/Users/` or `C:\\` path, and a thirteenth probe appends one to the
+  README. Checks `30/30` + probes `13/13`.
 - **2026-11-11 (v30).** Iteration I15: the loop predicts before it changes. `self-improvement.md` §I.12
   requires one falsifiable prediction per iteration, scored in `proposals/LEDGER.md` as `yes`,
   `partial` or `no`; a miss is a finding. `prediction_ledger` fails a page from I15 on with no scored

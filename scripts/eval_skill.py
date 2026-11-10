@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: twelve mutations of a temporary copy, eleven of which must fail a named check and one
+drift audit: thirteen mutations of a temporary copy, twelve of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -120,6 +120,8 @@ def run_probes() -> tuple[bool, str]:
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
              "| X-1 | accepted | a command | one check | none | — |\n")),
+        ("absolute_path", "no_local_paths",
+         lambda t: (t / "README.md").write_text(read(t / "README.md") + "\n/home/agent/private\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -356,6 +358,20 @@ def main() -> int:
             ledger_bad.append(f"{page.name}: hit must be yes|partial|no")
     check("prediction_ledger", not ledger_bad,
           "; ".join(ledger_bad) if ledger_bad else f"{len(ledger_rows)} predictions scored")
+
+    # 10i. a published file names no absolute local path: a clone lives somewhere else
+    published = [SKILL, README, ROOT / "SCOPE.md", *sorted(REFS.glob("*.md"))]
+    template_dir = ROOT / "template"
+    if template_dir.is_dir():
+        published += [p for p in sorted(template_dir.rglob("*"))
+                      if p.is_file() and p.suffix in (".md", ".tsv", ".txt", ".json")]
+    local_paths = [
+        f"{path.name}: {match.group(0)[:60]}"
+        for path in published
+        for match in re.finditer(r"(?:/home/|/Users/|[A-Z]:\\\\)\S+", read(path))
+    ]
+    check("no_local_paths", not local_paths,
+          "; ".join(local_paths[:3]) if local_paths else f"{len(published)} files, none")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")
