@@ -108,6 +108,11 @@ dupes=$(find "$A" -name SKILL.md -print 2>/dev/null | while IFS= read -r candida
 done)
 if [ -n "$dupes" ]; then echo "FAIL duplicate SKILL.md:"; echo "$dupes"; fail=1; else echo "ok   none"; fi
 
+echo "== proposal pages =="
+# A self-proposal is published with the skill: the Markdown is canonical and the HTML is its render.
+# `--check` proves the HTML was generated from the Markdown and never hand-edited (skill §I.10).
+if ! python3 "$A/scripts/render_proposal.py" --check; then fail=1; fi
+
 echo "== result =="
 [ "$fail" -eq 0 ] && echo "PASS: SKILLS/ is consistent" || echo "FAILED: see lines above"
 exit "$fail"

@@ -121,3 +121,24 @@ operator specified is L1 however large the change. Editing this file is not auto
 a revised selection mechanism justified by evidence, not a permission to edit. The level is a
 checkpoint, not a score: it can fall when the operator takes a decision back, and a rise is a finding
 the verdict states.
+
+### I.10 The proposal to itself — generation, representation, application
+
+An iteration that changes the procedure is a proposal with one reader: whoever runs the loop. Write it
+before the change and keep it after it lands:
+
+- **Generation.** One page per iteration at `SKILLS/research/proposals/<date>_<i>.md`: a decision
+  line, then one row per candidate change with `id`, `status` (`accepted`, `rejected`, `parked`),
+  `title`, `subject`, `impact`, `proof`, `metric` with its protocol, `entropy`, `rollback` and
+  `falsifier`. A rejected candidate stays on the page, and every falsifier is written before the
+  change, never after it.
+- **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
+  beside it — self-contained, no assets — and `--check` fails when the HTML is not a render. The pages
+  are published with the skill, so a clone keeps the why; the closure remains the implementation
+  record.
+- **Application.** Only an `accepted` row may be applied, and the closure cites the row ids it landed.
+  A row whose metric cannot be stated is `parked`, not accepted. The page is decided before A5;
+  editing it afterwards to match what happened is a rewrite, not a proposal.
+
+The page is not a second `06-next.md`: the queue is unfiltered candidates for later, the page is the
+bounded decision for this iteration.

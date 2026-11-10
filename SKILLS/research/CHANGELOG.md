@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v26).** Iteration I11: the loop writes a proposal to itself. `self-improvement.md`
+  §I.10 defines generation (one page per iteration, rows with status, subject, proof, metric,
+  rollback and falsifier), representation (canonical Markdown, `render_proposal.py` HTML with
+  `--check`) and application (only an `accepted` row lands; the closure cites its ids). Proposals are
+  published under `SKILLS/research/proposals/`; `check_skills.sh` runs the render check and the
+  scorecard gains `self_proposal_contract`. Checks `26/26` + probes `9/9`.
 - **2026-11-11 (v25).** Iteration I10: the loop names the decisions it owns. `self-improvement.md`
   gains §I.9, a five-level ladder — L1 execution, L2 strategy, L3 experience, L4 environment, L5
   meta — and the evidence rule: a level is claimed only when a closed cycle shows the decision was

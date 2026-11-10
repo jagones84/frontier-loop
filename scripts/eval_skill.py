@@ -251,6 +251,13 @@ def main() -> int:
     check("autonomy_ladder", not ladder_miss and "evidence" in si.lower(),
           f"missing: {ladder_miss}" if ladder_miss else "L1-L5, evidence rule")
 
+    # 10e. the loop makes a proposal to itself: page, render, application rule
+    prop_terms = ["proposals/", "render_proposal.py", "accepted", "rejected", "parked", "falsifier",
+                  "generation", "representation", "application"]
+    prop_miss = [t for t in prop_terms if t not in si]
+    check("self_proposal_contract", not prop_miss,
+          f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
+
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")
     stages = [s for s in ("A0", "B0", "A1", "A2", "A3", "A4") if not re.search(rf"### 3\.\d {s}\b", cyc)]

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-proposal I11 — publish the decision page of each iteration</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1.2rem;color:#1c1e21;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:#f4f6fa;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
+.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
+.status-parked{color:#8a5a00;font-weight:600}
+.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+</style></head><body>
+<h1>Self-proposal I11 — publish the decision page of each iteration</h1>
+<div class="meta">date: 2026-11-11 · iteration: I11 · cycle: 2026-11-11_research-skill-self-improvement · status: applied</div>
+<div class="decision">Decision asked: approve I11-1 and I11-2. I11-3 and I11-4 are recorded as rejected with their falsifier, so the page keeps what did not land as well as what did.</div>
+<h2>Rows</h2>
+<table><thead><tr><th>id</th><th>status</th><th>title</th><th>subject</th><th>impact</th><th>proof</th><th>metric + protocol</th><th>entropy</th><th>rollback</th><th>falsifier</th></tr></thead><tbody><tr><td>I11-1</td><td><span class="status-accepted">accepted</span></td><td>Write one proposal page per iteration and render it to HTML</td><td><code>SKILLS/research/proposals/&lt;date&gt;_&lt;i&gt;.md</code> + <code>scripts/render_proposal.py</code></td><td><code>self-improvement.md</code> §I.10, <code>check_skills.sh</code>, README script table, <code>.gitignore</code> untouched</td><td><code>render_proposal.py --check</code> inside <code>check_skills.sh</code>; <code>self_proposal_contract</code> in <code>eval_skill.py</code></td><td>the page exists for the iteration, its HTML equals the render (<code>--check</code>, n=all pages), and the contract check passes <code>25/25 → 26/26</code></td><td>adds-low: one page per iteration, one generated HTML</td><td>delete the page, its HTML and one call line in <code>check_skills.sh</code></td><td>a page that no reader uses for a decision, or an HTML that has to be hand-edited</td></tr><tr><td>I11-2</td><td><span class="status-accepted">accepted</span></td><td>Keep the page in the published skill, not in <code>.agent/</code></td><td><code>SKILLS/research/proposals/</code></td><td><code>check_skills.sh</code> scans <code>SKILLS/</code>; <code>check_links.py</code> resolves its links; a clone keeps the why</td><td>the page is tracked and passes <code>check_skills.sh</code></td><td><code>git ls-files SKILLS/research/proposals</code> is non-empty and the gate passes</td><td>neutral: no second truth, the closure stays the implementation record</td><td><code>git rm -r SKILLS/research/proposals</code></td><td>a published page that names local-only paths or secrets</td></tr><tr><td>I11-3</td><td><span class="status-rejected">rejected</span></td><td>Backfill an HTML page for I1–I10</td><td><code>.agent/cycles/…/05-closure-i*.md</code></td><td>none</td><td>none</td><td>not measured</td><td>adds-high: ten pages with no decision left to take</td><td>—</td><td>a reader asks for the history of a decision that the closure does not explain</td></tr><tr><td>I11-4</td><td><span class="status-rejected">rejected</span></td><td>Require at least one rejected row on every page</td><td><code>SKILLS/research/proposals/*.md</code></td><td>the renderer, the check</td><td>none</td><td>not measured</td><td>neutral</td><td>—</td><td>an iteration where every candidate survived, which is legitimate</td></tr></tbody></table>
+<h2>Why these two are worth a page</h2>
+<p>The loop already writes <code>06-next.md</code> (what could come next) and a closure (what happened). Neither is</p>
+<p>the decision: the queue is unfiltered, the closure is written after the fact. The page is the missing</p>
+<p>step — a bounded set of candidate changes, each with a subject, a proof, a metric and the falsifier</p>
+<p>that would kill it, decided before the change and kept afterwards.</p>
+<h2>What is measured, and what is not</h2>
+<p>Measured: the HTML is a render (byte compare), the page exists and carries the required fields, and</p>
+<p>the contract is named in the procedure. Not measured: whether the page improves a decision — that</p>
+<p>would need several iterations and a reader.</p>
+</body></html>
