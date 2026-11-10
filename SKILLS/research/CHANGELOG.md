@@ -4,6 +4,10 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v28).** Iteration I13: the proposal page is checked, not only described. `proposal_rows`
+  fails an accepted row without a proof or with `not measured` as its metric, and a page with no
+  accepted row; a tenth mutation probe (`proposal_without_proof`) proves the check can fail. §I.10
+  names the check. Checks `27/27` + probes `10/10`.
 - **2026-11-11 (v27).** Iteration I12: duplicate identity is checked after the fetch. `check_sources.py`
   fails when two rows share an arXiv id, a canonical URL or a `urls/<stem>/` folder; `storage.md` §1.7
   states the rule, and `report.md` §6 states that the tree grows from the question — a new leaf is

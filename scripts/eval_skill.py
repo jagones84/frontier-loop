@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: nine mutations of a temporary copy, eight of which must fail a named check and one
+drift audit: ten mutations of a temporary copy, nine of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -102,6 +102,12 @@ def run_probes() -> tuple[bool, str]:
         ("meaning_preserving_edit", None,
          lambda t: (t / skill_p).write_text(read(t / skill_p).replace(
              "## 3. Where the detail lives", "## 3. Reference map"))),
+        ("proposal_without_proof", "proposal_rows",
+         lambda t: (t / "SKILLS/research/proposals/2026-01-01_probe.md").write_text(
+             "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier |\n"
+             "|---|---|---|---|---|\n"
+             "| X-1 | accepted | none | not measured | none |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -257,6 +263,39 @@ def main() -> int:
     prop_miss = [t for t in prop_terms if t not in si]
     check("self_proposal_contract", not prop_miss,
           f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
+
+    # 10f. an accepted proposal row must name a proof and a measured metric
+    proposals = sorted((ROOT / "SKILLS/research/proposals").glob("*.md"))
+    prop_bad: list[str] = []
+    for page in proposals:
+        body = read(page)
+        lines = [line for line in body.splitlines() if line.startswith("|")]
+        if not body.startswith("---\n") or not lines:
+            prop_bad.append(f"{page.name}: no front matter or no rows")
+            continue
+        header = [c.strip().lower() for c in lines[0].strip().strip("|").split("|")]
+        need = ["id", "status", "proof", "metric", "falsifier"]
+        missing = [n for n in need if not any(n in h for h in header)]
+        if missing:
+            prop_bad.append(f"{page.name}: missing columns {missing}")
+            continue
+        idx = {n: next(i for i, h in enumerate(header) if n in h) for n in need}
+        accepted = 0
+        for line in lines[1:]:
+            if re.match(r"^\|[\s:|-]+\|$", line):
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) <= max(idx.values()) or cells[idx["status"]] != "accepted":
+                continue
+            accepted += 1
+            if cells[idx["proof"]].lower() in ("", "none", "not verified"):
+                prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} without proof")
+            if "not measured" in cells[idx["metric"]].lower():
+                prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} with no metric")
+        if accepted == 0:
+            prop_bad.append(f"{page.name}: no accepted row")
+    check("proposal_rows", not prop_bad,
+          "; ".join(prop_bad) if prop_bad else f"{len(proposals)} pages, every accepted row has proof")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")

@@ -141,4 +141,5 @@ before the change and keep it after it lands:
   editing it afterwards to match what happened is a rewrite, not a proposal.
 
 The page is not a second `06-next.md`: the queue is unfiltered candidates for later, the page is the
-bounded decision for this iteration.
+bounded decision for this iteration. The instrument reads the page (`proposal_rows`): every accepted
+row names a proof and a metric other than `not measured`, and a page with no accepted row fails.

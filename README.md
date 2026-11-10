@@ -73,7 +73,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
 | `render_proposal.py` | render a self-proposal page to HTML; `--check` proves the HTML is generated |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and nine drift probes with `--probes` |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and ten drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements
