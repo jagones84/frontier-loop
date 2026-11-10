@@ -145,12 +145,46 @@ def pages() -> list[Path]:
     return sorted(PROPOSALS.glob("*.md")) if PROPOSALS.is_dir() else []
 
 
+def page_meta(page: Path) -> dict[str, str]:
+    match = FRONT_RE.match(page.read_text(encoding="utf-8"))
+    fields: dict[str, str] = {}
+    if match:
+        for line in match.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                fields[k.strip()] = v.strip()
+    return fields
+
+
+def render_index(all_pages: list[Path]) -> str:
+    """One reading path: every iteration, its status and its decision, linking to the page render."""
+    rows = []
+    for page in all_pages:
+        meta = page_meta(page)
+        rows.append(
+            "<tr>"
+            f'<td><a href="{page.stem}.html">{html.escape(meta.get("iteration", page.stem))}</a></td>'
+            f'<td>{html.escape(meta.get("date", ""))}</td>'
+            f'<td>{html.escape(meta.get("status", ""))}</td>'
+            f'<td>{html.escape(meta.get("title", page.stem))}</td>'
+            "</tr>"
+        )
+    body = "\n".join(rows) or '<tr><td colspan="4">no proposal pages</td></tr>'
+    return (
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>Self-proposals — index</title><style>{STYLE}</style></head><body>\n"
+        "<h1>Self-proposals — index</h1>\n"
+        f'<div class="meta">{len(all_pages)} pages, newest iteration last</div>\n'
+        "<table><thead><tr><th>iteration</th><th>date</th><th>status</th><th>title</th></tr></thead>"
+        f"<tbody>\n{body}\n</tbody></table>\n</body></html>\n"
+    )
+
+
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     targets = [Path(a) for a in argv[1:] if a.endswith(".md")] or pages()
-    if not targets:
-        print("PASS: no proposal pages")
-        return 0
+    all_pages = pages()
     problems = []
     for page in targets:
         html_path = page.with_suffix(".html")
@@ -164,6 +198,17 @@ def main(argv: list[str]) -> int:
         else:
             html_path.write_text(expected, encoding="utf-8")
             print(f"rendered {html_path.relative_to(ROOT)}")
+    index_path = PROPOSALS / "INDEX.html"
+    index = render_index(all_pages)
+    if check:
+        actual = index_path.read_text(encoding="utf-8") if index_path.exists() else ""
+        if actual != index:
+            problems.append(f"stale {index_path.relative_to(ROOT)}")
+        else:
+            print("ok   INDEX.html")
+    else:
+        index_path.write_text(index, encoding="utf-8")
+        print(f"rendered {index_path.relative_to(ROOT)}")
     if problems:
         print("FAIL: " + "; ".join(problems))
         return 1

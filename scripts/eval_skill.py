@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: ten mutations of a temporary copy, nine of which must fail a named check and one
+drift audit: eleven mutations of a temporary copy, ten of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -105,9 +105,15 @@ def run_probes() -> tuple[bool, str]:
         ("proposal_without_proof", "proposal_rows",
          lambda t: (t / "SKILLS/research/proposals/2026-01-01_probe.md").write_text(
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
-             "| id | status | proof | metric + protocol | falsifier |\n"
-             "|---|---|---|---|---|\n"
-             "| X-1 | accepted | none | not measured | none |\n")),
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "|---|---|---|---|---|---|\n"
+             "| X-1 | accepted | none | not measured | none | — |\n")),
+        ("probe_without_measurement", "proposal_rows",
+         lambda t: (t / "SKILLS/research/proposals/2026-01-02_probe.md").write_text(
+             "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "|---|---|---|---|---|---|\n"
+             "| X-1 | probe | none | not measured | none | — |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -274,28 +280,52 @@ def main() -> int:
             prop_bad.append(f"{page.name}: no front matter or no rows")
             continue
         header = [c.strip().lower() for c in lines[0].strip().strip("|").split("|")]
-        need = ["id", "status", "proof", "metric", "falsifier"]
+        need = ["id", "status", "proof", "metric", "falsifier", "rollback"]
         missing = [n for n in need if not any(n in h for h in header)]
         if missing:
             prop_bad.append(f"{page.name}: missing columns {missing}")
             continue
         idx = {n: next(i for i, h in enumerate(header) if n in h) for n in need}
-        accepted = 0
+        accepted = probes = 0
         for line in lines[1:]:
             if re.match(r"^\|[\s:|-]+\|$", line):
                 continue
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) <= max(idx.values()) or cells[idx["status"]] != "accepted":
+            if len(cells) <= max(idx.values()):
                 continue
-            accepted += 1
-            if cells[idx["proof"]].lower() in ("", "none", "not verified"):
-                prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} without proof")
-            if "not measured" in cells[idx["metric"]].lower():
-                prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} with no metric")
-        if accepted == 0:
-            prop_bad.append(f"{page.name}: no accepted row")
+            status = cells[idx["status"]]
+            proof = cells[idx["proof"]].lower()
+            metric = cells[idx["metric"]].lower()
+            rollback = cells[idx["rollback"]].strip().lower()
+            if status not in ("accepted", "rejected", "parked", "probe"):
+                prop_bad.append(f"{page.name}: unknown status {status!r}")
+            if status == "accepted":
+                accepted += 1
+                if proof in ("", "none", "not verified"):
+                    prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} without proof")
+                if "not measured" in metric:
+                    prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} with no metric")
+            if status == "probe":
+                probes += 1
+                if proof in ("", "none", "not verified"):
+                    prop_bad.append(f"{page.name}: probe {cells[idx['id']]} without proof")
+                if "not measured" in metric:
+                    prop_bad.append(f"{page.name}: probe {cells[idx['id']]} with no metric")
+                if rollback in ("", "—", "-", "none"):
+                    prop_bad.append(f"{page.name}: probe {cells[idx['id']]} without rollback")
+        if probes > 1:
+            prop_bad.append(f"{page.name}: {probes} probes in one iteration")
+        if accepted + probes == 0:
+            prop_bad.append(f"{page.name}: no accepted or probe row")
     check("proposal_rows", not prop_bad,
-          "; ".join(prop_bad) if prop_bad else f"{len(proposals)} pages, every accepted row has proof")
+          "; ".join(prop_bad) if prop_bad else f"{len(proposals)} pages, every landed row has proof")
+
+    # 10g. the pages have one reading path, and it lists every page
+    index_path = ROOT / "SKILLS/research/proposals/INDEX.html"
+    index = read(index_path)
+    unlisted = [p.stem for p in proposals if f"{p.stem}.html" not in index]
+    check("proposal_index", bool(index) and not unlisted,
+          f"missing from index: {unlisted}" if unlisted else f"{len(proposals)} pages listed")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-proposal I14 — elasticity, one bounded probe, and a reading path</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+padding:0 1.2rem;color:#1c1e21;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:#f4f6fa;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
+.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
+.status-parked{color:#8a5a00;font-weight:600}
+.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+</style></head><body>
+<h1>Self-proposal I14 — elasticity, one bounded probe, and a reading path</h1>
+<div class="meta">date: 2026-11-11 · iteration: I14 · cycle: 2026-11-11_research-skill-self-improvement · status: applied</div>
+<div class="decision">Decision asked: approve I14-1 and spend the iteration&#x27;s single probe on I14-2. I14-3 is rejected because two probes in one iteration is a rewrite without a decision.</div>
+<h2>Rows</h2>
+<table><thead><tr><th>id</th><th>status</th><th>title</th><th>subject</th><th>impact</th><th>proof</th><th>metric + protocol</th><th>entropy</th><th>rollback</th><th>falsifier</th></tr></thead><tbody><tr><td>I14-1</td><td><span class="status-accepted">accepted</span></td><td>Allow one bounded probe per iteration, under the gates</td><td><code>SKILLS/research/references/self-improvement.md</code> §I.11</td><td><code>SCOPE.md</code> §2, <code>proposal_rows</code>, the queue</td><td>a page with two <code>probe</code> rows fails; a probe with <code>not measured</code> fails</td><td>pages <code>n=4</code>: every landed row has a proof; a synthetic probe page fails twice; probes <code>10 → 11</code></td><td>adds-low: one status and three assertions</td><td>delete §I.11 and the probe branch</td><td>a probe that passes while weakening a check</td></tr><tr><td>I14-2</td><td>probe</td><td>Give the pages one generated index</td><td><code>SKILLS/research/proposals/INDEX.html</code> + <code>render_proposal.py</code></td><td><code>check_skills.sh</code> (render check), <code>proposal_index</code></td><td>every page is listed and the index is a render</td><td>pages <code>n=4</code>, index lists 4; <code>--check</code> on a stale index fails; <code>proposal_index</code> passes</td><td>adds-low: one generated file</td><td>delete <code>INDEX.html</code> and the index block</td><td>no reader opens the index in two iterations</td></tr><tr><td>I14-3</td><td><span class="status-rejected">rejected</span></td><td>Allow two probes per iteration</td><td><code>proposal_rows</code></td><td>none</td><td>none</td><td>not measured</td><td>adds-high: a rewrite behind a probe label</td><td>—</td><td>a page where both probes are needed together</td></tr></tbody></table>
+<h2>Why the probe is the index</h2>
+<p>The scorecard ranks structure, contract and cost. A reading path — one page that shows every</p>
+<p>iteration, its decision and its status — is invisible to that ranking: it can pass or fail every</p>
+<p>check without changing any of them. That is exactly the case a probe exists for. Its measurement is</p>
+<p>built in (<code>proposal_index</code>: every page listed, <code>--check</code>: the index is generated), so the next</p>
+<p>iteration can rank it.</p>
+<h2>What is measured, and what is not</h2>
+<p>Measured: the probe status is bounded and checked, the index lists every page, and the render check</p>
+<p>covers it. Not measured: whether the index is actually used. That is the probe&#x27;s own falsifier, and</p>
+<p>it is recorded in the closure.</p>
+</body></html>

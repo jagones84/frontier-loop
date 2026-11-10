@@ -103,6 +103,13 @@ concepts that made that ratchet work apply here:
 - **Path dependence** — bad standards persist: one fact one home, stable names, no orphan files,
   generated separated from curated, atomic commits.
 
+**Elasticity — the hinge.** A ratchet that only tightens locks in its first paradigm: if every step
+must be justified by the current scorecard, a change the scorecard cannot see is never attempted, and
+the loop optimizes inside a box it never questions. Human progress needed new paradigms, not only
+better stones. So keep **one bounded probe per iteration**: reversible in one commit, no existing
+check weakened, and it must add the measurement that would rank it next time. Rigor is not the
+opposite of exploration — it is what lets an exploration fail without loss.
+
 **Structure is part of the artifact.** Self-evolution is systematic or it is entropy:
 
 - one iteration = one atomic, revertable commit; the message names the effect and the iteration; the

@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v29).** Iteration I14: elasticity under rigor. `self-improvement.md` §I.11 allows one
+  bounded `probe` per iteration — reversible, no check weakened, and it must buy the measurement that
+  would rank it next time; a plateau is the signal to spend it. `proposal_rows` enforces one probe and
+  requires its proof, metric and rollback; `proposal_index` checks that the generated `INDEX.html`
+  lists every page; an eleventh probe (`probe_without_measurement`) proves the path. `SCOPE.md` §2
+  states the hinge. Checks `28/28` + probes `11/11`.
 - **2026-11-11 (v28).** Iteration I13: the proposal page is checked, not only described. `proposal_rows`
   fails an accepted row without a proof or with `not measured` as its metric, and a page with no
   accepted row; a tenth mutation probe (`proposal_without_proof`) proves the check can fail. §I.10

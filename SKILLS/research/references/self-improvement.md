@@ -143,3 +143,24 @@ before the change and keep it after it lands:
 The page is not a second `06-next.md`: the queue is unfiltered candidates for later, the page is the
 bounded decision for this iteration. The instrument reads the page (`proposal_rows`): every accepted
 row names a proof and a metric other than `not measured`, and a page with no accepted row fails.
+
+### I.11 Elasticity — the bounded probe
+
+A loop that only climbs its current scorecard converges to the best version of its first paradigm.
+The instrument cannot rank a change it cannot see, so a strictly justified loop never tries one — and
+the ratchet becomes a cage. Keep a hinge:
+
+- **One probe per iteration at most.** A row with status `probe` is a change the current scorecard
+  cannot justify. Two probes in one iteration is not exploration, it is a rewrite without a decision.
+- **The probe buys its own measurement.** It must name the check, probe or metric that would rank it
+  next time, and that measurement must not exist before the probe. A probe with `not measured` is a
+  hypothesis with no exit.
+- **It stays reversible.** The row names its rollback, no existing check is weakened, and the commit
+  reverts alone. If the new measurement stays flat, the probe is reverted or parked, and either
+  outcome is recorded in the closure — a probe that cannot fail is not a probe.
+- **Rigor does not relax.** The gates, the scorecard and the non-regression rule apply to a probe
+  exactly as to an accepted row. Elasticity is the permission to try; the instrument decides what
+  survives.
+
+A plateau is the signal to spend the probe: when two iterations add no metric, the next one may be a
+probe rather than another local gain.
