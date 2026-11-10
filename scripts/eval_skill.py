@@ -103,6 +103,9 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / "SKILLS/research/CHANGELOG.md").write_text(
              read(t / "SKILLS/research/CHANGELOG.md").replace(
                  "- **2026-11-11 (v37).", "- **2026-11-11 (v38).", 1))),
+        ("unnamed_script", "scripts_named",
+         lambda t: (t / "scripts" / "zz_probe.py").write_text(
+             "#!/usr/bin/env python3\n\"\"\"A tool the procedure never names.\"\"\"\n")),
         ("tool_in_agent", "tools_official",
          lambda t: (t / refs / "self-improvement.md").write_text(
              read(t / refs / "self-improvement.md") + "\nRun `.agent/dev/tool.py`.\n")),
@@ -259,6 +262,12 @@ def main() -> int:
     names = set(re.findall(r"scripts/([A-Za-z0-9_./-]+\.(?:py|sh))", all_proc))
     absent = sorted(n for n in names if not (ROOT / "scripts" / n).exists())
     check("named_scripts_exist", not absent, f"absent: {absent}" if absent else f"{len(names)} named, all present")
+
+    # 6b. and the reverse: scripts/ holds the tools the procedure names, and nothing more
+    on_disk = sorted(p.name for p in (ROOT / "scripts").glob("*") if p.suffix in (".py", ".sh"))
+    unnamed = [n for n in on_disk if n not in names]
+    check("scripts_named", not unnamed,
+          f"unnamed: {unnamed}" if unnamed else f"{len(on_disk)} scripts on disk, all named by the procedure")
 
     # 7. report contract: eight mandatory sections (whitespace-normalised: they wrap)
     report = read(REFS / "report.md")

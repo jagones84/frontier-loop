@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v40).** Iteration I25: `scripts/` holds the tools the procedure names, and nothing
+  more. `named_scripts_exist` only proved the forward direction; a dead or undocumented tool passed
+  while `README.md` forbids it in prose. `scripts_named` fails a `.py`/`.sh` under `scripts/` that the
+  procedure never names; fourteen on disk, none unnamed. An eighteenth probe (`unnamed_script`)
+  proves it. Checks `35/35` + probes `18/18`.
 - **2026-11-11 (v39).** Iteration I24: the changelog is checked as a sequence. `changelog_version`
   compared only the newest heading, so a duplicated or swapped entry left the top right and the
   history wrong. `changelog_sequence` requires the `(vN)` headings to descend by one from the
