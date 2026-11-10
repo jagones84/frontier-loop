@@ -171,15 +171,10 @@ every generated file): read it as the shape, never copy its placeholder row as c
 `SOURCES.md` is the curated memory; the payload lives under `data/`. A source can sit in a mirror,
 in a leaf's `sources/urls/<stem>/` or in the transcript store **without** a row. So the
 pre-retrieval check is a **filesystem sweep of every subfolder of `data/`** (filenames,
-`MANIFEST.tsv`, the `data/_kb/*/_INDEX.*` mirrors) and only then a registry lookup:
-
-```bash
-python3 <R>/scripts/discover_arxiv.py --from <today-per-12m> --to <today> \
-    --query 'abs:"agent harness"' --query 'ti:harness' --new-only
-```
-
-It prints `NEW` or `PRESENT` per candidate. **Only `NEW` ids go into a batch file.** Fetching an id
-that exists anywhere under `data/` is a defect, and so is a duplicate PDF under another slug.
+`MANIFEST.tsv`, the `data/_kb/*/_INDEX.*` mirrors) and only then a registry lookup: run
+`scripts/discover_arxiv.py` with the query shape in §9. It prints `NEW` or `PRESENT` per candidate.
+**Only `NEW` ids go into a batch file.** Fetching an id that exists anywhere under `data/` is a
+defect, and so is a duplicate PDF under another slug.
 
 | status | meaning | action |
 |---|---|---|

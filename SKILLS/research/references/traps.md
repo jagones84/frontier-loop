@@ -10,7 +10,7 @@
 | the result cannot be reproduced | protocol or environment missing | say so in the closure; fix the protocol before the next cycle |
 | the target's rules differ from the archive's | two contracts, one seam | the target wins for A4/A5; the archive wins for A0–A3; record the seam |
 | a source cannot be reached | paywall / 404 | record it in Gaps, exclude the claim, never substitute silently |
-| two sources disagree | different protocols or revisions | report both, name the difference, say which one this report relies on |
+| two sources disagree | different protocols or revisions | report both and name the difference (§6.1) |
 | a sub-agent returns a claim with no URL | unverified memory | drop it or verify it yourself |
 | the run is cut short | time or quota | deliver the report as `partial` with the missing axes named |
 | a batch line was saved from Windows | CRLF in the leaf token | `fetch_sources.sh` strips it and warns; fix with `sed -i 's/\r$//'` |

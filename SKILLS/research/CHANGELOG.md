@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v18).** Iteration I3, compression: one fact, one home. Paths live in §9 only (A0
+  points there); the proposal field rules live in §4.3 and `templates.md` keeps only the skeleton;
+  the battery owns its counts (§7A), so `proposal.md` and the entrypoint stop repeating them; the
+  verifier's evidence and `n` rules live in §10, not again in §5; the discover command lives in §9,
+  not again in §1.7; the two-source conflict rule lives in §6.1. Effect: procedure `1272 → 1250`
+  lines, duplicated 8-word shingles `44 → 13` (−70%), question door `660 → 647`, artifact door
+  `1052 → 1031`, checks `18/18 → 19/19` with a **duplication budget** of 20 shingles.
 - **2026-11-11 (v17).** Iteration I2: the procedure owns the contract for improving itself. A new
   stage file, `references/self-improvement.md` (§11), states the frozen scorecard, the three changes
   an iteration owes (product, meta-procedure, measurement), non-regression and drift replay, the

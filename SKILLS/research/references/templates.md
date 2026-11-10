@@ -14,22 +14,14 @@ Plan: <path to the plan that executes the accepted rows>
 operator: <accepted ids> | operator: pending
 ```
 
-**Row block**
+**Row block** — field order and rules live in §4.3; this is the skeleton only.
 
 ```markdown
-### <id> · <imperative title: the object that changes, not the paper>
-- **status**: new | carried | expanded | narrowed | superseded | parked
-- **subject**: <locator in the artifact's grammar>; or "location not found — grep <term>"
-- **impact map**: <every consumer, from a grep of the changed object>
-- **what / why**: <the change> — <the cost of not doing it, in operator terms>
-- **proof**: <report section + S-key | locator | measurement | not verified>
-- **evidence level**: R<current> → R<target>
-- **success metric + protocol**: <the measurement, and how it is taken>
-- **entropy ledger**: files 0 · symbols 0 · config 0 · API 0 · UI 0 · events 0 · states 0 ·
-  branches 0 · deps 0 · second truths 0 → reduces | neutral | adds-low | adds-high
-- **size / risk**: S | M | L — <what can break>
-- **depends / blocks**: <ids or none>
-- **rollback**: <named revert, flag, checkpoint or migration-down>
+### <id> · <imperative title: the object that changes>
+- **status**: | **subject**: | **impact map**:
+- **what / why**: | **proof**: | **evidence level**: R<n> → R<m>
+- **success metric + protocol**: | **entropy ledger**: → reduces | neutral | adds-low | adds-high
+- **size / risk**: | **depends / blocks**: | **rollback**:
 ```
 
 **Ranking table**

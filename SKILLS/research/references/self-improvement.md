@@ -34,7 +34,7 @@ A2 stores sources like any other research. A5 changes the procedure and its gate
 | contracts | report sections, proposal fields, battery counts, stage names, verifier sections |
 | sync | the map names every published face; no path that was deleted survives; the rule and the skill agree |
 | cost | total procedure lines and each door's minimum read set |
-| duplication | long lines and word shingles present in more than one file |
+| duplication | long lines and word shingles present in more than one file, against a stated budget |
 
 Metrics are reported beside the checks: procedure lines, question-door and artifact-door minimum
 read sets, duplicated long lines and duplicated 8-word shingles. A cost metric that grows without a
@@ -64,7 +64,6 @@ contract gain is a finding, not a neutral fact.
 
 ### I.6 What an iteration leaves
 
-In the cycle folder: `00-anchor.md`, `00-baseline.md`, `01-seeds.md`, `02-retrieval.md`,
-`03-proposal.md`, `05-closure.md`, `verdict-<i>.md`, and the raw scorecard files. In the repository:
-the change, its version bump, its changelog entry, and the gates green. A closure with no raw
-scorecard and no verdict is not closed.
+In the cycle folder: the files named in §9, plus `verdict-<i>.md` and the raw scorecard files. In
+the repository: the change, its version bump, its changelog entry, and the gates green. A closure
+with no raw scorecard and no verdict is not closed.

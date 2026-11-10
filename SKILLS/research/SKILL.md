@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 17
+version: 18
 ---
 
 # Research — one procedure, two tracks
@@ -159,7 +159,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
 | §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
-| §7A | [`references/battery.md`](references/battery.md) | full mode: the 75 questions, 16 of them `[MUST]` |
+| §7A | [`references/battery.md`](references/battery.md) | full mode: the battery; its counts live there |
 | §8 | [`references/traps.md`](references/traps.md) | something behaves oddly |
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
 | §10 | [`references/verifier.md`](references/verifier.md) | A6: the independent verdict behind `verified by:` |

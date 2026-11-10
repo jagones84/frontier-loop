@@ -72,12 +72,12 @@ a row id. A sentence with neither a locator nor a disposition is `not verified`.
 
 ### 4.6 Standard and full mode
 
-Standard by default: the twelve fields, plus **one line for each of the 16 `[MUST]` questions** of
-§7A — those are never optional, in any mode. **Full** when any row changes a gate, an approval path, a
+Standard by default: the twelve fields, plus **one line for each `[MUST]` question** of §7A — never
+optional, in any mode. **Full** when any row changes a gate, an approval path, a
 published contract or a permission boundary; is irreversible or needs a migration; costs more than a
 day or spends money; competes with another row; or rests on a paper claim not reproduced here.
 
-Full mode adds the phase order, the remaining 59 questions and the appendices:
+Full mode adds the phase order, the remaining questions and the appendices:
 
 | # | phase | leaves |
 |---|---|---|
@@ -90,10 +90,10 @@ Full mode adds the phase order, the remaining 59 questions and the appendices:
 | 6 | verification checklist | every A-G5 item checked |
 | 7 | persist | decision record, traceability, handoff, plan file |
 
-The battery is **75 questions in eleven groups (A–K)**, of which **16 are `[MUST]`**. The 16 are
-answered in one line each for **every** row, standard or full; the other 59 are answered only in
-full mode. The answers are written, not implied. A row that cannot answer a `[MUST]` is **parked
-with the unanswered question named** — never sent as "probably fine".
+The battery owns its counts and groups (§7A). Every `[MUST]` is answered in one line for **every**
+row, standard or full; the others are answered only in full mode. The answers are written, not
+implied. A row that cannot answer a `[MUST]` is **parked with the unanswered question named** — never
+sent as "probably fine".
 
 ### 4.7 Decision block and checks
 

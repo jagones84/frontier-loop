@@ -9,12 +9,8 @@ whether it matches its upstream — never an older commit picked for stability.
 
 ### 3.1 A0 — the anchor brief
 
-A working file, never published, never registered:
-
-```text
-<T>/.agent/docs/research/<D>_<slug>-anchor.md      # the target's layout wins
-<R>/.agent/cycles/<D>_<slug>/00-anchor.md          # when this archive is the target
-```
+A working file, never published, never registered. Its path is the one in §9; when this archive is
+the target it is `00-anchor.md` in the cycle folder, otherwise `<T>`'s research store decides.
 
 Eight sections: **Identity** (path, type, version/commit/hash, owner, licence), **Purpose in its own
 words** (one quotation with a locator, then a paraphrase — the paraphrase never replaces the quote),
