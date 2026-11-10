@@ -51,6 +51,23 @@ write_url_record() {
   } > "$file"
 }
 
+# The source's own publication date, from the arXiv Atom API, written once as `published.txt`.
+# `md_format.py` reads it into the front matter; when the API is unreachable the arXiv id's YYMM is
+# the fallback, so a network failure degrades the precision and never blocks the fetch.
+fetch_published() {
+  local id="$1" folder="$2"
+  [ -s "$folder/published.txt" ] && return 0
+  local date
+  date=$(curl -sL --retry 2 --retry-delay 3 -A "research-archive/1.0 (contact: local)" \
+    "https://export.arxiv.org/api/query?id_list=${id}" 2>/dev/null \
+    | tr -d '\n' | sed -n 's:.*<published>\([0-9][0-9-]*\)T.*:\1:p' | head -1)
+  if [ -n "$date" ]; then
+    printf '%s\n' "$date" > "$folder/published.txt"
+    echo "DATE ${id} ${date}"
+  fi
+  return 0
+}
+
 fetch_pdf() {
   local id="$1"
   local slug="$2"
@@ -62,6 +79,7 @@ fetch_pdf() {
   local txt="$folder/${stem}.txt"
   mkdir -p "$folder"
   write_url_record "$folder/url.txt" "https://arxiv.org/abs/${id}" "${batch:-scripts/batches/}"
+  fetch_published "$id" "$folder"
   if [ -s "$pdf" ] && head -c 5 "$pdf" | grep -q '%PDF-'; then
     echo "SKIP ${stem} (pdf already valid)"
   else

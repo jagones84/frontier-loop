@@ -33,6 +33,7 @@ RANGE_RE = re.compile(r"(S-\d{4}-\d{2}-\d{2}-)(\d{3})\s*…\s*(S-\d{4}-\d{2}-\d{
 PATH_RE = re.compile(r"`(data/[^`]+)`")
 SHORTHAND_RE = re.compile(r"^(.*\.[A-Za-z0-9]+)/(\.[A-Za-z0-9]+)$")
 ROW_RE = re.compile(r"^\|\s*(S-\d{4}-\d{2}-\d{2}-\d{3})\s*\|")
+FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
 
@@ -159,6 +160,22 @@ def main() -> int:
                 absent_payload += 1
                 continue
             problems.append(f"{key}: local copy missing: {rel}")
+
+        # A paper is dated. Without `published:` in the structural copy the freshness window cannot
+        # be applied (rules §1.2 and §1.7), so a registered PDF without it is an incomplete row.
+        # On a fresh clone the payload is absent and counted, never failed.
+        for rel in expand_local_cells(row.get("local copy", "")):
+            if not rel.endswith(".pdf") or not os.path.exists(os.path.join(ROOT, rel)):
+                continue
+            md_rel = rel[:-4] + ".md"
+            md_full = os.path.join(ROOT, md_rel)
+            if not os.path.exists(md_full):
+                problems.append(f"{key}: no structural copy for {rel} (expected {md_rel})")
+                continue
+            with open(md_full, encoding="utf-8", errors="replace") as fh:
+                front = FRONT_MATTER_RE.match(fh.read(4096))
+            if not front or "published:" not in front.group(1):
+                problems.append(f"{key}: {md_rel} has no published date")
 
     # 3. every key cited by a report exists in the registry
     reports = 0

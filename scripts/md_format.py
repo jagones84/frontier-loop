@@ -6,8 +6,8 @@ section, equations are invisible `<!-- formula-not-decoded -->` comments, figure
 alt text `figure`, and neither figures nor tables say which page they are on. This script rewrites
 `<stem>.md` in place, deterministically and idempotently, into the format the rules describe:
 
-- YAML front matter: `title, source, arxiv, canonical_url, pages, sha256, figures, tables,
-  formulas, extractor, docling_version, format`;
+- YAML front matter: `title, source, arxiv, canonical_url, published, published_source, pages,
+  sha256, figures, tables, formulas, extractor, docling_version, format`;
 - `#` document title, then a visible `> **Source:** …` line;
 - every figure `![Figure N — p. NNN](images/pNNN_KK.png)` with its caption as
   `*Figure N (p. NNN): …*`;
@@ -82,6 +82,26 @@ def canonical_url(folder: str, stem: str) -> str:
                     return line.split(":", 1)[1].strip()
     match = ARXIV_ID.search(stem)
     return f"https://arxiv.org/abs/{match.group(1)}" if match else ""
+
+
+def published(folder: str, stem: str) -> tuple[str, str]:
+    """The source's own date, and where it came from.
+
+    `published.txt` is written by `fetch_sources.sh` from the arXiv API (exact day). Without it the
+    arXiv id still carries the month (`2611.12122` -> 2026-11), which is finer than the freshness
+    window needs. Anything else is `unknown` — citable, never as a frontier claim.
+    """
+    record = os.path.join(folder, "published.txt")
+    if os.path.exists(record):
+        with open(record, encoding="utf-8", errors="replace") as fh:
+            first = fh.readline().strip()
+        if first:
+            return first, "record"
+    match = ARXIV_ID.search(stem)
+    if match:
+        digits = match.group(1)[:4]
+        return f"20{digits[:2]}-{digits[2:]}", "arxiv-id"
+    return "unknown", "unknown"
 
 
 def folder_assets(folder: str) -> tuple[dict[int, int], dict[int, int]]:
@@ -219,6 +239,9 @@ def normalize(folder: str) -> str:
         front.append(f"arxiv: {arxiv.group(1)}")
     if url:
         front.append(f"canonical_url: {url}")
+    value, origin = published(folder, stem)
+    front.append(f"published: {yaml_value(value)}")
+    front.append(f"published_source: {origin}")
     front += [
         f"pages: {index.get('pages', 0)}",
         f"sha256: {index.get('sha256', '')}",
@@ -261,6 +284,8 @@ def check(folder: str) -> list[str]:
     front = FRONT_MATTER.match(text)
     if not front or f"format: {FORMAT}" not in front.group(1):
         problems.append(f"{md_path}: no {FORMAT} front matter")
+    if not front or "published:" not in front.group(1):
+        problems.append(f"{md_path}: no published date")
     if "\n# " not in "\n" + text:
         problems.append(f"{md_path}: no title heading")
     if "<!-- formula-not-decoded -->" in text:

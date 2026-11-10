@@ -10,10 +10,15 @@ Record model, harness, configuration, `n`, environment, cost and date beside the
 before you change:** the protocol names the number taken *before* the change, with the same `n`, and
 the after number is compared against it, never against nothing. If the run-to-run spread exceeds the
 effect, the result is `inconclusive` — not a win. Evidence is the command and its raw output on disk;
-a summary of the output is not evidence, and the agent's own judgement is not either. **Never run
+a summary of the output is not evidence, and the agent's own judgement is not either. A variable metric
+has a floor: `n ≥ 5` with its spread, or the result is labelled `single-run`. **The verifier is not the
+author:** where a deterministic command exists, that command is the verifier; where none exists (prose,
+a design judgement), acceptance needs a second reader who never saw the author's notes or git history.
+**Never run
 a benchmark or an eval unless the operator asks.** **A-G6:** the class's acceptance evidence (test
 output, the diff and its re-read, row/byte counts, the rendered check) and its protocol are on disk,
-and the target's plan or ledger row points at them.
+`verified by:` names the command or the second reader, and the target's plan or ledger row points at
+them.
 
 **A6 — closure note**, in the target's research workspace:
 
@@ -23,6 +28,7 @@ and the target's plan or ledger row points at them.
 - Change: <target commit/hash or the artifact's new version> — <what changed>
 - Measurement: <raw path> — <protocol, n, environment>
 - Effect: <the measured result, with its label>
+- Verified by: <command and the output path it wrote | second reader, and what they were given>
 - Next anchor: <the implemented artifact, or the boundary exposed>
 - Reopen: <parked seed ids and their condition>
 ```

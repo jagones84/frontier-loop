@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-10 (v14).** The date is enforced end to end: `fetch_sources.sh` writes `published.txt`
+  from the arXiv API, `md_format.py` puts `published`/`published_source` in the front matter (arXiv
+  id's `YYMM` as the fallback, `unknown` otherwise), and `check_sources.py` fails a registered PDF
+  whose structural copy has no date — so the freshness rule has data behind it. All 258 folders were
+  backfilled (248 reformatted, 10 re-run through docling). A5/A6 gains `n ≥ 5` with its spread or a
+  `single-run` label, and `verified by:` — a command with its output, or a second reader who never saw
+  the author's notes.
 - **2026-11-10 (v13).** The date became a stored field, because the v12 freshness rule could not be
   applied: `archive-markdown/1` gains `published`, §1.5 writes it at the structural copy, and §1.7
   states the date-resolution order — front matter → video folder stem → arXiv `YYMM` → `undated` — and

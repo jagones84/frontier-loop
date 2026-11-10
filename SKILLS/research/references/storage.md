@@ -76,6 +76,12 @@ format`), one `#` title followed by a visible `> **Source:** …` line, figures 
 `format: archive-markdown/1` is not a stored copy. A copy without `published` is **undated**: citable,
 never as current.
 
+`published` comes from `published.txt` in the source folder — one ISO date, written by
+`fetch_sources.sh` from the arXiv Atom API — and `md_format.py` copies it into the front matter with
+`published_source: record`. Without that file the arXiv id still carries the month (`2611.12122` →
+`2026-11`), recorded as `published_source: arxiv-id`; anything else is `unknown` with
+`published_source: unknown`. The precision is part of the record, never guessed.
+
 ### 1.3 What is versioned, what is rebuilt
 
 Versioned: the report, `sources/_SOURCES.md`, `sources/_INDEX.tsv`, `data/MANIFEST.tsv`, the batch

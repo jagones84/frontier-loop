@@ -137,7 +137,7 @@ cannot name the artifact, the stage did not happen.
 | 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
 | 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
-| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor |
+| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor, `verified by` |
 
 **You never edit the target's code.** A4 ends with a decision; A5 belongs to the target's own rules.
 
