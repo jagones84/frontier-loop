@@ -142,7 +142,7 @@ def render_table(rows: list[list[str]]) -> str:
 
 
 def pages() -> list[Path]:
-    return sorted(PROPOSALS.glob("*.md")) if PROPOSALS.is_dir() else []
+    return [p for p in sorted(PROPOSALS.glob("*.md")) if p.name != "LEDGER.md"] if PROPOSALS.is_dir() else []
 
 
 def page_meta(page: Path) -> dict[str, str]:

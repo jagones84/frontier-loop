@@ -164,3 +164,15 @@ the ratchet becomes a cage. Keep a hinge:
 
 A plateau is the signal to spend the probe: when two iterations add no metric, the next one may be a
 probe rather than another local gain.
+
+### I.12 Prediction before change
+
+A loop that measures only structure cannot tell whether its hypotheses were right.
+
+- Before A5, write one prediction for the metric the change should move: a metric name, a number, a
+  tolerance. A change that cannot be wrong is not worth an iteration.
+- After the change, the ledger (`SKILLS/research/proposals/LEDGER.md`) records the observed value and
+  `hit` (`yes`, `partial`, `no`). A miss is a finding reported in the closure, never a row edited to
+  match the outcome.
+- The ledger measures the judgment that changed the artifact; the scorecard measures the artifact. A
+  loop with one and not the other learns to look busy.

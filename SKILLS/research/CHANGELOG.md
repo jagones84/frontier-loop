@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v30).** Iteration I15: the loop predicts before it changes. `self-improvement.md` §I.12
+  requires one falsifiable prediction per iteration, scored in `proposals/LEDGER.md` as `yes`,
+  `partial` or `no`; a miss is a finding. `prediction_ledger` fails a page from I15 on with no scored
+  row; a twelfth probe proves it. The ledger measures decision quality, the scorecard the artifact.
+  Checks `30/30` + probes `12/12`.
 - **2026-11-11 (v29).** Iteration I14: elasticity under rigor. `self-improvement.md` §I.11 allows one
   bounded `probe` per iteration — reversible, no check weakened, and it must buy the measurement that
   would rank it next time; a plateau is the signal to spend it. `proposal_rows` enforces one probe and

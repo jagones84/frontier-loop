@@ -10,7 +10,7 @@ It measures properties a reader can check, not prose quality:
 
 Run: python3 scripts/eval_skill.py [--probes] [--json | --dupes]
 Exit 0 when every check passes, 1 otherwise. Metrics are printed either way. `--probes` adds the
-drift audit: eleven mutations of a temporary copy, ten of which must fail a named check and one
+drift audit: twelve mutations of a temporary copy, eleven of which must fail a named check and one
 meaning-preserving edit that must not.
 """
 from __future__ import annotations
@@ -114,6 +114,12 @@ def run_probes() -> tuple[bool, str]:
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
              "| X-1 | probe | none | not measured | none | — |\n")),
+        ("prediction_missing", "prediction_ledger",
+         lambda t: (t / "SKILLS/research/proposals/2026-01-03_probe.md").write_text(
+             "---\ntitle: probe\niteration: I99\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "|---|---|---|---|---|---|\n"
+             "| X-1 | accepted | a command | one check | none | — |\n")),
     ]
     failures = []
     for name, expect_fail, mutate in mutations:
@@ -271,7 +277,8 @@ def main() -> int:
           f"missing: {prop_miss}" if prop_miss else "page, render, application rule")
 
     # 10f. an accepted proposal row must name a proof and a measured metric
-    proposals = sorted((ROOT / "SKILLS/research/proposals").glob("*.md"))
+    proposals = [p for p in sorted((ROOT / "SKILLS/research/proposals").glob("*.md"))
+                 if p.name != "LEDGER.md"]
     prop_bad: list[str] = []
     for page in proposals:
         body = read(page)
@@ -326,6 +333,29 @@ def main() -> int:
     unlisted = [p.stem for p in proposals if f"{p.stem}.html" not in index]
     check("proposal_index", bool(index) and not unlisted,
           f"missing from index: {unlisted}" if unlisted else f"{len(proposals)} pages listed")
+
+    # 10h. every iteration from I15 on predicts a movement and records the outcome
+    ledger_text = read(ROOT / "SKILLS/research/proposals/LEDGER.md")
+    ledger_rows: dict[str, list[str]] = {}
+    for line in ledger_text.splitlines():
+        if line.startswith("|") and "`" in line:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 5 and cells[0].startswith("`"):
+                ledger_rows[cells[0].strip("`")] = cells
+    ledger_bad: list[str] = []
+    for page in proposals:
+        meta = re.search(r"^iteration:\s*I(\d+)", read(page), re.M)
+        if not meta or int(meta.group(1)) < 15:
+            continue
+        row = ledger_rows.get(page.name)
+        if not row:
+            ledger_bad.append(f"{page.name}: no ledger row")
+        elif len(row) < 5 or not row[2] or not row[3] or row[2].lower() == "pending" or row[3].lower() == "pending":
+            ledger_bad.append(f"{page.name}: prediction or outcome missing")
+        elif row[4].lower() not in ("yes", "partial", "no"):
+            ledger_bad.append(f"{page.name}: hit must be yes|partial|no")
+    check("prediction_ledger", not ledger_bad,
+          "; ".join(ledger_bad) if ledger_bad else f"{len(ledger_rows)} predictions scored")
 
     # 11. artifact cycle stages
     cyc = read(REFS / "artifact-cycle.md")
