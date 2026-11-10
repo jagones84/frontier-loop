@@ -1,0 +1,121 @@
+# SCOPE
+
+What this repository is for, and the two briefs that govern work on it. `README.md` is the map and
+`SKILLS/research/SKILL.md` is the procedure; this file states the intent those two serve.
+
+## 1. Scope — a research agent that stores, grounds and updates
+
+**The thing to build.** One portable skill that turns any agent into a research operator with two
+doors and one memory:
+
+- **Question door** — a topic with no artifact to change: research it, store every source locally,
+  and return one dated, citable report in which every number resolves to a file and a page.
+- **Artifact door** — a codebase, document, dataset, docs site or running system plus the intent to
+  improve it: study the artifact in full, establish the baseline of *its class*, log locatable gaps,
+  research only the seeds the operator approves, and leave a ranked, harmonised, verifiable update
+  plan. Implementation happens in the target, under the target's own rules; the loop closes with a
+  before/after measurement and an independent verdict.
+
+The target may be a codebase, but it need not be: the same procedure runs on a document, a dataset,
+a running system or a specification. Updating a codebase is the canonical example, not the only one.
+
+**What it must guarantee.**
+
+- **Storage** — one physical copy per source, registered before use, acquired only through the batch
+  recipe; no local copy means no number and no quote.
+- **Provenance** — every `S-…` key resolves to a stored folder; every claim carries a page locator
+  or a file/line; a claim that cannot be located is not yet a finding.
+- **Honesty** — negative evidence, killed seeds, failed probes and `inconclusive` results are part
+  of the output, never trimmed for a cleaner narrative.
+- **Scientific posture** — the class baseline before the gap analysis, a falsifier per seed, a
+  before number for every measured change, and a verifier that is not the author.
+- **Portability** — the skill assumes no IDE, model or repository layout: a caller passes the
+  research root `<R>` and the target `<T>`, and the procedure runs there.
+
+**The second skill — turning an agent into a scientist.** The same scientific posture, made
+operational: an agent that classifies what it studies, states what would refute it, measures before
+it claims, preserves negative results, and submits its work to an independent verdict. The nested
+`scientist-world/` project carries the factory half — one arXiv paper in, one runnable, scored
+environment out, with nine builder passes, a milestone ladder, exactly three terminal states
+(`ACCEPTED`, `REJECTED`, `INFEASIBLE`) and an independent verifier.
+
+**Non-goals.** Not a chat assistant with citations; not a generic summariser; not a code generator
+that writes into the target without a gate; not a corpus, a leaderboard or a training gym.
+
+**Success criteria.** A stranger clones the repository and reproduces the last run from `README.md`
+plus the rule; the seven gates print `PASS`; every report number resolves to a stored file and a
+page; every proposal row is implementable under the target's rules; every closure names a before
+number, an after number and a `verified by:`; nothing is claimed that a file does not contain.
+
+## 2. (automiglioramento enabled) — the exponential self-improvement loop
+
+**The question.** Use this skill to improve this skill. Research how agentic research skills are
+built, then change the skill so that each iteration is better because the previous one made it
+better — a compounding loop, not a linear list of fixes.
+
+**The contract per iteration.** Each iteration is one anchored cycle on this repository as the
+artifact, `A0 → B0 → A1 → operator gate → A2 → A3 → A4 → A5 → A6`:
+
+1. **A0 — measure the skill as it is.** Read the entrypoint and every stage file in full; run a
+   scripted dry-run of one question and one artifact cycle; record defects with locators and a
+   `read|observed` mark. The previous iteration's scorecard is the baseline.
+2. **B0 — the class baseline.** What a research-agent skill of this kind must do today: skill
+   packaging and progressive disclosure, tool and context design, memory and storage, source
+   provenance, evaluation of research agents, verification and adversarial testing. Three to eight
+   sourced capabilities, each `standard|frontier`.
+3. **A1 — seeds.** Join the measured defects to the class baseline; 5–9 seeds, each with a
+   falsifier and a cost/impact rank; the operator chooses 1–3.
+4. **A2/A3 — research and report.** Ground only the chosen seeds in primary sources; store them;
+   write the dated report with a novelty ledger and negative evidence.
+5. **A4 — proposal.** Rows harmonised with this repository's own rules, layout and gates.
+6. **A5 — implement.** Change the skill, its scripts or its references; run the seven gates after
+   every structural edit; keep the procedure and its changelog in the same commit.
+7. **A6 — close and verify.** Before/after on the scorecard, an independent verdict (a different
+   agent family or a deterministic check), a closure note, the next anchor named.
+
+**What makes it exponential.** Each iteration must change three things, not one:
+
+1. **The product** — the skill becomes better at research.
+2. **The meta-procedure** — this loop itself becomes better at finding and landing improvements:
+   sharper A0 probes, a better seed ranking, a cheaper measurement.
+3. **The measurement** — the scorecard gains at least one check the previous iteration could not
+   make, so iteration *N+1* can see defects iteration *N* was blind to.
+
+Iteration *N+1* starts from iteration *N*'s committed result and its recorded scorecard. A claim of
+compounding must be numeric: same seed, same budget, more defects found, higher gate coverage, lower
+context cost, or fewer operator interventions than the previous iteration.
+
+**Scorecard — freeze before iteration 1, report at every A6.**
+
+| metric | what it proves |
+|---|---|
+| seven gates | the machine still holds |
+| defect classes found at A0 (read vs observed) | the study is not a retest |
+| citation resolution | every key and number resolves locally |
+| context cost (lines read per run, files opened) | progressive disclosure works |
+| operator interventions per cycle | autonomy without loss of control |
+| proposals returned / rows reworked | the proposal is implementable |
+| verifier pass rate and demotions | the verdict is independent |
+| regression fixtures | a fixed defect stays fixed |
+
+**The planned iterations (minimum four).**
+
+- **I1 — measure and repair.** Self-audit plus one dry-run per door; fix the defects the scorecard
+  exposes. Output: a clean baseline and a working scorecard.
+- **I2 — absorb the field.** Research how research-agent skills are designed elsewhere (progressive
+  disclosure, tool selection, memory, retrieval, evaluation); adopt what survives a falsifier.
+- **I3 — compress and restructure.** Remove duplication and context waste; prove the same behaviour
+  with fewer files, lines and tokens read per stage.
+- **I4 — make the skill measure itself.** Add the eval harness, adversarial probes and regression
+  fixtures that turn the loop into a standing capability. Prove compounding with numbers against I1.
+- **I5+ — only if the scorecard keeps rising.** Otherwise stop and say so; a plateau is a finding.
+
+**Guardrails.** No self-grading: the verifier is a different agent family or a deterministic
+command, and its verdict is a file. No fabricated numbers; no success claim without the command and
+its raw output. Every iteration ends with gates, a commit, a push and a changelog entry. A structural
+edit is preceded by a backup bundle. The operator gate at A1 and before A5 is never skipped.
+
+**Definition of done.** Four iterations closed; each has a report, a proposal, a commit and a
+verdict; the scorecard improves on at least three metrics and nothing regresses silently; the
+compounding claim is stated with numbers; `SKILL.md`, `references/`, `CHANGELOG.md`, `README.md` and
+the local rule agree; `HANDOFF.md` names the next anchor.

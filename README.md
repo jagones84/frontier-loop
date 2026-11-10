@@ -17,6 +17,7 @@ created locally and is gitignored.
 | `SKILLS/agent-repo-workflow/` | git hygiene, called at A0, A5 and A6 |
 | `scripts/` | the tools the procedure names, and nothing more |
 | `template/` | the empty archive: registry header, one batch line per source type, and `data-example/` — one complete example of every generated file |
+| `SCOPE.md` | the project's scope, and the brief for the four-iteration self-improvement loop |
 
 The order of operations, the paths, the commands and the seven gates live in
 [`SKILLS/research/SKILL.md`](SKILLS/research/SKILL.md) and
