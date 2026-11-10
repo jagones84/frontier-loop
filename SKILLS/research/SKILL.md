@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 16
+version: 17
 ---
 
 # Research — one procedure, two tracks
@@ -140,7 +140,7 @@ cannot name the artifact, the stage did not happen.
 | 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
 | 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
-| 9 | A6: close the loop | the closure note | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
+| 9 | A6: close the loop | the closure note; when the artifact is this procedure, the scorecard before and after (§11) | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
 
 **Who edits the target.** A4 ends with a decision. A5 is executed under the target's own rules, by
 the target's agent; when this run also owns the target, the target's rules win and this file supplies
@@ -163,6 +163,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §8 | [`references/traps.md`](references/traps.md) | something behaves oddly |
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
 | §10 | [`references/verifier.md`](references/verifier.md) | A6: the independent verdict behind `verified by:` |
+| §11 | [`references/self-improvement.md`](references/self-improvement.md) | the artifact is this procedure, and the intent is to improve it |
 
 History: [`CHANGELOG.md`](CHANGELOG.md) — one entry per change to the procedure.
 

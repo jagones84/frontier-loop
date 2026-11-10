@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v17).** Iteration I2: the procedure owns the contract for improving itself. A new
+  stage file, `references/self-improvement.md` (§11), states the frozen scorecard, the three changes
+  an iteration owes (product, meta-procedure, measurement), non-regression and drift replay, the
+  verdict and the stop-on-plateau rule. `report.md` requires the Method to state citation accuracy
+  (keys, resolved, spot-check sample); `verifier.md` V.5 makes a `fail` return the row to A5 once and
+  park it on the second. Adopted from `S-2026-11-11-001` (Skill-V), `-003` (SkillComposer), `-004`
+  (co-evolution trap), `-007` (evaluator-optimizer), `-010` (DeepResearch Bench). Scorecard 18/18.
 - **2026-11-11 (v16).** Iteration I1 of the self-improvement loop (`SCOPE.md` §2): the procedure
   can now name the version it is (`version: 16`), and four contradictions found by the A0 study are
   closed. `README.md` no longer names the removed `config/`; the router's procedures are marked

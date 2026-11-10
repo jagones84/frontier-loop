@@ -1,0 +1,70 @@
+# Self-improvement — the loop on a skill (I)
+
+When the artifact is this procedure, or any skill like it, the A0→A6 cycle runs on the skill itself.
+This file owns that loop; the caller's scope owns *why*, and §6/§4 still own every report and
+proposal the loop writes.
+
+### I.1 The contract
+
+- **A deterministic scorecard, frozen before the first change.** It measures structure, contract
+  completeness, document sync, context cost and duplication; each check names the property it
+  proves. Raw output is stored, not summarised. A check may be corrected when it is wrong, and the
+  correction is recorded with the old and the new result; no check may be weakened to make a change
+  pass.
+- **Three changes per iteration**: the product (the skill), the meta-procedure (how the next
+  iteration finds and lands improvements), and the measurement (at least one new check the previous
+  iteration could not make). Without the third, the loop is linear.
+- **A version and a changelog entry per landed iteration.** The scorecard names the version it
+  measured.
+
+### I.2 The order
+
+`A0 measure → B0 class baseline → A1 seeds → operator gate → A2/A3 research and report → A4 rows →
+A5 change → A6 score, verdict, closure.`
+
+A0 reads the whole procedure (entrypoint and every stage file), runs the scorecard and the skill's
+own gates, and records the baseline with locators. B0 asks what a skill of this class must do today.
+A2 stores sources like any other research. A5 changes the procedure and its gates in one commit.
+
+### I.3 What the scorecard must contain
+
+| family | a check proves |
+|---|---|
+| structure | front matter, a version, every reference listed and resolvable, every `§` resolving to its file, named scripts and procedures present or optional |
+| contracts | report sections, proposal fields, battery counts, stage names, verifier sections |
+| sync | the map names every published face; no path that was deleted survives; the rule and the skill agree |
+| cost | total procedure lines and each door's minimum read set |
+| duplication | long lines and word shingles present in more than one file |
+
+Metrics are reported beside the checks: procedure lines, question-door and artifact-door minimum
+read sets, duplicated long lines and duplicated 8-word shingles. A cost metric that grows without a
+contract gain is a finding, not a neutral fact.
+
+### I.4 Non-regression and drift
+
+- Every check that passed before the change still passes. A regression parks the row; it does not
+  ship.
+- **Replay the previous iteration's fixtures.** A copy with a removed reference, a broken `§`, a
+  stale path, CRLF, or a fact duplicated into a second file must fail the instrument. A
+  meaning-preserving edit must not change the score.
+- The drift audit is the answer to the co-evolution trap: a skill that only improves against the
+  bank it co-evolved with is fragile after the next edit. Measure behaviour under edits, not only at
+  the delivered state.
+
+### I.5 Independence, claims, stopping
+
+- The author of a change is never its only verifier: the deterministic command is the first verdict,
+  a different agent family the second when one exists. A verdict built on the author's notes is
+  invalid (§10).
+- A claim of compounding is numeric: same seed, same budget, more defects found or lower context
+  cost than the previous iteration. `n=1` deterministic results say so; a variable metric needs
+  `n ≥ 5` with its spread.
+- **Stop on a plateau:** two consecutive iterations without a metric gain end the loop, and the
+  plateau is reported as a finding. More iterations are not more science.
+
+### I.6 What an iteration leaves
+
+In the cycle folder: `00-anchor.md`, `00-baseline.md`, `01-seeds.md`, `02-retrieval.md`,
+`03-proposal.md`, `05-closure.md`, `verdict-<i>.md`, and the raw scorecard files. In the repository:
+the change, its version bump, its changelog entry, and the gates green. A closure with no raw
+scorecard and no verdict is not closed.

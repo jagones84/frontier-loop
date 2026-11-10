@@ -50,7 +50,9 @@ verdict says `independence: command-only`; where neither exists, the row stays `
 
 ### V.5 Rules
 
-- **It never repairs.** It reports a failure; the author's pass fixes it and sends it back.
+- **It never repairs.** It reports a failure; the author's pass fixes it and sends it back. A `fail`
+  returns the row to A5 **once**, with the verdict as the criteria; a second `fail` parks the row and
+  says what would reopen it.
 - A summary is not evidence; the command's output is. The author's judgement is not evidence at all.
 - `n < 5` on a variable metric is `inconclusive` unless the claim itself is labelled `single-run` — and a
   `single-run` result cannot be a `pass` for a row above `R1`.
