@@ -4,6 +4,11 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v27).** Iteration I12: duplicate identity is checked after the fetch. `check_sources.py`
+  fails when two rows share an arXiv id, a canonical URL or a `urls/<stem>/` folder; `storage.md` §1.7
+  states the rule, and `report.md` §6 states that the tree grows from the question — a new leaf is
+  created under the nearest parent, never a source forced into an existing leaf. Verified on the real
+  registry (321 rows, 0 duplicates) and on a synthetic duplicate (2 findings).
 - **2026-11-11 (v26).** Iteration I11: the loop writes a proposal to itself. `self-improvement.md`
   §I.10 defines generation (one page per iteration, rows with status, subject, proof, metric,
   rollback and falsifier), representation (canonical Markdown, `render_proposal.py` HTML with

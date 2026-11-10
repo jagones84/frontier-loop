@@ -6,7 +6,8 @@ Checks, in this order:
 1. Every `S-YYYY-MM-DD-NNN` key cited by a report under `data/**/reports/` exists in `SOURCES.md`.
 2. Every local-copy path registered in `SOURCES.md` resolves on disk, except for rows whose
    status is `cited-only` (legacy citation, no local copy by definition).
-3. Every registered key appears in exactly one registry row (no duplicate keys).
+3. Every registered key appears in exactly one registry row (no duplicate keys), and every source
+   appears in exactly one row (no duplicate arXiv id, canonical URL or `urls/<stem>/` folder).
 4. Every `acquired via` recipe exists, except a recipe under `SKILLS/<name>/` when `.gitignore`
    marks that skill machine-local: it is then a symlink to the checkout that owns it, so on a
    fresh clone the script is legitimately absent (counted, not failed). A misspelled skill name
@@ -33,6 +34,7 @@ RANGE_RE = re.compile(r"(S-\d{4}-\d{2}-\d{2}-)(\d{3})\s*…\s*(S-\d{4}-\d{2}-\d{
 PATH_RE = re.compile(r"`(data/[^`]+)`")
 SHORTHAND_RE = re.compile(r"^(.*\.[A-Za-z0-9]+)/(\.[A-Za-z0-9]+)$")
 ROW_RE = re.compile(r"^\|\s*(S-\d{4}-\d{2}-\d{2}-\d{3})\s*\|")
+ARXIV_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", re.I)
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 
@@ -125,6 +127,37 @@ def main() -> int:
         seen = [m.group(1) for m in (ROW_RE.match(line) for line in fh) if m]
     duplicates = sorted({k for k in seen if seen.count(k) > 1})
     problems.extend(f"duplicate registry key: {k}" for k in duplicates)
+
+    # 1b. one row per source: the same paper under two slugs is a defect even when both rows pass.
+    # Dedupe on the arXiv id first (abs and pdf of one id are one source), then on the canonical URL,
+    # then on the source folder: a second row pointing at the same `urls/<stem>/` is the same bytes.
+    by_id: dict[str, str] = {}
+    by_url: dict[str, str] = {}
+    by_dir: dict[str, str] = {}
+    for key, row in rows.items():
+        url = row.get("canonical url", "").strip()
+        match = ARXIV_RE.search(url)
+        if match:
+            if match.group(1) in by_id:
+                problems.append(f"{key}: duplicate arXiv id {match.group(1)} (also {by_id[match.group(1)]})")
+            else:
+                by_id[match.group(1)] = key
+        normal = url.lower()
+        normal = re.sub(r"^https?://(www\.)?", "", normal).rstrip("/")
+        if normal:
+            if normal in by_url:
+                problems.append(f"{key}: duplicate canonical url (also {by_url[normal]})")
+            else:
+                by_url[normal] = key
+        for rel in expand_local_cells(row.get("local copy", "")):
+            marker = "/sources/urls/"
+            if marker in rel:
+                folder = rel.split(marker, 1)[0] + marker + rel.split(marker, 1)[1].split("/", 1)[0]
+                if folder in by_dir:
+                    problems.append(f"{key}: second row for source folder {folder} (also {by_dir[folder]})")
+                else:
+                    by_dir[folder] = key
+                break
 
     # 2. every registered local copy exists.
     # The payload under `sources/urls/` is gitignored and rebuildable from the batches, so absence

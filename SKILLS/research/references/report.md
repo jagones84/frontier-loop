@@ -32,6 +32,9 @@ Business/{Market_Competitive_Intelligence, Product_Strategy, Startups_Funding}
 
 A new leaf only for a distinct subject that will recur; nearest parent otherwise. Folder and file
 names in English. A report that belongs to two leaves gets **one** home and is linked from the other.
+The tree grows from the question, not the reverse: when a subject has no leaf, create one under the
+nearest parent, and split a leaf when it stops being one subject. Never force a source into an existing
+leaf because that leaf exists.
 
 ```yaml
 ---

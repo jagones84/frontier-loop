@@ -204,6 +204,10 @@ under different slugs. Dedupe on the arXiv id and compare sha256; ingest is a **
 keeps the bytes, the foreign project keeps a pointer note, and a duplicate pair is deleted only
 after both hashes match.
 
+The registry is checked for duplicate identity at every gate run: two rows with the same arXiv id,
+the same canonical URL, or the same `urls/<stem>/` folder fail `check_sources.py` even when both rows
+resolve. Post-fetch identity is not assumed from the pre-fetch `discover_arxiv.py` answer.
+
 **Canonical discovery entry point, AI harness** (newest first) — start from the saved search rather
 than inventing keywords:
 
