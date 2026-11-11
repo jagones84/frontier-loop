@@ -70,9 +70,9 @@ Every run also emits its `<D>_<slug>_index.md` beside the report, from
 `render_indices.py --run --report <file>` — never hand-assembled; gate 5 fails without it.
 
 **Method states the citation accuracy.** Give the number of keys, how many resolve, and the
-spot-check sample (`n` keys, and which pages were opened); the run index repeats the counts. A key
-that resolves but does not support the sentence it is attached to is a failed citation, not a
-formatting issue.
+spot-check sample (`n` keys; per key, the number re-read at its locator line); the run index repeats
+the counts. A key that resolves but does not support the sentence it is attached to is a failed
+citation, not a formatting issue.
 
 A filled report and its run index ship under `template/data-example/`: read them for the shape.
 

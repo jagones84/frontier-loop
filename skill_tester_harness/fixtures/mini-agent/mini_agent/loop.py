@@ -32,6 +32,8 @@ PROTOCOL_REMINDER = (
 
 def parse_step(text: str) -> object | None:
     """The first tool call in a reply; tolerate the common JSON, fenced, XML and call forms."""
+    if not isinstance(text, str):
+        return None
     try:
         return json.loads(text)
     except json.JSONDecodeError:
@@ -108,6 +110,22 @@ class MiniAgent:
                     time.sleep(2)
         raise last if last else RuntimeError("model call failed")
 
+    def _message_text(self, payload: dict) -> str:
+        """The reply text, or the first native tool call rendered in the JSON protocol."""
+        message = payload["choices"][0]["message"]
+        text = message.get("content")
+        if isinstance(text, str):
+            return text
+        calls = message.get("tool_calls") or []
+        if calls:
+            function = calls[0].get("function", {})
+            try:
+                args = json.loads(function.get("arguments") or "{}")
+            except (json.JSONDecodeError, TypeError):
+                args = {}
+            return json.dumps({"tool": function.get("name"), "args": args})
+        return ""
+
     def run(self, task: str) -> str:
         self.messages.append({"role": "user", "content": task})
         self.stop_reason = "max_steps"
@@ -120,7 +138,7 @@ class MiniAgent:
                 return "timeout"
             self._compact()
             payload = self._call_model()
-            text = payload["choices"][0]["message"]["content"]
+            text = self._message_text(payload)
             self.messages.append({"role": "assistant", "content": text})
             step = parse_step(text)
             if step is None or not isinstance(step, dict):
@@ -130,6 +148,7 @@ class MiniAgent:
                     continue
                 self.stop_reason = "protocol"
                 return text
+            protocol_hits = 0  # consecutive failures only: a long run may slip once and recover
             if "answer" in step:
                 self.stop_reason = "answer"
                 return str(step["answer"])

@@ -51,14 +51,17 @@ contract is missing.
 `$SCRATCH` is the workspace and may be any directory outside this repository:
 
 ```bash
-# 1. build <W> with SKILLS/research, scripts/, template/, data/ and SOURCES.md, one stored source;
-#    the script also initialises git and a local bare remote for T8, then renders the generated views.
+# 1. build <W> with SKILLS/research, scripts/, template/, data/ and SOURCES.md, one or more stored
+#    sources, and optionally a target; the script also initialises git and a local bare remote for T8,
+#    then renders the generated views.
 skill_tester_harness/harness/prepare_workspace.sh <W> AI/Harness/Skills_Workflows stale_instruction_files_2610.30571
 # 2. run the consumer in <W>; ALLOW_GIT lets T8 commit and push to the local remote
 SCRATCH=<W> MAX_STEPS=200 ALLOW_GIT=1 TASK='Read SKILLS/research/SKILL.md and follow the question door T0→T8; produce the report, index and scope.' \
   python3 skill_tester_harness/harness/run_live.py
 # 3. judge the artefact with the seven gates, run inside <W>
 ```
+
+An artifact door takes the fourth argument — e.g. `... AI/Harness/Skills_Workflows stale_instruction_files_2610.30571,hyperagents_2603.19461 skill_tester_harness/fixtures/mini-agent` builds `<W>/target` and renders the views the target's store needs. Both doors have run end-to-end this way (records r4 and r5); the gates are re-run by the curator, never trusted from the consumer's answer.
 
 A run that writes a report is a rehearsal only when a gate judges it; `records/` holds the result.
 `MAX_STEPS` defaults to 120; a full T0→T8 run needs more.

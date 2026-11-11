@@ -4,6 +4,15 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v61).** I44: the full artifact door ran end-to-end in an external workspace — A0
+  anchor with eight sections, B0 seven-row class baseline, A1 seven seeds with an operator decision,
+  A2 retrieval, A3 anchored report, A4 page accepted by `check_proposal.py`, all seven gates PASS,
+  target byte-identical. The rehearsal found three harness defects and one consumer defect: the
+  protocol retry counter was cumulative, so a single slip late in a 168-call run ended it (now
+  consecutive); the fixture manifest lagged the fixture; and the report misquoted 35.2% as 49.6%
+  although the Method's spot-check named the pages opened. `report.md` now asks the sample to record,
+  per key, the number re-read at its locator line. `prepare_workspace.sh` takes several stored
+  sources and an optional target. Checks 46, probes 29.
 - **2026-11-11 (v60).** I43: the full question door ran end-to-end in an external workspace. The
   mini-agent gained context compaction, a model-call retry with a 180 s timeout, a 300 s shell timeout,
   `MAX_SECONDS`, `ALLOW_GIT` for a disposable workspace and `MAX_STEPS=120`; `prepare_workspace.sh`
