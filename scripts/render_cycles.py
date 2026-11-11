@@ -50,7 +50,7 @@ def scan() -> tuple[list[list[str]], list[str]]:
         if os.path.basename(base) != "reports":
             continue
         for name in sorted(files):
-            if not name.endswith(".md") or name.endswith("_index.md"):
+            if not name.endswith(".md") or name.endswith(("_index.md", "_scope.md")):
                 continue
             path = os.path.join(base, name)
             rel = os.path.relpath(path, ROOT)

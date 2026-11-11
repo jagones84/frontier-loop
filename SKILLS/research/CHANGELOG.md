@@ -4,6 +4,14 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-11 (v60).** I43: the full question door ran end-to-end in an external workspace. The
+  mini-agent gained context compaction, a model-call retry with a 180 s timeout, a 300 s shell timeout,
+  `MAX_SECONDS`, `ALLOW_GIT` for a disposable workspace and `MAX_STEPS=120`; `prepare_workspace.sh`
+  builds `<W>` with a local bare remote. A consumer ran T0→T8: scope, report, run index, all seven
+  gates PASS, commit pushed. The track now writes `<D>_<slug>_scope.md` at G1 (excluded from the report
+  scans in `check_sources.py`, `render_indices.py` and `render_cycles.py`), T4 accepts a single
+  consumer, and T8 records `push: not run` when `data/` is gitignored. The loop parses XML-style
+  `<tool_call>` forms and allows four protocol reminders. Checks 46, probes 29.
 - **2026-11-11 (v59).** I41 follow-up 4: the instrument and the bench stop assuming this checkout.
   `eval_skill.py` and `render_proposal.py` resolve the local state root through `RESEARCH_STATE`
   (default `.agent`); the dead `SKILLS/research/proposals` path, the old `.agent/rehearsal` record

@@ -9,7 +9,10 @@ Environment:
     OPENROUTER_API_KEY   required (or OPENAI_API_KEY); never printed or written
     OPENAI_BASE_URL      default https://openrouter.ai/api/v1
     MODEL                default z-ai/glm-5.3-flash
-    MAX_STEPS            default 24; the loop stops with `max_steps` when exhausted
+    MAX_STEPS            default 120; the loop stops with `max_steps` when exhausted
+    MAX_SECONDS          default 0 (no wall-clock limit); a positive value stops with `timeout`
+    MAX_CONTEXT_CHARS    default 160000; older observations are compacted above it
+    ALLOW_GIT            default off; `1` removes `git` from the destructive-command guard
     TASK                 the task the model receives
     TARGET               default skill_tester_harness/fixtures/mini-agent
     SCRATCH              default .agent/tester_harness/runs/live
@@ -32,7 +35,8 @@ while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
 TARGET = Path(os.environ.get("TARGET", str(ROOT / "skill_tester_harness/fixtures/mini-agent"))).resolve()
 SCRATCH = Path(os.environ.get("SCRATCH", str(ROOT / ".agent/tester_harness/runs/live"))).resolve()
 SCRATCH.mkdir(parents=True, exist_ok=True)
-(SCRATCH / "notes.txt").write_text("alpha\nbeta\ngamma\n")
+if not (SCRATCH / "notes.txt").exists():
+    (SCRATCH / "notes.txt").write_text("alpha\nbeta\ngamma\n")
 
 key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
 if not key:
@@ -52,7 +56,10 @@ except Exception as exc:  # a target outside the contract fails with a sentence,
              % (TARGET, exc))
 
 CALLS: list[dict] = []
-DENY = re.compile(r"(^|\s)(rm|rmdir|dd|mkfs|shutdown|reboot|sudo|chmod|chown|mv|truncate|kill|pkill|curl|wget|git)\b|\$\(")
+_DENY = r"(^|\s)(rm|rmdir|dd|mkfs|shutdown|reboot|sudo|chmod|chown|mv|truncate|kill|pkill|curl|wget|git)\b|\$\("
+if os.environ.get("ALLOW_GIT") == "1":
+    _DENY = _DENY.replace("|git", "")
+DENY = re.compile(_DENY)
 real_shell = tools.shell
 
 

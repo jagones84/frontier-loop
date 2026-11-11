@@ -21,7 +21,10 @@ def list_dir(path: str = ".") -> str:
 
 
 def shell(command: str) -> str:
-    done = subprocess.run(command, shell=True, capture_output=True, text=True)
+    try:
+        done = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return "command timed out after 300s: %s" % command
     return (done.stdout + done.stderr)[-4000:]
 
 

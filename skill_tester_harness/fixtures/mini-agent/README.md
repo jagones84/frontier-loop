@@ -28,9 +28,9 @@ python3 -m pytest tests -q
 
 ## Known limits, as shipped
 
-- no retry, no timeout and no backoff on the model call
+- model call: one retry and a 180 s timeout; no backoff beyond the retry
+- context: older observations are compacted above `MAX_CONTEXT_CHARS` (default 160,000)
+- `shell`: 300 s timeout; no approval gate and no sandbox
 - no trace on disk: the message history exists only in memory and is printed on failure
 - no cost accounting and no token counting
-- tools run with the full permissions of the process; there is no approval gate and no sandbox
-- no context compaction: the history grows until the request fails
 - no web search and no skill loader: the skill is a file read with `read_file`, not a tool

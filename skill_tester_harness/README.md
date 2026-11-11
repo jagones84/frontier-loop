@@ -28,8 +28,10 @@ minimum a consumer needs to read and follow `SKILL.md`:
 - instructions: the system prompt names every tool and says to read a named skill and follow it — the
   same shape as a full harness's tool and skills policy, reduced to one paragraph;
 - loop: the observation returns after every call; the run ends with `stop_reason` `answer`,
-  `protocol` (non-JSON output) or `max_steps` (`MAX_STEPS`, default 24);
-- the fixture has no approval gate, no sandbox, no timeout, no retry and no disk trace.
+  `protocol` (non-JSON output), `max_steps` (`MAX_STEPS`, default 120) or `timeout`;
+- context is compacted above `MAX_CONTEXT_CHARS`; the model call retries once; `shell` has a 300 s
+  timeout; the driver allows `git` only with `ALLOW_GIT=1` (disposable workspaces);
+- the fixture has no approval gate, no sandbox and no disk trace.
 
 The harness is **not the consumer** of the research skill. The consumer is the agent that loads
 `SKILL.md` and has read/write/shell/network; the fixture is the artifact being measured. `run_live.py`
@@ -49,17 +51,17 @@ contract is missing.
 `$SCRATCH` is the workspace and may be any directory outside this repository:
 
 ```bash
-# 1. build <W> with SKILLS/research, scripts/, template/, data/ and SOURCES.md, one stored source,
-#    then render the generated views.
+# 1. build <W> with SKILLS/research, scripts/, template/, data/ and SOURCES.md, one stored source;
+#    the script also initialises git and a local bare remote for T8, then renders the generated views.
 skill_tester_harness/harness/prepare_workspace.sh <W> AI/Harness/Skills_Workflows stale_instruction_files_2610.30571
-# 2. run the consumer in <W>
-SCRATCH=<W> MAX_STEPS=60 TASK='Read SKILLS/research/SKILL.md and follow it; produce one report from the stored source.' \
+# 2. run the consumer in <W>; ALLOW_GIT lets T8 commit and push to the local remote
+SCRATCH=<W> MAX_STEPS=200 ALLOW_GIT=1 TASK='Read SKILLS/research/SKILL.md and follow the question door T0→T8; produce the report, index and scope.' \
   python3 skill_tester_harness/harness/run_live.py
 # 3. judge the artefact with the seven gates, run inside <W>
 ```
 
 A run that writes a report is a rehearsal only when a gate judges it; `records/` holds the result.
-`MAX_STEPS` defaults to 24; a full report needs more.
+`MAX_STEPS` defaults to 120; a full T0→T8 run needs more.
 
 ## Run one rehearsal
 

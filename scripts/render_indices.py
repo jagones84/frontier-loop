@@ -123,7 +123,7 @@ def leaves() -> dict[str, list[str]]:
             found.setdefault(leaf, []).extend(
                 os.path.join(base, name)
                 for name in sorted(files)
-                if name.endswith(".md") and not name.endswith("_index.md")
+                if name.endswith(".md") and not name.endswith(("_index.md", "_scope.md"))
             )
         elif os.path.basename(base) == "urls":
             # A leaf that owns a stored source gets its generated views even before a report

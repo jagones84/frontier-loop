@@ -31,7 +31,27 @@ page.write_text(text.replace(marker, marker + row + "\n", 1), encoding="utf-8")
 PY
 
 cd "$W"
+python3 scripts/render_manifest.py
 python3 scripts/render_sources.py
 python3 scripts/render_indices.py
 python3 scripts/render_manifest.py
+
+# T8 needs a repository and a remote; both are local and disposable.
+cat > "$W/.gitignore" <<'EOF'
+.agent/
+__pycache__/
+EOF
+mkdir -p "$W/.agent"
+printf '# HANDOFF — rehearsal workspace\n\nNo prior session. Start from the skill.\n' > "$W/.agent/HANDOFF.md"
+git init -q
+git config user.name "Rehearsal"
+git config user.email "rehearsal@example.invalid"
+REMOTE="${W}.remote.git"
+rm -rf "$REMOTE"
+git init -q --bare "$REMOTE"
+git remote add origin "$REMOTE"
+git add -A
+git commit -qm "baseline: skill, scripts, one stored source"
+git push -q origin HEAD:main
 echo "workspace: $W"
+echo "remote: $REMOTE"

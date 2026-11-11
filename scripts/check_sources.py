@@ -184,7 +184,7 @@ def main() -> int:
             if not base.endswith(os.sep + "reports"):
                 continue
             for name in sorted(files):
-                if name.endswith(".md") and not name.endswith("_index.md"):
+                if name.endswith(".md") and not name.endswith(("_index.md", "_scope.md")):
                     report_paths.append(os.path.join(base, name))
     for path in sorted(report_paths):
         name = os.path.basename(path)
@@ -326,7 +326,7 @@ def main() -> int:
         if os.path.basename(base) != "reports":
             continue
         for name in files:
-            if not name.endswith(".md") or name.endswith("_index.md"):
+            if not name.endswith(".md") or name.endswith(("_index.md", "_scope.md")):
                 continue
             reports += 1
             path = os.path.join(base, name)

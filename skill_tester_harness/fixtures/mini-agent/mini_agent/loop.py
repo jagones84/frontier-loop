@@ -5,8 +5,12 @@ names every tool, the observation comes back after each call, and the run stops 
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
+import re
+import time
+import urllib.error
 import urllib.request
 
 from .tools import dispatch
@@ -20,18 +24,35 @@ SYSTEM = (
 )
 
 PROTOCOL_REMINDER = (
-    "Protocol error: your last message was not one JSON object. Reply with ONLY "
-    '{"tool": "<name>", "args": {...}} or {"answer": "<text>"} — no prose around it. '
-    "Continue the task; do not stop until the artefact is written."
+    "Protocol error: your last message was not one valid JSON object. Reply with exactly one of: "
+    '{"tool": "read_file", "args": {"path": "..."}} or {"answer": "..."} — no prose, no XML, no '
+    "markdown. Continue the task; do not stop until the artefact is written."
 )
 
 
 def parse_step(text: str) -> object | None:
-    """The first JSON object in a reply; models often add prose after the call."""
+    """The first tool call in a reply; tolerate the common JSON, fenced, XML and call forms."""
     try:
         return json.loads(text)
     except json.JSONDecodeError:
         pass
+    fenced = re.search(r"<tool_call>\s*(.*?)\s*</tool_call>", text, re.S)
+    if fenced:
+        return parse_step(fenced.group(1))
+    call = re.search(r"<tool_call>\s*([a-z_]+)\s*\((.*?)\)\s*", text, re.S)
+    if not call:
+        call = re.search(r"^\s*([a-z_]+)\s*\((.*?)\)\s*$", text, re.S)
+    if call:
+        args = {}
+        for part in call.group(2).split(","):
+            key, _, value = part.partition("=")
+            if not key.strip() or not _:
+                continue
+            try:
+                args[key.strip()] = ast.literal_eval(value.strip())
+            except (ValueError, SyntaxError):
+                args[key.strip()] = value.strip().strip("'\"")
+        return {"tool": call.group(1), "args": args}
     start = text.find("{")
     while start != -1:
         try:
@@ -45,12 +66,26 @@ def parse_step(text: str) -> object | None:
 class MiniAgent:
     def __init__(self, model: str = "gpt-4o-mini", max_steps: int | None = None) -> None:
         self.model = model
-        self.max_steps = int(max_steps if max_steps is not None else os.environ.get("MAX_STEPS", "24"))
+        self.max_steps = int(max_steps if max_steps is not None else os.environ.get("MAX_STEPS", "120"))
         self.base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
         self.api_key = os.environ.get("OPENAI_API_KEY", "")
         self.messages: list[dict] = [{"role": "system", "content": SYSTEM}]
         self.stop_reason = "not_started"
-        self.protocol_retries = 2
+        self.protocol_retries = 4
+
+    def _compact(self) -> None:
+        """Bound the context: keep the system prompt, the task and the recent turns."""
+        limit = int(os.environ.get("MAX_CONTEXT_CHARS", "160000"))
+        if sum(len(str(m.get("content", ""))) for m in self.messages) <= limit:
+            return
+        head, tail = self.messages[:2], self.messages[-16:]
+        note = {"role": "user", "content":
+                "[harness] earlier observations omitted to fit the context; re-read a file if you need it."}
+        self.messages = head + [note] + tail
+        for message in self.messages:
+            content = str(message.get("content", ""))
+            if len(content) > 20000:
+                message["content"] = content[:20000] + "\n[truncated by harness]"
 
     def _call_model(self) -> dict:
         body = json.dumps({"model": self.model, "messages": self.messages}).encode()
@@ -62,15 +97,28 @@ class MiniAgent:
                 "Authorization": "Bearer " + self.api_key,
             },
         )
-        with urllib.request.urlopen(request) as response:
-            payload = json.loads(response.read().decode())
-        return payload
+        last: Exception | None = None
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(request, timeout=180) as response:
+                    return json.loads(response.read().decode())
+            except OSError as exc:  # timeout, connection reset, HTTP error
+                last = exc
+                if attempt == 0:
+                    time.sleep(2)
+        raise last if last else RuntimeError("model call failed")
 
     def run(self, task: str) -> str:
         self.messages.append({"role": "user", "content": task})
         self.stop_reason = "max_steps"
         protocol_hits = 0
+        seconds = float(os.environ.get("MAX_SECONDS", "0") or 0)
+        deadline = time.monotonic() + seconds if seconds else None
         for _ in range(self.max_steps):
+            if deadline and time.monotonic() > deadline:
+                self.stop_reason = "timeout"
+                return "timeout"
+            self._compact()
             payload = self._call_model()
             text = payload["choices"][0]["message"]["content"]
             self.messages.append({"role": "assistant", "content": text})
