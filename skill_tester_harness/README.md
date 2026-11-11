@@ -7,7 +7,7 @@ reads, and it is not a target project.
 
 ```text
 harness/run_live.py        one live rehearsal: a model, the target's MiniAgent, a traced run
-harness/prepare_workspace.sh  build <W> with the skill, its scripts and one stored source
+harness/prepare_workspace.sh  build <W> with the skill, its scripts, stored sources and an optional target
 harness/verify_target.py   prove the fixture is byte-identical after a run
 harness/probe_mock.py      the cheap mocked probe: every result is `inferred`, never `observed`
 fixtures/mini-agent/       a six-file agent harness used as the target
