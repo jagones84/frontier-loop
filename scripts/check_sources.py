@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the registry half of the quality gates (storage §1.6–§1.7).
+"""Enforce registry, paper-package and report contracts (storage §1.5–§1.7).
 
 Checks, in this order:
 
@@ -12,7 +12,9 @@ Checks, in this order:
    marks that skill machine-local: it is then a symlink to the checkout that owns it, so on a
    fresh clone the script is legitimately absent (counted, not failed). A misspelled skill name
    still fails.
-5. Every report under `data/**/reports/` carries the six front-matter fields, its date matches its
+5. A paper has a full PDF/Docling package or a complete, manifested HTML bundle. Pre-contract
+   HTML-only rows are reported as legacy and are not treated as verified full-text packages.
+6. Every report under `data/**/reports/` carries the six front-matter fields, its date matches its
    filename, and its confidence is one of `high | medium | low | partial`.
 
 Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
@@ -20,6 +22,7 @@ Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -52,6 +55,7 @@ ABS_PATH = re.compile(r"(?:/home/|/Users/|[A-Z]:\\)\S+")
 CONTRACT_FROM = "2026-11-11"
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
+PAPER_HTML_CONTRACT_FROM = "2026-11-13"
 
 
 def registry_rows() -> dict[str, dict[str, str]]:
@@ -122,6 +126,110 @@ def machine_local_recipe(target: str, unowned: set[str]) -> bool:
     """
     parts = target.split("/")
     return len(parts) >= 2 and parts[0] == "SKILLS" and parts[1] in unowned
+
+
+def paper_package_problem(root: str, key: str, row: dict[str, str]) -> tuple[str, bool]:
+    """Check a paper's full reading package; return (problem, legacy_html_unverified)."""
+    if row.get("type") != "paper":
+        return "", False
+
+    paths = expand_local_cells(row.get("local copy", ""))
+    pdfs = [p for p in paths if p.lower().endswith(".pdf")]
+    htmls = [p for p in paths if p.lower().endswith((".html", ".htm"))]
+    if len(pdfs) > 1 or len(htmls) > 1 or (pdfs and htmls):
+        return "paper local copy must identify one PDF package or one HTML package", False
+
+    if pdfs:
+        pdf = os.path.join(root, pdfs[0])
+        if not os.path.isfile(pdf):
+            return "", False
+        with open(pdf, "rb") as fh:
+            if fh.read(5) != b"%PDF-":
+                return f"paper source is not a valid PDF: {pdfs[0]}", False
+        stem = os.path.splitext(pdf)[0]
+        text_path = stem + ".txt"
+        if not os.path.isfile(text_path) or os.path.getsize(text_path) == 0:
+            return f"paper PDF lacks non-empty text companion: {os.path.relpath(text_path, root)}", False
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from backfill_docling import problem as docling_problem  # noqa: E402
+
+        reason = docling_problem(os.path.dirname(pdf), pdf)
+        if reason:
+            return f"paper PDF package incomplete: {reason}", False
+        return "", False
+
+    if not htmls:
+        return "paper requires a PDF package or a complete full-text HTML package", False
+
+    # Pre-contract HTML records are surfaced for audit without retroactively blocking this gate.
+    key_date = key[2:12] if KEY_RE.fullmatch(key) else ""
+    if key_date < PAPER_HTML_CONTRACT_FROM:
+        return "", True
+
+    html_rel = htmls[0]
+    html_path = os.path.join(root, html_rel)
+    folder = os.path.dirname(html_path)
+    stem = os.path.splitext(os.path.basename(html_rel))[0]
+    text_rel = os.path.join(os.path.dirname(html_rel), stem + ".txt")
+    manifest_rel = os.path.join(os.path.dirname(html_rel), "paper-html.json")
+    manifest_path = os.path.join(root, manifest_rel)
+    required_paths = {html_rel, text_rel, manifest_rel}
+    if not required_paths.issubset(set(paths)):
+        return "paper HTML local copy must list its HTML, text companion and paper-html.json", False
+    if not os.path.isfile(text_rel if os.path.isabs(text_rel) else os.path.join(root, text_rel)):
+        return f"paper HTML lacks text companion: {text_rel}", False
+    if os.path.getsize(os.path.join(root, text_rel)) == 0:
+        return f"paper HTML has empty text companion: {text_rel}", False
+    if not os.path.isfile(manifest_path):
+        return f"paper HTML is not a complete bundle: missing {manifest_rel}", False
+    try:
+        with open(manifest_path, encoding="utf-8") as fh:
+            manifest = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return f"paper HTML manifest is unreadable: {exc}", False
+
+    if manifest.get("format") != "paper-html/1":
+        return "paper HTML manifest must use format paper-html/1", False
+    if manifest.get("canonical_url") != row.get("canonical url"):
+        return "paper HTML manifest canonical_url does not match SOURCES.md", False
+    if manifest.get("full_text_html") != os.path.basename(html_rel):
+        return "paper HTML manifest does not identify the registered full-text HTML", False
+    if manifest.get("text_copy") != os.path.basename(text_rel):
+        return "paper HTML manifest does not identify the text companion", False
+
+    coverage = manifest.get("coverage")
+    if not isinstance(coverage, dict) or coverage.get("full_text") != "complete":
+        return "paper HTML manifest must attest coverage.full_text=complete", False
+    for kind in ("figures", "tables"):
+        if coverage.get(kind) not in {"complete", "none"}:
+            return f"paper HTML manifest must attest coverage.{kind}=complete|none", False
+
+    assets = manifest.get("assets")
+    if not isinstance(assets, list):
+        return "paper HTML manifest assets must be a list", False
+    seen = {"figure": 0, "table": 0}
+    for asset in assets:
+        if not isinstance(asset, dict):
+            return "paper HTML manifest contains a malformed asset", False
+        kind = asset.get("kind")
+        locator, url, asset_rel = asset.get("locator"), asset.get("url"), asset.get("path")
+        if kind not in seen or not all(isinstance(v, str) and v.strip()
+                                       for v in (locator, url, asset_rel)):
+            return "paper HTML assets require kind, locator, source URL and local path", False
+        asset_path = os.path.realpath(os.path.join(folder, asset_rel))
+        if os.path.commonpath([os.path.realpath(folder), asset_path]) != os.path.realpath(folder):
+            return f"paper HTML asset path escapes its source folder: {asset_rel}", False
+        if not url.startswith(("http://", "https://")):
+            return f"paper HTML asset has an invalid source URL: {url}", False
+        if not os.path.isfile(asset_path) or os.path.getsize(asset_path) == 0:
+            return f"paper HTML asset is missing or empty: {asset_rel}", False
+        seen[kind] += 1
+
+    for kind, count in seen.items():
+        state = coverage[f"{kind}s"]
+        if (state == "none" and count) or (state == "complete" and not count):
+            return f"paper HTML {kind} inventory disagrees with coverage.{kind}s={state}", False
+    return "", False
 
 
 def main() -> int:
@@ -260,6 +368,7 @@ def main() -> int:
     checked_paths = 0
     absent_payload = 0
     absent_recipes = 0
+    legacy_paper_html: list[str] = []
     # The manifest exists only where bytes were fetched: on a clone without payload, a missing
     # source path is counted; on a populated archive, it is a missing local copy and fails.
     payload_expected = os.path.isfile(os.path.join(ROOT, "data/MANIFEST.tsv"))
@@ -302,6 +411,13 @@ def main() -> int:
                 continue
             problems.append(f"{key}: local copy missing: {rel}")
 
+        if payload_expected:
+            package_problem, legacy_html = paper_package_problem(ROOT, key, row)
+            if package_problem:
+                problems.append(f"{key}: {package_problem}")
+            if legacy_html:
+                legacy_paper_html.append(key)
+
         # A paper is dated. Without `published:` in the structural copy the freshness window cannot
         # be applied (storage §1.2 and §1.7), so a registered PDF without it is an incomplete row.
         # On a fresh clone the payload is absent and counted, never failed.
@@ -337,7 +453,10 @@ def main() -> int:
             for key in sorted(keys - rows.keys()):
                 problems.append(f"{rel}: cites unknown key {key}")
 
-    print(f"registry_rows={len(rows)} local_paths_checked={checked_paths}")
+    print(f"registry_rows={len(rows)} local_paths_checked={checked_paths} "
+          f"legacy_paper_html_unverified={len(legacy_paper_html)}")
+    for key in legacy_paper_html:
+        print(f"LEGACY_UNVERIFIED {key}: HTML-only paper predates the full-text bundle contract")
     print(f"reports_scanned={reports} contract_checked={reports_checked} tldr_bullets={tldr_bullets} "
           f"key_citations={cited} payload_paths_absent={absent_payload} recipe_paths_absent={absent_recipes}")
 

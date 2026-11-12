@@ -68,6 +68,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `fetch_sources.sh` | acquire a batch — the only way bytes enter the archive |
 | `discover_arxiv.py` | mark a candidate `NEW` or `PRESENT` against the batches |
 | `pdf_to_md.py`, `backfill_docling.py` | produce the `archive-markdown/1` copy of a PDF |
+| `test_check_sources.py` | regression-test complete paper packages and fresh-clone behavior |
 | `md_format.py` | normalise and check those structural copies |
 | `render_indices.py` | write `url.txt`, the leaf views and a run index |
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |

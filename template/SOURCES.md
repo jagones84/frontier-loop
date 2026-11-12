@@ -21,7 +21,7 @@ key           S-2026-01-15-001
 type          paper
 source        <exact title of the work>
 canonical url https://arxiv.org/abs/<id>
-local copy    `<path>/<stem>.pdf` + `<path>/<stem>.txt`
+local copy    `<path>/<stem>.pdf` + `<path>/<stem>.txt` + `<path>/<stem>.md` + `<path>/index.json` + every figure/table asset listed by the index
 acquired via  scripts/batches/2026-01-15_<topic>.txt
 used by       stored 2026-01-15
 status        verified

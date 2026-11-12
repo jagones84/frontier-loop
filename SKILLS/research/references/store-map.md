@@ -44,7 +44,7 @@ python3 scripts/render_sources.py
 # 5. the seven gates — all must print PASS, run on the host that sees the symlinks
 bash scripts/check_skills.sh                 # skills well formed, one copy, rule->skill links resolve
 python3 scripts/check_links.py               # markdown links and symlinks resolve
-python3 scripts/check_sources.py             # registry, local copies, cited keys, report contract (example too)
+python3 scripts/test_check_sources.py && python3 scripts/check_sources.py # G3 regression + registry and paper-package completeness
 python3 scripts/render_sources.py --check    # the byte ledger inside SOURCES.md is current
 python3 scripts/render_indices.py --check    # leaf views, url.txt and run indexes are current
 python3 scripts/render_manifest.py --check   # MANIFEST.tsv is a render of the folders
@@ -53,7 +53,9 @@ python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
 ```
 
-`python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate.
+`python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate. G3 also prints
+`LEGACY_UNVERIFIED` for pre-contract HTML-only paper rows; these are not full-paper evidence and must
+be audited before their findings are reused.
 
 **What "done" looks like:** the report exists and every `sources:` key resolves; the class baseline
 exists with a stored source per row; TL;DR bullets carry a key or a locator (gate 3, reports dated

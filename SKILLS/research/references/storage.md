@@ -29,6 +29,10 @@ bytes are duplicated anywhere.
 
 **Web sources.** Snapshot the official page (HTML is fine), record URL and retrieval date; a search-engine snippet is a lead, never a source.
 
+**Paper sources.** Classify the work, not the URL response: a journal or preprint article is `paper`
+even when its canonical page is HTML. Prefer the publisher's PDF download whenever it is available.
+A landing-page snapshot alone is never a stored paper.
+
 **Video sources.** A video is a source folder like any other: `<stem>.txt` is the transcript,
 `<stem>.md` its `archive-transcript/1` copy, `index.json` the metadata, `url.txt` the watch URL.
 Packed by `yt_archive.py` from the `yt-whisper-skill` checkout (§1.8); never a second tree outside `data/`.
@@ -110,20 +114,68 @@ A request to store an article means the **full preservation set**, never a bare 
 DGX, in this order:
 
 1. **Dedupe first** (§1.7). Anything already present is `reuse`/`refresh`; a second copy is a defect.
-2. **Batch line.** Append `<id> <slug> <leaf>` (`web <slug> <url> <leaf>`) to
+2. **Classify and choose the package.** For a paper, inspect the publisher page for its PDF download.
+   If present, put that direct PDF URL in a `web <slug> <url> <leaf>` batch line: the fetcher checks
+   the response signature and stores a PDF plus `.txt`, even though the recipe is named `web`.
+   Keep the article landing page or DOI as the registry's `canonical url`. Use HTML only when the
+   complete article text, every figure and every table can be archived locally.
+3. **Batch line.** Append `<id> <slug> <leaf>` (`web <slug> <url> <leaf>`) to
    `<R>/scripts/batches/<YYYY-MM-DD>_<topic>.txt`, **LF-terminated**. The slug never repeats the
    arXiv id: the stem is built as `<slug>_<id>`, so `2611.08478 scientist_world_2611.08478 <leaf>`
    creates a doubled folder.
-3. **Acquire.** `bash <R>/scripts/fetch_sources.sh --batch <R>/scripts/batches/<file>.txt` — checks
+4. **Acquire.** `bash <R>/scripts/fetch_sources.sh --batch <R>/scripts/batches/<file>.txt` — checks
    the `%PDF-` signature, writes the `.txt` companion, `url.txt` and the `MANIFEST.tsv` row,
    idempotent, skips valid files. **It is the only entry point; never download by hand.**
-4. **Structural copy** (§1.2) — whole document by default, with `published` (the source's own date) in
+5. **Structural copy** (§1.2) — whole document by default, with `published` (the source's own date) in
    the front matter, or `unknown` and the reason. `python3 <R>/scripts/backfill_docling.py --status`
-   lists every folder whose copy is not adequate; a folder without `index.json` is one of them.
-5. **Register** (§1.6) — the `S-YYYY-MM-DD-NNN` row in `SOURCES.md`.
-6. **Re-render.** `python3 <R>/scripts/render_indices.py && python3 <R>/scripts/render_sources.py`.
+   must show the PDF's full `archive-markdown/1` copy, matching `index.json`, and every listed
+   figure/table asset present. A page-limited copy is not complete.
+6. **Register** (§1.6) — the `S-YYYY-MM-DD-NNN` row in `SOURCES.md`, with every package component.
+7. **Re-render.** `python3 <R>/scripts/render_indices.py && python3 <R>/scripts/render_sources.py`.
    The leaf's `_INDEX.tsv` and `_SOURCES.md` must show the new key with an empty `cited by`.
-7. **Gates, commit, push** (§9). A stored source that is not pushed is not stored.
+8. **Gates, commit, push** (§9). A stored source that is not pushed is not stored.
+
+#### Complete HTML paper package
+
+HTML is an acceptable fallback only when the publisher has no usable PDF and the complete article can
+be preserved. Keep the full article as `<stem>.html`, its readable text as `<stem>.txt`, and every
+figure/table asset in the same source folder. Add `paper-html.json` and list all four paths in the
+registry's `local copy` cell:
+
+```json
+{
+  "format": "paper-html/1",
+  "canonical_url": "https://publisher.example/article",
+  "full_text_html": "<stem>.html",
+  "text_copy": "<stem>.txt",
+  "coverage": {
+    "full_text": "complete",
+    "figures": "complete",
+    "tables": "complete"
+  },
+  "assets": [
+    {
+      "kind": "figure",
+      "locator": "Figure 1",
+      "url": "https://publisher.example/figure-1.png",
+      "path": "assets/figure-1.png"
+    },
+    {
+      "kind": "table",
+      "locator": "Table 1",
+      "url": "https://publisher.example/table-1",
+      "path": "assets/table-1.html"
+    }
+  ]
+}
+```
+
+For an article with no figures or no tables, use `none` for that coverage value and an empty asset
+list for that kind. Before registering, compare the manifest against the article's figure/table
+list; the gate checks declared files and coverage fields, while this comparison verifies that the
+manifest itself is complete. If neither a full PDF package nor a complete HTML package is obtainable,
+record the failed acquisition in the retrieval log and do not register the paper as `verified` or use
+it for paper-level claims.
 
 **Repairing an older archive.** `python3 <R>/scripts/backfill_docling.py --status` lists every
 folder whose structural copy is missing or inadequate; without `--status` it repairs them, and a

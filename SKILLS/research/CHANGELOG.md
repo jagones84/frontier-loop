@@ -1,9 +1,16 @@
 # Research skill — changelog
 
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
-keeps its history separately. A change that touches one reference file is still one entry, and it names
-the file.
+keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-13 (v65).** The operator asked why a journal article fetched as a web page passed as a
+  complete paper. `storage.md` now classifies by the work, prefers the publisher PDF download, and
+  allows HTML only as a full-text bundle with a coverage manifest and local figure/table assets.
+  `question-track.md` makes this a G3 acceptance rule. `check_sources.py` verifies PDF structure
+  through `backfill_docling.py`, or checks the HTML manifest and its files; pre-contract HTML-only
+  rows print `LEGACY_UNVERIFIED`. `test_check_sources.py` covers HTML-only rejection, complete HTML,
+  missing assets, the legacy notice and fresh clones. `store-map.md`, `README.md` and the source
+  template are aligned.
 - **2026-11-13 (v64).** Operator: an accepted proposal is applied from its **sources**, not from its
   text. New `references/implementation.md` (§5A, opened at A5 before the first edit): the Markdown page
   and its HTML are the map; the territory is the paper and its table, the `file:line`, the test, the
