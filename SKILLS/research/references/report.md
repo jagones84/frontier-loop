@@ -124,7 +124,6 @@ is judged against its own question, not the seed that found it.
 
 ### 6.3 Synthesizing the corpus
 
-A multi-source report names the themes the corpus holds, where it converges, where it disagrees —
-including a protocol difference rather than a result — and the gap it leaves open; a set too small
-or too heterogeneous says so, and sources listed one after another are a failed T6 even when every
-key resolves. These axes live in Findings and Open questions and add no heading.
+A multi-source report names the themes the corpus holds, where it converges, where it disagrees
+(including a protocol difference) and the gap it leaves open; a set too small or too heterogeneous
+says so; listing sources one after another is a failed T6. These axes add no heading.

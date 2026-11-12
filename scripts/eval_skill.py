@@ -444,7 +444,8 @@ def main() -> int:
     check("battery_counts", q == 75 and len(must_ids) == 16, f"{q} questions, {len(must_ids)} [MUST]")
 
     # 9b. the A4 page checker: a complete page passes, a page missing one [MUST] fails
-    page = ("Topic: t\nAnchor: a\nTarget: t\nPlan: p\noperator: pending\n\n### X-1 · a row\n"
+    page = ("Topic: t\nDate: 2026-11-13 14:05\nAnchor: a\nTarget: t\nPlan: p\noperator: pending\n\n"
+            "### X-1 · a row\n"
             + "".join(f"- **{f}**: x\n" for f in (
                 "status", "subject", "impact map", "what / why", "proof", "evidence level",
                 "success metric + protocol", "entropy ledger", "size / risk", "depends / blocks",
@@ -452,17 +453,18 @@ def main() -> int:
             + "\n#### X-1 — the sixteen [MUST] questions\n"
             + "".join(f"- Q{i} x\n" for i in must_ids))
     with tempfile.TemporaryDirectory() as d:
-        good, bad = Path(d) / "good.md", Path(d) / "bad.md"
+        good, bad, nodate = Path(d) / "good.md", Path(d) / "bad.md", Path(d) / "nodate.md"
         good.write_text(page, encoding="utf-8")
         bad.write_text(page.replace(f"- Q{must_ids[-1]} x\n", ""), encoding="utf-8")
+        nodate.write_text(page.replace("Date: 2026-11-13 14:05\n", ""), encoding="utf-8")
         def clean(p: Path) -> bool:
             return subprocess.run(
                 [sys.executable, str(ROOT / "scripts/check_proposal.py"), str(p)],
                 capture_output=True).returncode == 0
-        good_ok, bad_ok = clean(good), clean(bad)
-    check("proposal_must", good_ok and not bad_ok,
+        good_ok, bad_ok, nodate_ok = clean(good), clean(bad), clean(nodate)
+    check("proposal_must", good_ok and not bad_ok and not nodate_ok,
           f"{len(must_ids)} ids; complete {'PASS' if good_ok else 'FAIL'}, "
-          f"one missing {'PASS' if bad_ok else 'FAIL'}")
+          f"one missing {'PASS' if bad_ok else 'FAIL'}, no date {'PASS' if nodate_ok else 'FAIL'}")
 
     # 10. verifier sections V.1..V.6
     ver = read(REFS / "verifier.md")

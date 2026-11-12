@@ -3,9 +3,9 @@
 
 Usage: python3 scripts/check_proposal.py <page.md>
 
-Exit 0 when the page has a decision line, every row has the twelve fields, and every row
-answers exactly the battery's sixteen `[MUST]` questions. The checker reads the battery, so the
-expected ids have one home. It applies to an A4 page in any target; this repository's own
+Exit 0 when the page has an `operator:` line, a `date: YYYY-MM-DD HH:MM` header, every row has the
+twelve fields, and every row answers exactly the battery's sixteen `[MUST]` questions. The checker
+reads the battery, so the expected ids have one home. It applies to an A4 page in any target; this repository's own
 self-proposal pages are checked by `proposal_rows` in `eval_skill.py`.
 """
 from __future__ import annotations
@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parent
 while ROOT != ROOT.parent and not (ROOT / "SKILLS/research/SKILL.md").exists():
     ROOT = ROOT.parent
 BATTERY = ROOT / "SKILLS/research/references/battery.md"
+
+DATE = re.compile(r"(?mi)^date:\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}\b")
 
 FIELDS = [
     ("status", r"status"),
@@ -60,6 +62,8 @@ def check(path: Path) -> list[str]:
     errors: list[str] = []
     if not re.search(r"(?m)^operator:\s*\S", "\n".join(text.splitlines()[:20])):
         errors.append("header has no `operator:` line")
+    if not DATE.search("\n".join(text.splitlines()[:20])):
+        errors.append("header has no `date: YYYY-MM-DD HH:MM` line")
 
     want = set(must_ids())
     if len(want) != 16:

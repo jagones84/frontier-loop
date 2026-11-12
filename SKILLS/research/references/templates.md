@@ -8,6 +8,7 @@ Filled examples of every generated archive file — report, run index, `_SOURCES
 
 ```markdown
 Topic: <the question this page answers>
+Date: <YYYY-MM-DD HH:MM, 24 h, the writer's clock; a round keeps its own>
 Anchor: <path to the brief>
 Target: <root>
 Plan: <path to the plan that executes the accepted rows>
@@ -45,5 +46,5 @@ Consequences: <expected return, entropy added/removed, risks>
 Evidence: <source keys, local locators, R-levels>
 Rollback: <named revert / flag / checkpoint>
 Traceability: <row ids>
-Date / commit: <filled at execution>
+Date / commit: <YYYY-MM-DD HH:MM and the commit at execution>
 ```

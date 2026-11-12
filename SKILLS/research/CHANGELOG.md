@@ -4,6 +4,12 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-13 (v63).** Operator: a proposal must carry its date **and time**. The page header gains
+  `Date: <YYYY-MM-DD HH:MM>` (24 h, the writer's clock; a round keeps its own stamp, so two rounds in
+  one day are ordered), `templates.md` and the self-proposal page spec carry it, and
+  `check_proposal.py` fails a header without it. The decision record's `Date / commit` stays the
+  execution time — a different fact from the proposal's creation. Existing pages keep their day-only
+  date; no time is invented for them.
 - **2026-11-13 (v62).** Three concepts taken from two skills installed outside this repository
   (`systematic-literature-review`, `academic-paper-review`) and harmonised; neither becomes a
   dependency, and the table of callable procedures is unchanged. `report.md` gains §6.2 — appraise a

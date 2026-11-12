@@ -21,7 +21,8 @@ that version.
 
 1. A proposal is located change, not a paper summary.
 2. One page per topic; a second pass appends a round (new rows, a new ranking, a reconciliation, its
-   own decision block and plan path); later evidence that moves the order is a round, not a note beside it.
+   own date-with-time stamp, decision block and plan path); later evidence that moves the order is a
+   round, not a note beside it.
 3. The archive owns the method; the target owns the store and the implementation.
 4. Novelty is not value: a boring fix that removes a measured cost outranks a new question with no
    measurement.
@@ -91,9 +92,9 @@ Full mode adds the phase order, the remaining questions and the appendices:
 | 7 | persist | decision record, traceability, handoff, plan file |
 
 The battery owns its counts and groups (§7A). Every `[MUST]` is answered in one line for **every**
-row, standard or full; the others only in full mode. Written, not implied: the row's `Q<n>` lines
-are compared to the battery by `check_proposal.py`. A row that cannot answer one is **parked with the
-question named** — never sent as "probably fine".
+row, standard or full; the others only in full mode. Written, not implied: the row's `Q<n>` lines are
+compared to the battery by `check_proposal.py`; a row that cannot answer one is **parked with the
+question named**, never sent as "probably fine".
 
 ### 4.7 Decision block and checks
 
@@ -102,14 +103,13 @@ operator: <row ids>        # decided: these ids, this round
 operator: pending          # decision not taken; A5 may not start
 ```
 
-`parked` (a row waiting on a prerequisite) and `operator: pending` (a decision recorded as not taken)
-are two different facts.
+`parked` (waiting on a prerequisite) and `operator: pending` (a decision not taken) are two facts.
 
 | id | the page passes when |
 | --- | --- |
 | P1 | every row has a status, a subject in its class's grammar and an impact map |
 | P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and exactly the 16 `[MUST]` ids (`scripts/check_proposal.py`) |
 | P3 | the ranking scores all six axes, prerequisites first |
-| P4 | the page or round names its plan file and its own decision block |
+| P4 | the page or round names its plan file, its `date: YYYY-MM-DD HH:MM`, and its own decision block |
 | P5 | no source key is repeated from an earlier round; every `S-…` key a row cites is used |
 | P6 | one page per topic: a round was appended, not a second page opened |

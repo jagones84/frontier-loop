@@ -119,9 +119,9 @@ An iteration that changes the procedure is a proposal with one reader: whoever r
 before the change and keep it after it lands:
 
 - **Generation.** One page per iteration at `<R>/.agent/tester_harness/proposals/<date>_<i>.md`
-  (local): a decision line, then one row per candidate change with `id`, `status` (`accepted`,
-  `rejected`, `parked`), `title`, `subject`, `impact`, `proof`, `metric` with its protocol, `entropy`,
-  `rollback` and `falsifier`. Every falsifier is written before the change; a rejected row stays.
+  (local): a decision line stamped `date: YYYY-MM-DD HH:MM`, then one row per candidate with `id`,
+  `status` (`accepted`, `rejected`, `parked`), `title`, `subject`, `impact`, `proof`, `metric` with
+  its protocol, `entropy`, `rollback`, `falsifier`; a falsifier precedes the change, a rejected row stays.
 - **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
   beside it — self-contained, no assets — and `--check` fails when the HTML is not a render. The pages
   stay local; `CHANGELOG.md` ships the why, and the closure remains the record.
