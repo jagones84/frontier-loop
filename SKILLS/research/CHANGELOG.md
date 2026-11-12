@@ -4,6 +4,20 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-13 (v62).** Three concepts taken from two skills installed outside this repository
+  (`systematic-literature-review`, `academic-paper-review`) and harmonised; neither becomes a
+  dependency, and the table of callable procedures is unchanged. `report.md` gains §6.2 — appraise a
+  paper source: its research question, method, finding and stated limitation, a claim rated
+  `strong | moderate | weak` at its locator, criteria by paper type, and a `weak` claim carrying no
+  load-bearing conclusion or `frontier` tier — and §6.3 — a multi-source report synthesises themes,
+  convergence, disagreement and the open gap, never an annotated bibliography, inside the existing
+  Findings/Open-questions headings. `artifact-cycle.md` §3.2 makes a `frontier` row rest on a `strong`
+  claim per §6.2; `traps.md` gains two rows. Rejected, with reasons: query-phrasing rules (A2 already
+  fixes terms from the mechanism, snowballs one hop and stops on saturation), the 1–5 methodology
+  rubric (the `A|B|C|D` fidelity grades and the battery already grade the evidence), the contribution
+  ladder (B0's `standard | frontier` is the same axis), and APA/IEEE/BibTeX (the `S-…` key is the
+  citation). Procedure lines 1399 → 1418; the ceiling is raised to 1418, with the reason in the
+  local gate log.
 - **2026-11-11 (v61).** I44: the full artifact door ran end-to-end in an external workspace — A0
   anchor with eight sections, B0 seven-row class baseline, A1 seven seeds with an operator decision,
   A2 retrieval, A3 anchored report, A4 page accepted by `check_proposal.py`, all seven gates PASS,

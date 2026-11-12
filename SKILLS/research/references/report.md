@@ -113,3 +113,18 @@ resolves it from the archive root or the folder that holds it.
 | practitioner signal | `reddit-reading`, forums | treating it as evidence of capability |
 | a spoken source | `yt-whisper-skill` → transcript, then the paper it describes | quoting it as peer-reviewed |
 | specs, vendor behaviour | official docs / spec version URL, snapshotted | a Stack Overflow answer |
+
+### 6.2 Appraising a paper source
+
+For each paper a conclusion rests on, record its research question, method, finding and stated
+limitation, and rate its claim `strong | moderate | weak` at the locator, by criteria its type sets:
+empirical → design and statistics; theoretical → proof; survey → coverage; systems → deployment. A
+`weak` claim carries no load-bearing conclusion or `frontier` tier, whatever the venue, and a paper
+is judged against its own question, not the seed that found it.
+
+### 6.3 Synthesizing the corpus
+
+A multi-source report names the themes the corpus holds, where it converges, where it disagrees —
+including a protocol difference rather than a result — and the gap it leaves open; a set too small
+or too heterogeneous says so, and sources listed one after another are a failed T6 even when every
+key resolves. These axes live in Findings and Open questions and add no heading.

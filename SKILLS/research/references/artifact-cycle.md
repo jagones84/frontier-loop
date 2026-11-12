@@ -65,7 +65,8 @@ state of the art. So one bounded, outward pass, after A0 and before the portfoli
    `standard` (what a competent artifact of this class does today) or `frontier` (what current research
    shows is possible). `frontier` needs a source inside the freshness window of §1.7 **and newer than
    the object's version**; `standard` may rest on a stable spec. Every row names a stored source; a row
-   without one is not in the model.
+   without one is not in the model. A `frontier` row also rests on a `strong` claim, appraised under
+   §6.2: a paper-only claim rated `weak` does not set a frontier, however recent.
 3. **Bound it.** Three to eight rows, one per capability family, deduped against the registry before
    anything is fetched, with the freshness window it applied written in the file header. Every family a
    named competitor advertises is either a row or a recorded skip with its reason — the table may not

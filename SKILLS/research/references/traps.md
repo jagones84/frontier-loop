@@ -11,6 +11,8 @@
 | the target's rules differ from the archive's | two contracts, one seam | the target wins for A4/A5; the archive wins for A0–A3; record the seam |
 | a source cannot be reached | paywall / 404 | record it in Gaps, exclude the claim, never substitute silently |
 | two sources disagree | different protocols or revisions | report both and name the difference (§6.1) |
+| a paper does not close the gap | it answers a different question | judge it against its own research question (§6.2); a different problem is not a refutation |
+| the report lists sources instead of synthesizing | no cross-paper pass | themes, convergence, disagreement, gap (§6.3) |
 | a sub-agent returns a claim with no URL | unverified memory | drop it or verify it yourself |
 | the run is cut short | time or quota | deliver the report as `partial` with the missing axes named |
 | a batch line was saved from Windows | CRLF in the leaf token | `fetch_sources.sh` strips it and warns; fix with `sed -i 's/\r$//'` |
