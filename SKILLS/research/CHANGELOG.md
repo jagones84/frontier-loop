@@ -4,6 +4,13 @@ One entry per change to the procedure, newest first. The version is the skill's 
 keeps its history separately. A change that touches one reference file is still one entry, and it names
 the file.
 
+- **2026-11-13 (v64).** Operator: an accepted proposal is applied from its **sources**, not from its
+  text. New `references/implementation.md` (§5A, opened at A5 before the first edit): the Markdown page
+  and its HTML are the map; the territory is the paper and its table, the `file:line`, the test, the
+  config key. Re-locate the subject in the live tree, run the named command, and let the live code win
+  a disagreement — the row is corrected first, as a round when the decision moves. A single doubtful
+  point is researched alone under A2's rules, never guessed and never widening the round. `SKILL.md`
+  §3 lists §5A and the A5 run-sheet row opens it; the local rule states the same in §3.8.
 - **2026-11-13 (v63).** Operator: a proposal must carry its date **and time**. The page header gains
   `Date: <YYYY-MM-DD HH:MM>` (24 h, the writer's clock; a round keeps its own stamp, so two rounds in
   one day are ordered), `templates.md` and the self-proposal page spec carry it, and

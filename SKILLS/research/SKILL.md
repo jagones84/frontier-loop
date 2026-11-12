@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 63
+version: 64
 ---
 
 # Research — one procedure, two tracks
@@ -139,7 +139,7 @@ cannot name the artifact, the stage did not happen.
 | 5 | A3: the anchored report | the dated report | novelty ledger, class delta, the killed seeds, the cycle position |
 | 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
 | 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
-| 8 | A5: implement in the target | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
+| 8 | A5: implement in the target (§5A first) | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
 | 9 | A6: close the loop | the closure note; when the artifact is this procedure, the scorecard before and after (§11) | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
 
 **Who edits the target.** A4 ends with a decision. A5 is executed under the target's own rules, by
@@ -157,6 +157,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
+| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
 | §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the battery; its counts live there |

@@ -1,0 +1,23 @@
+# Applying a proposal — the map and the territory
+
+**A proposal is the map, not the territory.** The Markdown page is canonical and the HTML is its
+render; both record what was true when the page was written. Applying a row means opening the
+**complete sources behind it** — the paper and its table, the `file:line`, the test, the config key —
+never the proposal text alone: a row that was true when written can be false by the time it runs.
+
+Before the first edit, per accepted row:
+
+1. Open the row's `proof` and the source it names; read the figure, table or line itself, not prose
+   about it, and the complete file rather than an excerpt.
+2. Re-locate the `subject` in the live tree: a moved symbol, a renamed key or a new schema version is
+   a corrected row, not an improvised edit.
+3. Run the command or test the row names and record what it prints now.
+4. Only then edit. If the code, the source and the row disagree, **the live code wins** and the row is
+   corrected first — a round on the page when the decision moves, a note in the plan otherwise.
+5. If one point is still doubtful — the API changed, the paper's table contradicts its text, the key
+   has no documented default — **research that point alone** under A2's rules (primary source, local
+   copy, registry row, locator), then return to the row. Never guess, and never widen the round.
+
+The page is not edited to match what was implemented. The closure cites the row ids, the sources
+re-read and any drift found; a doubt settled by new evidence is a new round when the decision changed,
+a line in the closure when it held.
