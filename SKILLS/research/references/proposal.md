@@ -142,6 +142,21 @@ researched only when the missing evidence could change that decision; otherwise 
 The validator enforces these fields, a locator and horizon, and rejects empty or placeholder cases;
 the operator judges whether the benefit is genuinely material.
 
+**A row that proposes a paper answers the long-term-value assessment.** When the change is adopting a
+paper's method, model, baseline or approach — the `title` names the object that changes, but what is
+being proposed is the paper — its value case is produced by answering this prompt, verbatim:
+
+> Evaluate whether the subject in question provides sustainable, long-term value. Conduct a
+> comprehensive analysis of its long-term viability, scalability, durability, cost-effectiveness,
+> maintenance requirements, adaptability to future changes, and potential return on investment over an
+> extended time horizon. Assess potential risks, benefits, and trade-offs associated with long-term
+> use, and provide a structured assessment of its long-term value proposition.
+
+The answer is structured and locator-backed — viability, scalability, durability, cost-effectiveness,
+maintenance, adaptability, return over the horizon, and the risks, benefits and trade-offs — and it
+fills the `value case` fields above rather than replacing them. Restating the paper's abstract is not
+an answer, and the paper's novelty is still not a value case.
+
 **No proposal is a valid result.** If no candidate has a plausible, material benefit after the
 approved value investigation, do not create an A4 proposal page and do not proceed to A5. Write a
 `NO_PROPOSAL` decision note in the target's research store with the scope, number of candidates

@@ -3,6 +3,14 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-15 (v70).** A proposal that adopts a paper answers a long-term-value assessment.
+  `proposal.md` §4.8 (the material-value gate) gains the operator's prompt (2026-11-15), quoted
+  verbatim: when the change is adopting a paper's method, model, baseline or approach, its value case
+  is produced by answering the long-term-value prompt — viability, scalability, durability,
+  cost-effectiveness, maintenance, adaptability, ROI over an extended horizon, and the risks, benefits
+  and trade-offs. The answer is structured and locator-backed and fills the `value case` fields; a
+  restatement of the abstract is not an answer, and a paper's novelty is still not a value case. No
+  code change (the `[MUST]` battery count is untouched).
 - **2026-11-15 (v69).** A proposal page is a record of its own lifecycle. `proposal.md` gains §4.9
   **Closure**: when a row's work lands the page changes in the same change (a `resolution`,
   `applied: <commit> · <proof>`, and the decision block off `operator: pending`); every actionable row
