@@ -3,6 +3,15 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-15 (v69).** A proposal page is a record of its own lifecycle. `proposal.md` gains §4.9
+  **Closure**: when a row's work lands the page changes in the same change (a `resolution`,
+  `applied: <commit> · <proof>`, and the decision block off `operator: pending`); every actionable row
+  that did **not** land carries its disposition and reason (`not applied — …`, `rejected`,
+  `superseded by`, `parked`); the resolution is **appended, never a rewrite** of the decision text —
+  which reconciles `implementation.md`; and a finished page is **kept and marked obsolete, never
+  deleted**. `implementation-closure.md` points the A6 stage at §4.9. Generalized from the longrun
+  target's own rules ("a proposal page is updated when its work lands" / "when a proposal is
+  obsolete", 2026-11-15), which the operator asked to make general; no code change.
 - **2026-11-14 (v68).** A market question — an IBD "Stock Market Today" video and the stored
   market data behind it — needed a leaf of its own: public-market state and the rules an investor
   applies to it recur and have no home under `Business`. `report.md`'s taxonomy now lists

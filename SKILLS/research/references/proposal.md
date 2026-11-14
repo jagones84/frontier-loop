@@ -149,3 +149,34 @@ screened, evidence/locators, why each failed the value gate, `accepted_rows: 0`,
 condition that would reopen the review. `check_proposal.py` validates this form separately. A blank
 proposal page, an empty list with no evidence, or a row added to satisfy a quota is not a
 `NO_PROPOSAL` decision.
+
+### 4.9 Closure — the page is a record, not a wish list
+
+Operator: *"not leave proposal not updated"* (2026-11-15). A page is the record of a decision; when
+its work lands, the page changes in the **same** change, so a reader can tell what is built from the
+page alone. The archive owns this rule; the target owns the store and the marker's form.
+
+1. **When a row's work lands**, the row gains a **resolution** — `applied: <commit> · <acceptance
+   proof>` — and its `status` leaves `new`; the decision block moves off `operator: pending`. A `new`
+   row or a `pending` block standing against code that exists is a **defect**: audit the page against
+   the target's tree before trusting its block.
+2. **What did not land is recorded, with why.** Every actionable row that was **not** applied carries
+   one disposition: `not applied — <reason>` (out of scope, a prerequisite missing, the value gate
+   failed, …), `rejected — <reason>`, `superseded by <id>`, or `parked — <reopen condition>`. The
+   disposition is never blank; a row whose outcome is genuinely unknown is a doubt to settle, not a
+   blank (§4.2 rule 5).
+3. **Append, never rewrite.** The resolution is an addition. The row's original decision text — title,
+   `subject`, `what / why`, evidence — is not edited to match what was implemented; the drift an
+   implementation finds lives in the closure ([`implementation.md`](implementation.md), §5). The page
+   keeps what was decided; the resolution records what the decision became.
+4. **A finished page is kept and marked obsolete, never deleted.** When the topic closes — its rows
+   shipped, were rejected, the problem was solved another way, or the target was removed — the page is
+   marked in the target's form (an HTML notice naming *what happened instead / when / what to read
+   instead*, a Markdown banner, the index row, `_obsolete` before the extension when the store uses
+   filenames). A reopen condition may point at it: a dead proposal is the record of what was
+   considered and why it closed.
+5. **A status-only correction is a docs-only change** — exempt from the target's restart or build
+   gate; say so instead of pretending otherwise.
+
+The A4 checks P1–P6 validate the page's shape when it is written; this section governs the page from
+A5 on, checked against the target's tree and the backing closure note (§5).

@@ -18,6 +18,7 @@ Before the first edit, per accepted row:
    has no documented default — **research that point alone** under A2's rules (primary source, local
    copy, registry row, locator), then return to the row. Never guess, and never widen the round.
 
-The page is not edited to match what was implemented. The closure cites the row ids, the sources
+The page's decision text is not edited to match what was implemented — the closure **appends** a
+resolution per row (§4.9), it does not rewrite the row. The closure note cites the row ids, the sources
 re-read and any drift found; a doubt settled by new evidence is a new round when the decision changed,
 a line in the closure when it held.

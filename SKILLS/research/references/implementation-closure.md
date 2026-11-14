@@ -20,6 +20,11 @@ them.
 or git history), the one adversarial probe it owes, and the verdict file it writes. A closure whose
 verdict does not satisfy V1–V5 is not closed.
 
+**The proposal page closes with it** (§4.9). In the same change that lands the work, the shipped row
+gains its `resolution`, an unapplied row gains its disposition and reason, the decision block leaves
+`operator: pending`, and a finished page is marked obsolete rather than deleted — so the page, not the
+chat, says what is built.
+
 **A6 — closure note**, in the target's research workspace:
 
 ```markdown
