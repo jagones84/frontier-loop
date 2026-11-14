@@ -3,9 +3,11 @@
 
 A self-proposal is the decision page of one loop iteration. The local state root is `.agent` by
 default and `RESEARCH_STATE` overrides it; the pages live in `<state>/tester_harness/proposals/`.
-The Markdown page is canonical; this script writes `<stem>.html` — no external assets, no script, one
-file the operator can open — and `--check` proves the HTML is a render of the Markdown, never a
-hand-edited second copy.
+The Markdown page is canonical; this script writes `<stem>.html` — dark theme, no external assets, no
+script, one file the operator can open — and `--check` proves the HTML is a render of the Markdown,
+never a hand-edited second copy. A fenced `svg` block is the page's workflow map (skill §4.10): its
+content is passed through verbatim and styled by the dark classes below; any other fenced block is
+shown as escaped code.
 
 Usage:
     python3 scripts/render_proposal.py                 # render every page under proposals/
@@ -29,18 +31,36 @@ PROPOSALS = STATE / "tester_harness/proposals"
 
 FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 STYLE = """
+:root{--bg:#12141a;--bg2:#191c24;--bg3:#20242e;--line:#2c3140;--txt:#e6e8ee;--mut:#9aa3b5;
+--acc:#e0985a;--ok:#5fbf8f;--warn:#e0b45a;--bad:#e06c6c}
+*{box-sizing:border-box}
 body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1100px;margin:2rem auto;
-padding:0 1.2rem;color:#1c1e21;background:#fff}
-h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:#5b6270;font-size:.85rem;margin-bottom:1.4rem}
-h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid #e3e6ec;padding-bottom:.2rem}
-table{border-collapse:collapse;width:100%;font-size:.86rem}
-th,td{border:1px solid #d7dbe3;padding:.42rem .5rem;vertical-align:top;text-align:left}
-th{background:#f4f6fa;font-weight:600}
-tr:nth-child(even) td{background:#fafbfd}
-code{background:#f1f3f7;padding:.05rem .25rem;border-radius:3px;font-size:.85em}
-.status-accepted{color:#0a6b2d;font-weight:600} .status-rejected{color:#9a1b1b;font-weight:600}
-.status-parked{color:#8a5a00;font-weight:600}
-.decision{border-left:4px solid #2b6cb0;background:#f2f7fd;padding:.7rem .9rem;margin:1rem 0}
+padding:0 1.2rem;color:var(--txt);background:var(--bg)}
+h1{font-size:1.5rem;margin:0 0 .2rem} .meta{color:var(--mut);font-size:.85rem;margin-bottom:1.4rem}
+h2{font-size:1.05rem;margin:1.8rem 0 .5rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+a{color:#8fb6ff}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.6rem 0}
+th,td{border:1px solid var(--line);padding:.42rem .5rem;vertical-align:top;text-align:left}
+th{background:var(--bg3);color:var(--mut);font-weight:600}
+tr:nth-child(even) td{background:#161922}
+code{background:var(--bg3);border:1px solid var(--line);border-radius:3px;padding:.05rem .25rem;
+font-size:.85em}
+pre{background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:.6rem .8rem;
+overflow:auto}
+pre code{background:none;border:0;padding:0}
+.status-accepted{color:var(--ok);font-weight:600} .status-rejected{color:var(--bad);font-weight:600}
+.status-parked{color:var(--warn);font-weight:600}
+.decision{border-left:4px solid var(--acc);background:var(--bg2);padding:.7rem .9rem;margin:1rem 0}
+figure{margin:14px 0}
+svg{width:100%;height:auto;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
+figcaption{color:var(--mut);font-size:.78rem;margin-top:.35rem}
+.box{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.box-yes{fill:#173026;stroke:var(--ok);stroke-width:1.2}
+.box-no{fill:#1d1f26;stroke:var(--line);stroke-width:1.2}
+.box-dec{fill:#2a2318;stroke:var(--warn);stroke-width:1.2}
+.lbl{fill:var(--txt);font:12.5px ui-sans-serif,system-ui,sans-serif}
+.sub{fill:var(--mut);font:11.5px ui-sans-serif,system-ui,sans-serif}
+.edge{stroke:#59627a;stroke-width:1.3;fill:none;marker-end:url(#arw)}
 """
 
 
@@ -71,6 +91,10 @@ def render(text: str) -> str:
     body: list[str] = []
     table: list[list[str]] = []
     quote: list[str] = []
+    fence: list[str] = []
+    fence_lang = ""
+    fence_caption = ""
+    in_fence = False
     in_list = False
 
     def flush_table() -> None:
@@ -83,12 +107,41 @@ def render(text: str) -> str:
             body.append(f'<div class="decision">{inline(" ".join(quote))}</div>')
             quote.clear()
 
+    def flush_fence() -> None:
+        """An `svg` block is the workflow map and passes through verbatim; others show as code."""
+        if fence:
+            if fence_lang == "svg":
+                caption = f"<figcaption>{inline(fence_caption)}</figcaption>" if fence_caption else ""
+                body.append("<figure>\n" + "\n".join(fence) + "\n" + caption + "</figure>")
+            else:
+                body.append("<pre><code>" + html.escape("\n".join(fence)) + "</code></pre>")
+        fence.clear()
+
+    def close_list() -> None:
+        nonlocal in_list
+        if in_list:
+            body.append("</ul>")
+            in_list = False
+
     for raw in text.splitlines():
         line = raw.rstrip()
+        if in_fence:
+            if line.startswith("```"):
+                flush_fence()
+                in_fence = False
+            else:
+                fence.append(line)
+            continue
+        if line.startswith("```"):
+            close_list()
+            flush_table()
+            flush_quote()
+            fence_lang, _, fence_caption = line.strip("`").strip().partition(" ")
+            fence_lang, fence_caption = fence_lang.strip(), fence_caption.strip()
+            in_fence = True
+            continue
         if line.startswith("|"):
-            if in_list:
-                body.append("</ul>")
-                in_list = False
+            close_list()
             flush_quote()
             row = cells(line)
             if all(re.fullmatch(r":?-{3,}:?", c) for c in row):
@@ -97,18 +150,14 @@ def render(text: str) -> str:
             continue
         flush_table()
         if line.startswith("> "):
-            if in_list:
-                body.append("</ul>")
-                in_list = False
+            close_list()
             quote.append(line[2:].strip())
             continue
         flush_quote()
         if not line or line.startswith("# "):
             continue
         if line.startswith("## "):
-            if in_list:
-                body.append("</ul>")
-                in_list = False
+            close_list()
             body.append(f"<h2>{inline(line[3:])}</h2>")
         elif line.startswith("- "):
             if not in_list:
@@ -119,8 +168,8 @@ def render(text: str) -> str:
             body.append(f"<p>{inline(line)}</p>")
     flush_table()
     flush_quote()
-    if in_list:
-        body.append("</ul>")
+    flush_fence()
+    close_list()
     return (
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{html.escape(title)}"

@@ -26,6 +26,9 @@ operator: <accepted ids> | operator: pending
 - **size / risk**: | **depends / blocks**: | **rollback**:
 ```
 
+**Workflow map** — §4.10: one per page with an actionable row, an inline-SVG fenced block the render
+passes through and styles dark; §4.10 holds the paste-ready skeleton and its classes.
+
 **No-proposal decision** — when no candidate clears the material-value gate, write this note in the
 target's research store instead of an empty or padded proposal page. `scripts/check_proposal.py`
 validates the note.

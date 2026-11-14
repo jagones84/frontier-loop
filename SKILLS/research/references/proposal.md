@@ -195,3 +195,47 @@ page alone. The archive owns this rule; the target owns the store and the marker
 
 The A4 checks P1–P6 validate the page's shape when it is written; this section governs the page from
 A5 on, checked against the target's tree and the backing closure note (§5).
+
+### 4.10 The workflow map — the page shows the flow, it does not only tell it
+
+Operator: *"do schemas with arrows and box very detailed for the workflow foreseen to have a map of
+the wanted workflow to be implemented"* (2026-11-15). Rows are read one at a time and leave the reader
+to assemble the result; the map assembles it. The prose stays a summary; the diagram is the artefact.
+
+1. **A page with an actionable row carries one workflow map** — a box-and-arrow diagram of the
+   workflow as it will stand **after** the accepted rows land: the stages, the object each stage reads
+   and writes, the decisions, and what travels along every edge. A round that changes nothing draws no
+   flow it does not create, and says so in one line instead (§4.2 rule 5).
+2. **Detailed to the level a builder implements from it.** A box names the object it is — file, config
+   key, endpoint, job, store, table — with its locator; an arrow names what travels (a value, a
+   record, a trigger, a failure) or the condition it branches on; a decision box names the test that
+   selects its branch. A box no row changes is still drawn, dimmed, so the border of the change is
+   visible; a box no row touches is left out. An arrow with no source box, a box with no locator, or
+   an edge whose condition no row states is an incompleteness to settle before A5.
+3. **The flow foreseen, not the current one** — not an as-is diagram and not a copy of the target's
+   own. A parked or rejected row keeps its box, marked as such; the gap between what is drawn and
+   what the target can build is what makes an unimplementable row visible before A5.
+4. **Authored in the Markdown, beside the rows it describes.** The Markdown is canonical (§I.10), so
+   the diagram is an inline-SVG fenced block: the render stays self-contained (no script, no network),
+   `--check` still proves the HTML is a render, and `templates.md` holds the paste-ready skeleton.
+
+   ````markdown
+   ```svg <caption shown under the figure>
+   <svg viewBox="0 0 900 330" role="img" aria-label="<what the boxes and arrows mean>">
+     <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+       orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59627a"/></marker></defs>
+     <rect class="box" x="20" y="16" width="205" height="52" rx="6"/>
+     <text class="lbl" x="34" y="38">stage · the object it is</text>
+     <text class="sub" x="34" y="55">file:line</text>
+     <line class="edge" x1="122" y1="68" x2="122" y2="110"/>
+   </svg>
+   ```
+   ````
+
+   `scripts/render_proposal.py` passes the block through verbatim, styles it dark (`.box`,
+   `.box-yes`, `.box-no`, `.box-dec`, `.lbl`, `.sub`, `.edge`), and shows any other fenced block as
+   code. A second diagram — each row mapped onto the objects it touches — is welcome when it earns its
+   space, and never replaces the workflow map.
+
+The A4 checks P1–P6 judge the page's shape; the map is judged by a reader who has to implement from it
+alone, which is the test P1's impact map cannot give.

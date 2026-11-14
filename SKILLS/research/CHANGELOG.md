@@ -3,6 +3,17 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-15 (v71).** A page says how the work flows, not only what each row changes.
+  `proposal.md` gains §4.10 **The workflow map**: a page with an actionable row carries one detailed
+  box-and-arrow diagram of the workflow as it stands **after** the accepted rows land — every box
+  names its object and locator, every arrow names what travels or the condition it branches on, a
+  parked or rejected row keeps its box marked as such, and a page that changes nothing says so in one
+  line. The map is authored as an inline-SVG fenced block in the canonical Markdown, so the render
+  stays self-contained. `scripts/render_proposal.py` now passes an `svg` block through verbatim and
+  styles the page **dark** (the operator's longrun proposal page is the reference), showing any other
+  fenced block as code; `templates.md`, `self-improvement.md` §I.10 and `README.md` name the new
+  element, and the entrypoint's `version:` catches up with this changelog (it still read 68). No
+  `[MUST]` change.
 - **2026-11-15 (v70).** A proposal that adopts a paper answers a long-term-value assessment.
   `proposal.md` §4.8 (the material-value gate) gains the operator's prompt (2026-11-15), quoted
   verbatim: when the change is adopting a paper's method, model, baseline or approach, its value case
