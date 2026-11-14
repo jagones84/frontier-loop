@@ -32,6 +32,7 @@ Desktop.ini
 /SKILLS/rss-feeds
 /SKILLS/tavily
 /SKILLS/yt-whisper-skill
+/SKILLS/bughunt
 # a symlink into the nested scientist-world project (its owner is that repository, not this one)
 /SKILLS/scientist-world
 /SKILLS/external
