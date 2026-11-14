@@ -25,6 +25,10 @@ Desktop.ini
 # The IDE agent's own configuration (rules, changelog, skill pointers). It describes this
 # checkout, not the archive: a clone needs none of it. The machine's link setup recreates .trae/skills/.
 /.trae/
+# Skills this checkout calls but does not own are pointers into the machine's one canonical
+# catalogue, the `skills-autodist-skill` store: SKILLS/<name> names the store, the store names the
+# skill's owner. They are machine-local, so `.agent/dev/links.sh` recreates them. The two skills born
+# here (`research`, `agent-repo-workflow`) are real directories and tracked.
 /SKILLS/arxiv
 /SKILLS/consulting-analysis
 /SKILLS/perplexity
@@ -33,7 +37,7 @@ Desktop.ini
 /SKILLS/tavily
 /SKILLS/yt-whisper-skill
 /SKILLS/bughunt
-# a symlink into the nested scientist-world project (its owner is that repository, not this one)
+# the nested scientist-world project, reached through the same store; its owner is that repository
 /SKILLS/scientist-world
 /SKILLS/external
 
