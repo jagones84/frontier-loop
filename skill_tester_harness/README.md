@@ -43,8 +43,9 @@ needs a model key; `probe_mock.py` is the offline test; `verify_target.py` check
 package importable from `$TARGET`, `MiniAgent(model=..., max_steps=...)` with `.run(task)`,
 `.messages` and `.stop_reason`, and `mini_agent.tools` with `read_file`, `write_file`, `list_dir`,
 `shell` and a `TOOLS` dict. Any copy of this fixture satisfies it; an arbitrary harness does not — it
-needs its own adapter or driver. `run_live.py` exits with a sentence, not a traceback, when the
-contract is missing.
+needs its own adapter or driver. In a prepared rehearsal workspace, the root is `<R>` and `target/`
+is the separate `<T>` project; Gate 1's duplicate-skill scan excludes that target copy. `run_live.py`
+exits with a sentence, not a traceback, when the consumer contract is missing.
 
 ## Test the skill in a foreign workspace
 
@@ -65,6 +66,27 @@ An artifact door takes the fourth argument — e.g. `... AI/Harness/Skills_Workf
 
 A run that writes a report is a rehearsal only when a gate judges it; `records/` holds the result.
 `MAX_STEPS` defaults to 120; a full T0→T8 run needs more.
+
+## Organize full runs
+
+Keep raw evidence local, grouped first by skill version and then by dated run:
+
+```text
+<R>/.agent/tester_harness/runs/v<version>/<YYYY-MM-DD>_<slug>/
+├── 00_plan/             run manifest and safe workspace preparation
+├── 01_preflight/        source identity and access evidence
+├── 02_tests/            deterministic unit tests and evaluator output
+├── 03_acquisition/      fetch, transformation, inventory and gate output
+├── 04_consumer/         live-run output and disposable local bare remote
+├── 05_post_analysis/    independent checks, verdict and open issues
+└── workspace/           the single isolated <R>, including its one source copy
+```
+
+Do not copy a source into separate evidence folders: keep it once under the run's `workspace/data/`
+and point the manifest and review at it. Preserve command output and the full consumer transcript
+locally; never store credentials or browser auth state. Add one concise, tracked
+`records/<date>_r<n>_<slug>.md` with the skill version/commit, test scope, command outcomes,
+independent verdict, limitations and the local run path. Do not commit raw transcripts or payloads.
 
 ## Run one rehearsal
 

@@ -69,14 +69,15 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `discover_arxiv.py` | mark a candidate `NEW` or `PRESENT` against the batches |
 | `pdf_to_md.py`, `backfill_docling.py` | produce the `archive-markdown/1` copy of a PDF |
 | `test_check_sources.py` | regression-test complete paper packages and fresh-clone behavior |
+| `test_check_proposal.py` | regression-test value-positive A4 rows and explicit no-proposal decisions |
 | `md_format.py` | normalise and check those structural copies |
 | `render_indices.py` | write `url.txt`, the leaf views and a run index |
 | `render_sources.py` | write the byte ledger inside `SOURCES.md` |
 | `render_manifest.py`, `render_cycles.py` | write `MANIFEST.tsv` and `CYCLES.tsv` |
 | `render_proposal.py` | render the local self-proposal history to HTML; the state root is `RESEARCH_STATE` (default `.agent`), `--check` proves it is generated, and an absent history is not a failure |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
-| `check_proposal.py` | check an A4 page: decision line, twelve fields, exactly the 16 `[MUST]` ids |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and twenty-nine drift probes with `--probes` |
+| `check_proposal.py` | check A4 value vs no-change, horizon and 16 distinct non-empty `[MUST]` answers, or a located `NO_PROPOSAL` decision |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and thirty-seven drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements

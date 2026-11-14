@@ -120,19 +120,24 @@ before the change and keep it after it lands:
 
 - **Generation.** One page per iteration at `<R>/.agent/tester_harness/proposals/<date>_<i>.md`
   (local): a decision line stamped `date: YYYY-MM-DD HH:MM`, then one row per candidate with `id`,
-  `status` (`accepted`, `rejected`, `parked`), `title`, `subject`, `impact`, `proof`, `metric` with
-  its protocol, `entropy`, `rollback`, `falsifier`; a falsifier precedes the change, a rejected row stays.
+  `status` (`accepted`, `rejected`, `parked`), `title`, `subject`, `impact`, `value case`, `proof`,
+  `metric` with its protocol, `entropy`, `rollback`, `falsifier`; a falsifier precedes the change,
+  a rejected row stays. Candidate count is evidence-determined, not a quota. An accepted row must
+  show material return over no change; a novel or easy edit is not enough.
 - **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
   beside it — self-contained, no assets — and `--check` fails when the HTML is not a render. The pages
   stay local; `CHANGELOG.md` ships the why, and the closure remains the record.
 - **Application.** Only an `accepted` row may be applied, and the closure cites the row ids it landed.
-  A row whose metric cannot be stated is `parked`; a page edited after A5 to match what happened is a
-  rewrite, not a proposal. An operator gate names the person who passed it: when a harness answers its
-  own question, the run records `gate: auto` and the proposal keeps `operator: pending`.
+  A row whose metric or value case cannot be stated is `parked`; a page edited after A5 to match what
+  happened is a rewrite, not a proposal. If no candidate clears the value gate, do not create a page
+  or an A5 change; close/pause through I.8 with the reason and reopen condition. An operator gate
+  names the person who passed it: when a harness answers its own question, the run records
+  `gate: auto` and the proposal keeps `operator: pending`.
 
 The page is not a second `06-next.md`: the queue is unfiltered candidates, the page the bounded
-decision. The instrument reads the page (`proposal_rows`): every accepted
-row names a proof and a metric other than `not measured`, and a page with no accepted row fails.
+decision. The instrument reads the page (`proposal_rows`): every accepted row names a proof, a value
+case and a metric other than `not measured`. A cycle with no value-positive row is a process pause
+through I.8, not a page manufactured to show activity.
 
 ### I.11 Elasticity — the bounded probe
 
@@ -170,8 +175,11 @@ that fails when it is broken — or `judgement`, said out loud.
 | `append-only payload` | `judgement` |
 | `no secrets` | `judgement` |
 | `six report fields` | `gate:3` |
+| `report target and 8–10 TL;DR bullets` | `check:report_contract_tests` |
 | `procedure is the text` | `script:eval_skill.py` |
 | `gates before done` | `check:store_map_gates` |
+| `A1 has no seed quota` | `check:proposal_value_rules` |
+| `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |
 

@@ -25,11 +25,11 @@ that version.
    round, not a note beside it.
 3. The archive owns the method; the target owns the store and the implementation.
 4. Novelty is not value: a boring fix that removes a measured cost outranks a new question with no
-   measurement.
+   measurement. A row is not worth proposing merely because it is new, conventional, or easy to do.
 5. A blank beats a guess: `not verified`, `operator: pending`, `location not found — grep <term>`.
 6. A prerequisite cannot be outranked by the row that depends on it.
 
-### 4.3 The row — twelve fields
+### 4.3 The row — thirteen fields
 
 | field | it must contain |
 | --- | --- |
@@ -38,6 +38,7 @@ that version.
 | `subject` | the locator in the artifact's grammar (§4.4); `location not found — grep <term>` otherwise |
 | `impact map` | every consumer of each changed object, from a grep of that object |
 | `what / why` | the change, and the cost of not doing it, in operator terms |
+| `value case` | `baseline` with locator; affected user/decision; expected return versus no change and its horizon; costs/risks; `net decision: positive | uncertain | negative` |
 | `proof` | report section + `S-…` key, a locator, or a measurement; `not verified` otherwise |
 | `evidence level` | the level reached and the level targeted, `R0`–`R5` (§4.5) |
 | `success metric` | the measurement that counts as success, **with its protocol** — the before number it will be compared against, the `n`, and the noise rule |
@@ -73,10 +74,10 @@ a row id. A sentence with neither a locator nor a disposition is `not verified`.
 
 ### 4.6 Standard and full mode
 
-Standard by default: the twelve fields, plus **one line for each `[MUST]` question** of §7A — never
-optional, in any mode. **Full** when any row changes a gate, an approval path, a
-published contract or a permission boundary; is irreversible or needs a migration; costs more than a
-day or spends money; competes with another row; or rests on a paper claim not reproduced here.
+Standard by default: the thirteen fields, plus **one line for each `[MUST]` question** of §7A —
+never optional, in any mode. **Full** when any row changes a gate, an approval path, a
+published contract or a permission boundary; is irreversible or needs a migration; costs more than
+a day or spends money; competes with another row; or rests on a paper claim not reproduced here.
 
 Full mode adds the phase order, the remaining questions and the appendices:
 
@@ -91,10 +92,10 @@ Full mode adds the phase order, the remaining questions and the appendices:
 | 6 | verification checklist | every A-G5 item checked |
 | 7 | persist | decision record, traceability, handoff, plan file |
 
-The battery owns its counts and groups (§7A). Every `[MUST]` is answered in one line for **every**
-row, standard or full; the others only in full mode. Written, not implied: the row's `Q<n>` lines are
-compared to the battery by `check_proposal.py`; a row that cannot answer one is **parked with the
-question named**, never sent as "probably fine".
+The battery owns its counts and groups (§7A). Every row, standard or full, has exactly one
+non-empty line for each `[MUST]`; the others are answered only in full mode. Written, not implied:
+`check_proposal.py` compares the distinct `Q<n>` ids with the battery; a row that cannot answer one
+is **parked with the question named**, never sent as "probably fine".
 
 ### 4.7 Decision block and checks
 
@@ -107,9 +108,44 @@ operator: pending          # decision not taken; A5 may not start
 
 | id | the page passes when |
 | --- | --- |
-| P1 | every row has a status, a subject in its class's grammar and an impact map |
-| P2 | every row has proof or `not verified`, an evidence level, a metric with a protocol, a rollback, and exactly the 16 `[MUST]` ids (`scripts/check_proposal.py`) |
+| P1 | every row has a status, a subject in its class's grammar, an impact map and a structured value case |
+| P2 | every row has proof, an evidence level, a metric with a protocol, a rollback, and exactly 16 distinct, non-empty `[MUST]` answers (`scripts/check_proposal.py`) |
 | P3 | the ranking scores all six axes, prerequisites first |
 | P4 | the page or round names its plan file, its `date: YYYY-MM-DD HH:MM`, and its own decision block |
 | P5 | no source key is repeated from an earlier round; every `S-…` key a row cites is used |
 | P6 | one page per topic: a round was appended, not a second page opened |
+
+### 4.8 The material-value gate
+
+Before A4, compare each surviving row with **doing nothing**. Its value case names a located
+baseline, who or what is affected, a measurable or directly verifiable return and horizon, the
+implementation/maintenance cost and risks, and why the expected return is material and exceeds
+them. Numbers are used only when evidence supports them; a concrete observable acceptance condition
+is valid when a number would be fabricated. Name when the outcome is expected (for example, within
+one run or by the next release); a result without a horizon is incomplete.
+
+Do not propose generic modernization, cleanup, extra tests, a new framework, or "best practice"
+adoption on its own. It qualifies only when it closes a located problem, protects an identified
+consumer from a material risk, or removes a demonstrated cost. A paper's novelty, a class baseline's
+frontier tier, or a full set of `[MUST]` answers is not itself a value case.
+
+Each A4 row carries:
+
+- `baseline`: current behavior and a `file:line`, test, page, or measurement locator;
+- `affected`: the named user, decision, or operating path and its consequence;
+- `return vs no-change`: the expected change, its observable acceptance and horizon;
+- `cost/risk`: implementation and ongoing cost, risk and entropy;
+- `net decision`: `positive`, `uncertain`, or `negative`.
+
+Rows presented for implementation must say `net decision: positive`. An uncertain row may be
+researched only when the missing evidence could change that decision; otherwise park or reject it.
+The validator enforces these fields, a locator and horizon, and rejects empty or placeholder cases;
+the operator judges whether the benefit is genuinely material.
+
+**No proposal is a valid result.** If no candidate has a plausible, material benefit after the
+approved value investigation, do not create an A4 proposal page and do not proceed to A5. Write a
+`NO_PROPOSAL` decision note in the target's research store with the scope, number of candidates
+screened, evidence/locators, why each failed the value gate, `accepted_rows: 0`, and a concrete
+condition that would reopen the review. `check_proposal.py` validates this form separately. A blank
+proposal page, an empty list with no evidence, or a row added to satisfy a quota is not a
+`NO_PROPOSAL` decision.

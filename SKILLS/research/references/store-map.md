@@ -16,6 +16,7 @@
 | source folder | `<R>/data/<leaf>/sources/urls/<stem>/` |
 | registry row | `<R>/SOURCES.md` |
 | proposal page | `<T>/.agent/docs/proposals/<D>_<topic>.md` (append a round; the extension follows the target's store) |
+| no-proposal decision | `<T>/.agent/docs/research/<D>_<slug>-no-proposal.md`, or `<R>/.agent/cycles/<D>_<slug>/03-no-proposal.md` when this archive is the target |
 | plan | `<T>/.agent/docs/plans/<D>_<slug>.md` |
 | closure note | `<T>/.agent/docs/research/<D>_<slug>-closure.md`, or `<R>/.agent/cycles/<D>_<slug>/05-closure.md` when this archive is the target |
 | verdict (§10) | `<T>/.agent/docs/research/<D>_<slug>-verdict.md` — beside the closure, never a report |
@@ -42,9 +43,9 @@ python3 scripts/pdf_to_md.py data/<leaf>/sources/urls/<stem>
 python3 scripts/render_indices.py
 python3 scripts/render_sources.py
 # 5. the seven gates — all must print PASS, run on the host that sees the symlinks
-bash scripts/check_skills.sh                 # skills well formed, one copy, rule->skill links resolve
+bash scripts/check_skills.sh                 # skill shape, rule links, A4 value/no-proposal regressions
 python3 scripts/check_links.py               # markdown links and symlinks resolve
-python3 scripts/test_check_sources.py && python3 scripts/check_sources.py # G3 regression + registry and paper-package completeness
+python3 scripts/test_check_sources.py && python3 scripts/check_sources.py # G3 package/report regression + registry
 python3 scripts/render_sources.py --check    # the byte ledger inside SOURCES.md is current
 python3 scripts/render_indices.py --check    # leaf views, url.txt and run indexes are current
 python3 scripts/render_manifest.py --check   # MANIFEST.tsv is a render of the folders
@@ -55,12 +56,16 @@ git add <the files you touched>; git commit -m "<one imperative line>"; git push
 
 `python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate. G3 also prints
 `LEGACY_UNVERIFIED` for pre-contract HTML-only paper rows; these are not full-paper evidence and must
-be audited before their findings are reused.
+be audited before their findings are reused. For reports dated 2026-11-14 or later, G3 requires
+`target:` and 8–10 TL;DR bullets.
 
-**What "done" looks like:** the report exists and every `sources:` key resolves; the class baseline
-exists with a stored source per row; TL;DR bullets carry a key or a locator (gate 3, reports dated
-2026-11-11 or later); the index lists every retrieved source and generated file; `SOURCES.md` has one
-row per new source with a local copy that exists; `CYCLES.tsv` has a row for an anchored report
+**What "done" looks like:** a research report exists only when A2/A3 ran, and every `sources:` key
+resolves; the class baseline exists with a stored source per row; TL;DR bullets carry a key or a
+locator (gate 3, reports dated 2026-11-11 or later); the index lists every retrieved source and
+generated file; `SOURCES.md` has one row per new source with a local copy that exists. An artifact
+cycle ends with either a value-positive proposal or a validated `NO_PROPOSAL` decision. A no-proposal
+record names the screened scope, evidence, zero accepted rows and a reopen condition; it does not
+invent a report, source retrieval, plan or code change. `CYCLES.tsv` has a row for an anchored report
 (rendered, never hand-written); the seven gates print PASS; the closure names `verified by:` and its
-verdict file exists; nothing was written outside `<R>` except the brief, the proposal and the plan in
-`<T>`.
+verdict file exists; nothing was written outside `<R>` except the brief and, when warranted, the
+proposal or no-proposal decision and plan in `<T>`.

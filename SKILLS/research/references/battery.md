@@ -4,7 +4,7 @@
 mandatory. If a `[MUST]` cannot be answered, park the row and name the unanswered question.
 
 *A. Problem and evidence*
-1. **[MUST]** What exactly breaks or is wasted today, and who feels it? One sentence, operator terms.
+1. **[MUST]** What exactly breaks or is wasted today, who feels it, and where is the baseline located? One sentence, operator terms.
 2. **[MUST]** Is it already solved? DONE / PARTIAL / MISSING, with a locator.
 3. **[MUST]** Is the evidence observed locally, first-party, benchmark-reported, or a paper-only hypothesis?
 4. What happens if we do nothing for 90 days? Is the cost growing or flat?
@@ -12,7 +12,7 @@ mandatory. If a `[MUST]` cannot be answered, park the row and name the unanswere
 6. Can it be reproduced deterministically? If not, why not?
 
 *B. Value and return*
-7. **[MUST]** The expected return as a measurable outcome and a horizon; not "better".
+7. **[MUST]** The expected return versus doing nothing, as a measurable or directly verifiable outcome and a horizon; not "better".
 8. Who benefits daily, and how often?
 9. What is the smallest version that proves the value? Can it be report-only?
 10. What result would falsify the claim and make us drop it?
@@ -25,7 +25,7 @@ mandatory. If a `[MUST]` cannot be answered, park the row and name the unanswere
 15. Does it add a concept the operator must learn? Can it reuse an existing one?
 16. Does it touch the hot path, and what does it cost there? If not measured, say `not measured`.
 17. Is the artifact simpler or more complex after it? What can be deleted in the same change?
-18. Is the maintenance surface worth the return? The net in one sentence.
+18. Is the maintenance surface worth the return over no change? State the net in one sentence; if it is not positive, reject or park the row.
 19. Does the acceptance pin behaviour, or only the new shape?
 20. Does it create state that can go stale, or a branch that can rot?
 
@@ -64,7 +64,7 @@ mandatory. If a `[MUST]` cannot be answered, park the row and name the unanswere
 46. If the proof fails, what is next: fix, park or drop?
 
 *H. Alternatives and non-goals*
-47. **[MUST]** Two or three alternatives, including "do nothing".
+47. **[MUST]** Two or three alternatives, including "do nothing"; if no change wins, do not propose the row.
 48. Why is the chosen one better? State the trade-off.
 49. What is explicitly out of scope?
 50. What will a reviewer attack first? Answer it in the row.

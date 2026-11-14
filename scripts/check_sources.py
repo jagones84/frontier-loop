@@ -14,8 +14,10 @@ Checks, in this order:
    still fails.
 5. A paper has a full PDF/Docling package or a complete, manifested HTML bundle. Pre-contract
    HTML-only rows are reported as legacy and are not treated as verified full-text packages.
-6. Every report under `data/**/reports/` carries the six front-matter fields, its date matches its
-   filename, and its confidence is one of `high | medium | low | partial`.
+6. Every report under `data/**/reports/` carries the six base front-matter fields, its date matches
+   its filename, and its confidence is one of `high | medium | low | partial`.
+7. Reports dated 2026-11-14 or later also require `target:`, a consistent anchor/target pair, and
+   exactly 8–10 TL;DR bullets.
 
 Exit code 0 and a `PASS` line on success, 1 with a per-problem list otherwise.
 """
@@ -56,6 +58,7 @@ CONTRACT_FROM = "2026-11-11"
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 MACHINE_LOCAL_SKILL_RE = re.compile(r"^/SKILLS/([A-Za-z0-9._-]+)/?$", re.M)
 PAPER_HTML_CONTRACT_FROM = "2026-11-13"
+REPORT_VALUE_CONTRACT_FROM = "2026-11-14"
 
 
 def registry_rows() -> dict[str, dict[str, str]]:
@@ -305,17 +308,20 @@ def main() -> int:
             problems.append(f"{rel}: no front matter")
             continue
         fm = match.group(1)
-        missing = [f for f in REPORT_FIELDS if not re.search(rf"^{f}:", fm, re.M)]
+        date = re.search(r"^date:\s*(\S+)", fm, re.M)
+        required_fields = REPORT_FIELDS
+        if date and date.group(1) >= REPORT_VALUE_CONTRACT_FROM:
+            required_fields = (*REPORT_FIELDS, "target")
+        missing = [f for f in required_fields if not re.search(rf"^{f}:", fm, re.M)]
         if missing:
             problems.append(f"{rel}: missing front matter {missing}")
-        date = re.search(r"^date:\s*(\S+)", fm, re.M)
         if date and not name.startswith(date.group(1)):
             problems.append(f"{rel}: date {date.group(1)} does not match the filename")
         conf = re.search(r"^confidence:\s*(\S+)", fm, re.M)
         if conf and conf.group(1).lower().rstrip("—-") not in ALLOWED_CONFIDENCE:
             problems.append(f"{rel}: confidence {conf.group(1)!r} is not high|medium|low|partial")
-        # A pointer either says none/pending or names a file that exists, resolved from the archive
-        # root or from the workspace that holds it (a target's own store lives beside the archive).
+        # File pointers resolve from the archive root or the workspace beside it. `target` names a
+        # project and may be descriptive text, so only these three fields resolve as files.
         if date and date.group(1) >= CONTRACT_FROM:
             for field in ("anchor", "proposal", "closure"):
                 pointer = re.search(rf"^{field}:\s*(.+?)\s*$", fm, re.M)
@@ -327,6 +333,14 @@ def main() -> int:
                 bases = (ROOT, os.path.dirname(ROOT))
                 if not any(os.path.exists(os.path.join(base, value)) for base in bases):
                     problems.append(f"{rel}: {field} points at a file that does not exist: {value}")
+            if date.group(1) >= REPORT_VALUE_CONTRACT_FROM:
+                anchor = re.search(r"^anchor:\s*(.+?)\s*$", fm, re.M)
+                target = re.search(r"^target:\s*(.+?)\s*$", fm, re.M)
+                none_values = ("none", "pending", "—", "-", "")
+                anchor_none = not anchor or anchor.group(1).strip().strip("\"'").lower() in none_values
+                target_none = not target or target.group(1).strip().strip("\"'").lower() in none_values
+                if anchor_none != target_none:
+                    problems.append(f"{rel}: anchor and target must both be `none` or both name the artifact")
             body = text[match.end():]
             heads = [re.search(rf"^## {re.escape(s)}\s*$", body, re.M) for s in REPORT_SECTIONS]
             missing = [s for s, h in zip(REPORT_SECTIONS, heads) if h is None]
@@ -357,6 +371,9 @@ def main() -> int:
                 if cur:
                     bullets.append(cur)
                 tldr_bullets += len(bullets)
+                if (date and date.group(1) >= REPORT_VALUE_CONTRACT_FROM
+                        and not 8 <= len(bullets) <= 10):
+                    problems.append(f"{rel}: TL;DR has {len(bullets)} bullets; expected 8-10")
                 bare = [b for b in bullets
                         if not KEY_RE.search(b) and not re.search(r"`[^`]+`", b)]
                 if bare:

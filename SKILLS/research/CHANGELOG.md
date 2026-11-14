@@ -3,6 +3,29 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-14 (v67).** The longrun consumer (a fresh session on `glm-5.3-flash`) produced a
+  substantiated value case that `check_proposal.py` rejected on three false negatives: a count
+  outcome ("the suite reports OK 13/13") was outside the return vocabulary, the horizon
+  "immediate (this run)" was unrecognised, and the comparison regex demanded the words
+  "instead of"/"versus" although the paired, located `baseline` already carries the no-change
+  reference (`proposal.md` §4.8 and `templates.md` require an outcome and a horizon, not literal
+  wording). The return signal now accepts count ratios and test-outcome tokens, the horizon
+  accepts "immediate(ly)" and "this run/release/cycle/round", and the no-change comparison is
+  enforced structurally by the located baseline, not by phrasing. `test_check_proposal.py`
+  reproduces the cases (17 → 20 tests); the consumer's own page now passes.
+- **2026-11-14 (v66).** The v65 live rehearsal showed that gate 3 accepted an 11-bullet TL;DR and a
+  report missing `target:`, while A1's 5–9 seed quota and A4's mandatory proposal could reward
+  activity over value. `artifact-cycle.md` now makes the seed count evidence-determined (0–9),
+  requires a material return over no change, and permits a checked `NO_PROPOSAL` outcome.
+  `proposal.md` and `templates.md` add a structured value case; `check_proposal.py` validates its
+  baseline, affected user, explicit return vs no-change, horizon, costs and net decision; it also
+  requires a locator in no-proposal evidence and rejects empty or duplicated `[MUST]` answers.
+  `check_sources.py` enforces `target:` and 8–10 TL;DR bullets for
+  reports dated 2026-11-14 onward, with regressions in both test suites. Historical reports and
+  proposal pages remain grandfathered by their dates; `target:` is a project descriptor, not a file
+  pointer (so the historical value `this repository` remains valid). `check_skills.sh` treats a rehearsal's
+  `target/` as the separate `<T>` root, not a duplicate skill inside `<R>`; the harness README
+  documents this Gate 1 boundary.
 - **2026-11-13 (v65).** The operator asked why a journal article fetched as a web page passed as a
   complete paper. `storage.md` now classifies by the work, prefers the publisher PDF download, and
   allows HTML only as a full-text bundle with a coverage manifest and local figure/table assets.

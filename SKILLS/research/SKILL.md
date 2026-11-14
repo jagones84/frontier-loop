@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 65
+version: 67
 ---
 
 # Research — one procedure, two tracks
@@ -22,15 +22,15 @@ behind it.
 | door | input | order |
 | --- | --- | --- |
 | **question** | a topic, with no artifact to change | T0→T8 → report |
-| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to change it | A0 → **B0 class baseline** → A1 → operator gate → **preflight research** (A2→A3) → A4 proposal → A5 → A6 |
+| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to improve it | A0 → **B0 class baseline** → A1 value screen → operator gate → (only for value-positive or decision-critical uncertain rows) A2→A3→A4→A5; otherwise `NO_PROPOSAL` → A6 |
 
 | phase | stages | what it is |
 | --- | --- | --- |
 | **study** | A0 | the artifact itself, read in full — contract, entry points, code paths, tests, history |
 | **baseline** | B0 | the artifact's class, from the field: what a thing of its kind must do today, and what the frontier adds |
-| **portfolio** | A1 | the object's gaps joined to the baseline's verdicts — both provenances, one ledger |
+| **portfolio** | A1 | the object's gaps joined to the baseline's verdicts; candidates pass a material-value screen before they can advance |
 | **research** | gate → A2 → A3 | nearest prior work per seed, the practices the corpus holds and the artifact lacks, and the report of what the corpus supports |
-| **proposal** | A4 | only the seeds the research did not kill, harmonised with the target |
+| **proposal** | A4 | only value-positive seeds the research did not kill, harmonised with the target; zero survivors means `NO_PROPOSAL` |
 
 **The study is not a summary of earlier incidents.** A test run, a log or a debugging session from an
 earlier session is one `observed` row — locatable and dated — never the ledger. Gaps that reading
@@ -60,8 +60,10 @@ Source classes are not interchangeable: a paper carries a claim and a method, a 
 practice, a repository behaviour, an issue intent. Store all the same way (§1); a video transcript is
 the video's text companion, never a source of its own.
 
-The artifact door always ends in a **formal proposal harmonised with the target** (A4): its rules,
-layout, naming and constraints decide the shape; a proposal valid for any other project is not harmonised.
+The artifact door ends in either a **formal proposal harmonised with the target** or an evidence-backed
+`NO_PROPOSAL` decision. Its rules, layout, naming and constraints decide the proposal's shape; a
+proposal valid for any other project is not harmonised. A change is not a deliverable by itself:
+never pad the portfolio or emit an upgrade merely to show activity.
 
 ## 2. Before anything
 
@@ -83,7 +85,7 @@ Read, in this order, only what you need:
 | the input is | run | leaves |
 | --- | --- | --- |
 | a question, with no artifact behind it | §2 (T0→T8) | one report + registry rows |
-| an artifact + "what is worth researching/improving" | §3 (A0→B0→A4) | brief, baseline, seeds, log, report, proposal |
+| an artifact + "what is worth researching/improving" | §3 (A0→B0→A4 or `NO_PROPOSAL`) | brief, baseline, screened seeds, then report+proposal or an evidenced no-proposal decision |
 | "store this article/paper" | §1 | stored source + registry row |
 | rows already accepted by the operator | §5 (A5→A6) | measured change + closure |
 | "where were we" | `<R>/.agent/HANDOFF.md` → `data/CYCLES.tsv` | — |
@@ -134,12 +136,12 @@ cannot name the artifact, the stage did not happen.
 | --- | --- | --- | --- |
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row, the artifact's gate state at the anchor |
 | 2 | B0: the class baseline | `00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator; the competitor set and the applied window are stated |
-| 3 | A1: gap analysis, then the portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 5–9 seeds, a falsifier each; the operator's choice recorded |
-| 4 | A2: ground the seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded |
+| 3 | A1: gap analysis, then the value-screened portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 0–9 candidates, each with falsifier and value case; no quota to fill |
+| 4 | A2: ground selected value-positive or decision-critical uncertain seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded; skip A2/A3 when no selected uncertainty can change the value decision |
 | 5 | A3: the anchored report | the dated report | novelty ledger, class delta, the killed seeds, the cycle position |
-| 6 | A4: the proposal page or round | the file in the target's store | twelve fields, the 16 `[MUST]` answers, ranking, decision block |
-| 7 | record the decision | `operator: <ids>` on the page | A5 may start; `pending` blocks it |
-| 8 | A5: implement in the target (§5A first) | the change + the before/after measurement | the before number, the protocol and the raw output sit together |
+| 6 | A4: the proposal page or no-proposal decision | the file in the target's store | value-positive rows only: thirteen fields, the 16 `[MUST]` answers, ranking, decision block; otherwise a `NO_PROPOSAL` note |
+| 7 | record the decision | `operator: <ids>` or `operator: none (NO_PROPOSAL)` | A5 may start only for accepted value-positive rows; `pending` blocks it |
+| 8 | A5: implement accepted rows in the target (§5A first) | the change + the before/after measurement | no A5 for `NO_PROPOSAL`; otherwise the before number, protocol and raw output sit together |
 | 9 | A6: close the loop | the closure note; when the artifact is this procedure, the scorecard before and after (§11) | verdict, result path, commit or new version, next anchor, `verified by` pointing at the verdict |
 
 **Who edits the target.** A4 ends with a decision. A5 is executed under the target's own rules, by

@@ -13,8 +13,10 @@ doors and one memory:
 - **Artifact door** — a codebase, document, dataset, docs site or running system plus the intent to
   improve it: study the artifact in full, establish the baseline of *its class*, log locatable gaps,
   research only the seeds the operator approves, and leave a ranked, harmonised, verifiable update
-  plan. Implementation happens in the target, under the target's own rules; the loop closes with a
-  before/after measurement and an independent verdict.
+  plan only when a material, evidence-backed upgrade clears the value gate. If none does, record
+  `NO_PROPOSAL` and the condition that would reopen the decision. Implementation happens in the
+  target, under the target's own rules; the loop closes with a before/after measurement and an
+  independent verdict.
 
 The target may be a codebase, but it need not be: the same procedure runs on a document, a dataset,
 a running system or a specification. Updating a codebase is the canonical example, not the only one.
@@ -29,6 +31,9 @@ a running system or a specification. Updating a codebase is the canonical exampl
   of the output, never trimmed for a cleaner narrative.
 - **Scientific posture** — the class baseline before the gap analysis, a falsifier per seed, a
   before number for every measured change, and a verifier that is not the author.
+- **Value discipline** — novelty, cleanup, and activity are not benefits by themselves. Every
+  proposal compares an evidenced return with doing nothing and its costs; no proposal is a valid
+  result when no material upgrade clears that test.
 - **Portability** — the skill assumes no IDE, model or repository layout: a caller passes the
   research root `<R>` and the target `<T>`, and the procedure runs there.
 
@@ -64,8 +69,10 @@ artifact, `A0 → B0 → A1 → operator gate → A2 → A3 → A4 → A5 → A6
    packaging and progressive disclosure, tool and context design, memory and storage, source
    provenance, evaluation of research agents, verification and adversarial testing. Three to eight
    sourced capabilities, each `standard|frontier`.
-3. **A1 — seeds.** Join the measured defects to the class baseline; 5–9 seeds, each with a
-   falsifier and a cost/impact rank; the operator chooses 1–3.
+3. **A1 — seeds.** Join measured defects to the class baseline; record 0–9 evidence-backed
+   candidates, each with a falsifier, value case and cost/impact rank. The count is not a quota; the
+   operator may choose zero. If no candidate has a material return over no change, record
+   `NO_PROPOSAL` and the reopen condition instead of padding A2–A5.
 4. **A2/A3 — research and report.** Ground only the chosen seeds in primary sources; store them;
    write the dated report with a novelty ledger and negative evidence.
 5. **A4 — proposal.** Rows harmonised with this repository's own rules, layout and gates.
@@ -160,10 +167,12 @@ floor on 2026-11-11; the method does not encode that number.
 command, and its verdict is a file. No fabricated numbers; no success claim without the command and
 its raw output. Every iteration ends with the gates, **one atomic commit**, a push and a changelog
 entry. A structural edit is preceded by a backup bundle. The operator gate at A1 and before A5 is
-never skipped.
+never skipped. The value gate is not a feature quota: when no material improvement is supported, do
+not make a product change to satisfy the iteration count; close as `NO_PROPOSAL` or pause under §I.8.
 
-**Definition of done.** At least one iteration closed; each completed iteration has a proposal, a
-commit and a verdict (a process iteration may close with a closure and the queue, §I.8); the
+**Definition of done.** At least one iteration closed; each completed change iteration has a
+value-positive proposal, commit and verdict, or a no-proposal decision with evidence and a reopen
+condition (a process iteration may close with a closure and the queue, §I.8); the
 scorecard improves on at least three metrics and nothing regresses silently; the compounding claim is
 stated with numbers; `SKILL.md`, `references/`, `CHANGELOG.md`, `README.md` and the local rule agree;
 `HANDOFF.md` names the next anchor and the queue names the reopen condition.

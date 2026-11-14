@@ -72,6 +72,9 @@ while IFS= read -r f; do
   bash -n "$f" 2>/dev/null || { echo "FAIL sh $f"; fail=1; }
 done < <(find "$S" -maxdepth 3 -type f -name '*.sh' 2>/dev/null)
 
+echo "== proposal value/no-proposal regression tests =="
+python3 "$A/scripts/test_check_proposal.py" || fail=1
+
 echo "== rules <-> skills cross-check =="
 # Every rule file is scanned, not only project_rules.md: a companion rule that names a skill must
 # resolve it too. The archive's rules are one contract split across files.
@@ -89,14 +92,15 @@ done
 echo "== duplicate skill copies inside this repo =="
 # The nested scientist-world/ project is a repository of its own: its SKILL.md is the single
 # physical copy of that skill, reached from here through the SKILLS/scientist-world symlink, so it
-# is not a second copy inside this repo and is excluded. `.trae/skills/` is the machine-local
-# pointer container the link setup fills for the IDE, also excluded. Any other SKILL.md outside SKILLS/
-# still fails — the check still catches a skill duplicated into this archive or an agent directory.
+# is not a second copy inside this repo and is excluded. In a rehearsal workspace, `target/` is the
+# separate <T> root, not part of <R>'s published skills, so its skills are excluded too. `.trae/skills/`
+# is the machine-local pointer container the link setup fills for the IDE, also excluded. Any other
+# SKILL.md outside SKILLS/ still fails.
 # A nested repository keeps its own SKILL.md: a candidate whose ancestor (below this root) carries
 # a `.git` belongs to that repository, not to this one, so it is skipped by name, not by project.
 dupes=$(find "$A" -name SKILL.md -print 2>/dev/null | while IFS= read -r candidate; do
   case "$candidate" in
-    "$A"/SKILLS/*|"$A"/.agent/*|"$A"/.trae/skills/*) continue ;;
+    "$A"/SKILLS/*|"$A"/.agent/*|"$A"/.trae/skills/*|"$A"/target/*) continue ;;
   esac
   probe=$(dirname "$candidate")
   nested=0

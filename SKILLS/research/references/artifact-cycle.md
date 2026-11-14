@@ -104,23 +104,37 @@ part of the artifact: a gap it already tracks is `carried` or `expanded` — nev
 and a row it closed stays closed unless the closure is the defect.
 
 Ideation starts from the **gap ledger**, not from the first interesting thing. The portfolio covers
-the ledger, not the subset an earlier session happened to exercise: a seed resting on a single
-incident says so, and its falsifier names the wider run that would settle it. Five to nine seeds,
-each with: `id`, `question` (one sentence, answerable), `gap` (ledger id + locator), `why it
+the ledger, not only incidents an earlier session happened to exercise: a seed resting on one
+incident says so, and its falsifier names the wider run that would settle it. Record zero to nine
+candidates, only as many as evidence supports; there is no minimum candidate count, and diversity or
+novelty are not quotas. Each
+candidate has: `id`, `question` (one sentence, answerable), `gap` (ledger id + locator), `why it
 matters`, `hypothesis`, `falsifier`, `kind` (`new-question`, `new-method`, `new-measurement`,
-`engineering-fix`, `transfer`, `negative-test`), `nearest prior work` (`unknown` until A2), `size /
-risk`, `target`.
+`engineering-fix`, `transfer`, `negative-test`), `value case`, `nearest prior work` (`unknown` until
+A2), `size / risk`, `target`.
 
-**Diversity guard:** ≥3 gap classes; at least one **transfer** (same mechanism from another field
-or repository), one **negative test** (success would be evidence *against* the artifact's stated
-assumption), one **unmeasured** item; no more than half the seeds sharing one mechanism or one
-paper. Deliberate moves: remove an assumption, invert the goal, move the boundary, transfer the
-mechanism, measure the unmeasured, attack the weakest claim.
+**Material-value screen.** A gap is not a proposal merely because it is real or novel. Before it can
+be a candidate for A2/A4, record the observed/documented baseline and locator; the user, decision or
+operating path affected and the material consequence; the expected return versus doing nothing,
+with a measurement or directly verifiable outcome and horizon; and implementation/maintenance cost,
+risk and entropy, with why the return outweighs them. Do not invent a numeric gain when none can be
+supported.
 
-Written to `01-seeds.md` in the cycle folder. **Human gate:** present the portfolio with a
-recommendation and the reasons; the operator chooses 1–3 seeds; the rest are parked with a reopen
-condition, not deleted. **A-G2:** both provenances represented or their absence explained, diversity
-guard met, a falsifier per seed, the choice recorded as `operator: <ids>` or `operator: pending`.
+Reject or park a candidate that lacks a material consequence, has no credible return over no change,
+duplicates a cheaper existing capability, or adds more ongoing cost than it removes. "Modernize",
+"clean up", "add tests", or "follow best practice" are not value cases without a located failure,
+user need, or measurable risk they resolve. Use the six ideation moves below as prompts to find
+missed gaps, never as a quota. Diversity is diagnostic when several value-positive candidates exist;
+do not invent a transfer or negative test just to fill a category.
+
+Written to `01-seeds.md` in the cycle folder. **Human gate:** present the screened portfolio and
+recommendation; the operator may choose `0–3` rows. Rejected candidates stay in the ledger with the
+reason, not in A4. A candidate with uncertain value may advance only when the missing evidence could
+change the no-change decision; A2 then researches that question alone. If no positive or
+decision-critical uncertain candidate remains, record `operator: none` and a `NO_PROPOSAL` decision
+with evidence and a reopen condition; stop before A2/A3/A4/A5. **A-G2:** every candidate has both
+provenances or their absence explained, a falsifier and a value case; candidates failing the screen
+are explicitly rejected with the reason. Zero candidates is a valid result, not a failed portfolio.
 
 ### 3.4 A2 — grounding
 
@@ -169,6 +183,9 @@ surviving seed, the class delta present, negative section non-empty, anchor and 
 
 Apply the contract in §4. Only what the loop adds lives here:
 
+0. **Value gate.** Recheck each survivor against the live target. A4 contains only rows whose
+evidence supports a material net return over doing nothing; novelty or a fully answered battery is
+not sufficient. If none passes, write `NO_PROPOSAL` and stop.
 1. **Position.** A4 starts from the seeds that survived A3; a row whose `proof` does not resolve to
    the A3 report goes back to A2. A row born from the baseline names its tier (`standard|frontier`) and
    cites the B0 source.
@@ -182,7 +199,8 @@ Apply the contract in §4. Only what the loop adds lives here:
 5. **The decision block lives on the page** — `operator: <ids>` or `operator: pending`.
 6. **A5 may not start on `operator: pending`.** A row a later round cancels is `superseded` and kept.
 
-**A-G5:** every row has status, a located subject, an impact map, proof or `not verified`, an
-evidence level, a success metric with its protocol and a rollback; every row answers exactly the 16
-`[MUST]` ids in one line each; the page names the plan file; P1–P6 pass (`check_proposal.py` for
-P1–P2); the decision is recorded.
+**A-G5:** each proposal row has status, located subject, impact map, proof, evidence level, metric
+protocol, rollback and value case; actionable rows prove positive return over no change. Each row
+answers exactly 16 distinct, non-empty `[MUST]` ids; P1–P6, plan and decision pass
+(`scripts/check_proposal.py`, covered by `scripts/test_check_proposal.py`). Otherwise a validated
+`NO_PROPOSAL` replaces the page.

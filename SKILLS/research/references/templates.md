@@ -21,8 +21,45 @@ operator: <accepted ids> | operator: pending
 ### <id> · <imperative title: the object that changes>
 - **status**: | **subject**: | **impact map**:
 - **what / why**: | **proof**: | **evidence level**: R<n> → R<m>
+- **value case**: baseline: <evidence + locator>; affected: <user/decision>; return vs no-change: <outcome + horizon>; cost/risk: <trade-off>; net decision: positive
 - **success metric + protocol**: | **entropy ledger**: → reduces | neutral | adds-low | adds-high
 - **size / risk**: | **depends / blocks**: | **rollback**:
+```
+
+**No-proposal decision** — when no candidate clears the material-value gate, write this note in the
+target's research store instead of an empty or padded proposal page. `scripts/check_proposal.py`
+validates the note.
+
+```markdown
+---
+decision: NO_PROPOSAL
+date: YYYY-MM-DD HH:MM
+target: <target root>
+scope: <what was examined>
+candidates_screened: <non-negative integer>
+accepted_rows: 0
+reason: No candidate has a material positive return over no change.
+evidence: <locators showing the baseline and the value screen>
+reopen: <specific user signal, requirement or measurement that changes the decision>
+operator: none
+---
+
+# No-proposal decision
+
+## Scope
+<target boundary and baseline>
+
+## Screened candidates
+<candidate ids and why each did not clear the value gate, or why none were found>
+
+## Value gate
+<why the expected return does not exceed cost/risk, or why no change is the better option>
+
+## Evidence
+<locators and commands reviewed>
+
+## Reopen condition
+<the evidence that would justify another pass>
 ```
 
 **Ranking table**

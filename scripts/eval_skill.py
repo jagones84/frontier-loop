@@ -151,6 +151,13 @@ def _hardcoded_state(tmp: Path) -> None:
                     encoding="utf-8")
 
 
+def _replace_once(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != 1:
+        raise ValueError(f"expected one mutation anchor in {path.name}, found {text.count(old)}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
 def run_probes() -> tuple[bool, str]:
     """Drift audit: mutations of a copy must fail a named check; an edit that preserves meaning must not."""
     skill_p = "SKILLS/research/SKILL.md"
@@ -192,13 +199,55 @@ def run_probes() -> tuple[bool, str]:
         ("meaning_preserving_edit", None,
          lambda t: (t / skill_p).write_text(read(t / skill_p).replace(
              "## 3. Where the detail lives", "## 3. Reference map"))),
-        ("proposal_without_proof", "proposal_rows",
+("proposal_without_proof", "proposal_rows",
          lambda t: _write_proposal(t, "2026-01-01_probe.md",
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
              "|---|---|---|---|---|---|\n"
              "| X-1 | accepted | none | not measured | none | — |\n")),
+        ("v66_self_proposal_without_value_case", "proposal_rows",
+         lambda t: _write_proposal(t, "2026-11-14_i45.md",
+             "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "| --- | --- | --- | --- | --- | --- |\n"
+             "| I45-1 | accepted | a test | 0 → 1 check | one counterexample | revert |\n")),
+        ("value_case_validator_removed", "proposal_value_tests",
+         lambda t: _replace_once(
+             t / "scripts/check_proposal.py",
+             "            errors.extend(value_case_errors(block, rid))",
+             "            pass  # value case removed by drift probe")),
+        ("empty_must_answer_check_removed", "proposal_value_tests",
+         lambda t: _replace_once(
+             t / "scripts/check_proposal.py",
+             'if number in want and not re.search(r"[A-Za-z0-9]", answer):',
+             "if False:")),
+        ("duplicate_must_answer_check_removed", "proposal_value_tests",
+         lambda t: _replace_once(
+             t / "scripts/check_proposal.py",
+             "            if number in seen:",
+             "            if False:")),
+        ("report_target_validator_removed", "report_contract_tests",
+         lambda t: _replace_once(
+             t / "scripts/check_sources.py",
+             '            required_fields = (*REPORT_FIELDS, "target")',
+             "            required_fields = REPORT_FIELDS")),
+        ("report_tldr_limit_removed", "report_contract_tests",
+         lambda t: _replace_once(
+             t / "scripts/check_sources.py",
+             "and not 8 <= len(bullets) <= 10",
+             "and False")),
+        ("proposal_value_rule_removed", "proposal_value_rules",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace(
+                 "no minimum candidate count",
+                 "candidate count is a minimum"), encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
+         lambda t: _write_proposal(t, "2026-11-14_i45.md",
+             "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
+             "| id | status | proof | metric + protocol | falsifier | rollback |\n"
+             "| --- | --- | --- | --- | --- | --- |\n"
+             "| I45-1 | accepted | a test | 0 → 1 check | one counterexample | revert |\n")),
+        ("pre_v66_probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-01-02_probe.md",
              "---\ntitle: probe\niteration: I0\nstatus: applied\n---\n\n"
              "| id | status | proof | metric + protocol | falsifier | rollback |\n"
@@ -431,11 +480,11 @@ def main() -> int:
     miss = [s for s in sections if s not in report_flat]
     check("report_sections", not miss, f"missing: {miss}" if miss else "8 sections")
 
-    # 8. proposal row: twelve fields
+    # 8. proposal row: thirteen fields, including a material value case
     prop = read(REFS / "proposal.md")
     block = prop.split("### 4.3", 1)[1].split("### 4.4", 1)[0] if "### 4.3" in prop else ""
     rows = [l for l in block.splitlines() if re.match(r"\|\s*`[a-z /]+`\s*\|", l)]
-    check("proposal_fields", len(rows) == 12, f"{len(rows)} fields, expected 12")
+    check("proposal_fields", len(rows) == 13, f"{len(rows)} fields, expected 13")
 
     # 9. battery: 75 questions, 16 [MUST] (only question lines count, not the prose around them)
     battery = read(REFS / "battery.md")
@@ -444,27 +493,79 @@ def main() -> int:
     check("battery_counts", q == 75 and len(must_ids) == 16, f"{q} questions, {len(must_ids)} [MUST]")
 
     # 9b. the A4 page checker: a complete page passes, a page missing one [MUST] fails
-    page = ("Topic: t\nDate: 2026-11-13 14:05\nAnchor: a\nTarget: t\nPlan: p\noperator: pending\n\n"
-            "### X-1 · a row\n"
-            + "".join(f"- **{f}**: x\n" for f in (
-                "status", "subject", "impact map", "what / why", "proof", "evidence level",
-                "success metric + protocol", "entropy ledger", "size / risk", "depends / blocks",
-                "rollback"))
-            + "\n#### X-1 — the sixteen [MUST] questions\n"
-            + "".join(f"- Q{i} x\n" for i in must_ids))
+    field_values = {
+        "status": "new",
+        "subject": "`tests/test_target.py:10` input validation",
+        "impact map": "`target.py` callers and validation tests",
+        "what / why": "Reject invalid input before processing",
+        "value case": (
+            "baseline: invalid input passes `tests/test_target.py:10`; "
+            "affected: callers relying on validated input; "
+            "return vs no-change: 5/5 regression runs reject it instead of accepting it by next release; "
+            "cost/risk: one local check to maintain; net decision: positive."
+        ),
+        "proof": "`tests/test_target.py::test_rejects_invalid_input`",
+        "evidence level": "R1 -> R3",
+        "success metric + protocol": "5/5 runs reject invalid input",
+        "entropy ledger": "one test -> adds-low",
+        "size / risk": "S; invalid input is rejected",
+        "depends / blocks": "none",
+        "rollback": "revert the validation check",
+    }
+    fields = ("status", "subject", "impact map", "what / why", "value case", "proof",
+              "evidence level", "success metric + protocol", "entropy ledger",
+              "size / risk", "depends / blocks", "rollback")
+    answer_lines = "".join(
+        f"- Q{i} evidence at `tests/test_target.py:10` answers the question.\n"
+        for i in must_ids)
+    page = (
+        "Topic: t\nDate: 2026-11-14 14:05\nAnchor: a\nTarget: t\nPlan: p\noperator: pending\n\n"
+        "### X-1 · a row\n"
+        + "".join(f"- **{field}**: {field_values[field]}\n" for field in fields)
+        + "\n#### X-1 — the sixteen [MUST] questions\n"
+        + answer_lines
+    )
     with tempfile.TemporaryDirectory() as d:
-        good, bad, nodate = Path(d) / "good.md", Path(d) / "bad.md", Path(d) / "nodate.md"
+        good, bad, nodate, empty, duplicate = (
+            Path(d) / name for name in ("good.md", "bad.md", "nodate.md", "empty.md", "duplicate.md"))
         good.write_text(page, encoding="utf-8")
-        bad.write_text(page.replace(f"- Q{must_ids[-1]} x\n", ""), encoding="utf-8")
-        nodate.write_text(page.replace("Date: 2026-11-13 14:05\n", ""), encoding="utf-8")
+        last_answer = f"- Q{must_ids[-1]} evidence at `tests/test_target.py:10` answers the question.\n"
+        bad.write_text(page.replace(last_answer, ""), encoding="utf-8")
+        nodate.write_text(page.replace("Date: 2026-11-14 14:05\n", ""), encoding="utf-8")
+        first_answer = f"- Q{must_ids[0]} evidence at `tests/test_target.py:10` answers the question."
+        empty.write_text(page.replace(first_answer, f"- Q{must_ids[0]} "), encoding="utf-8")
+        duplicate.write_text(page.replace(
+            first_answer, first_answer + "\n" + first_answer), encoding="utf-8")
         def clean(p: Path) -> bool:
             return subprocess.run(
                 [sys.executable, str(ROOT / "scripts/check_proposal.py"), str(p)],
                 capture_output=True).returncode == 0
-        good_ok, bad_ok, nodate_ok = clean(good), clean(bad), clean(nodate)
-    check("proposal_must", good_ok and not bad_ok and not nodate_ok,
+        good_ok, bad_ok, nodate_ok, empty_ok, duplicate_ok = (
+            clean(p) for p in (good, bad, nodate, empty, duplicate))
+    check("proposal_must", good_ok and not bad_ok and not nodate_ok
+          and not empty_ok and not duplicate_ok,
           f"{len(must_ids)} ids; complete {'PASS' if good_ok else 'FAIL'}, "
-          f"one missing {'PASS' if bad_ok else 'FAIL'}, no date {'PASS' if nodate_ok else 'FAIL'}")
+          f"missing/empty/duplicate/date rejected "
+          f"{'PASS' if not bad_ok and not empty_ok and not duplicate_ok and not nodate_ok else 'FAIL'}")
+
+    # 9c. regressions introduced by v66: proposal value and report boundary contracts
+    value_rules = read(REFS / "artifact-cycle.md") + "\n" + prop
+    value_terms = ("no minimum candidate count", "NO_PROPOSAL", "return over doing nothing", "value case")
+    value_missing = [term for term in value_terms if term.lower() not in value_rules.lower()]
+    check("proposal_value_rules", not value_missing,
+          f"missing: {value_missing}" if value_missing else "screen, net return, and no-proposal route")
+    proposal_test = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/test_check_proposal.py")],
+        capture_output=True, text=True, cwd=ROOT)
+    check("proposal_value_tests", proposal_test.returncode == 0,
+          (proposal_test.stdout + proposal_test.stderr).strip().splitlines()[-1]
+          if proposal_test.stdout or proposal_test.stderr else f"exit {proposal_test.returncode}")
+    report_test = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/test_check_sources.py")],
+        capture_output=True, text=True, cwd=ROOT)
+    check("report_contract_tests", report_test.returncode == 0,
+          (report_test.stdout + report_test.stderr).strip().splitlines()[-1]
+          if report_test.stdout or report_test.stderr else f"exit {report_test.returncode}")
 
     # 10. verifier sections V.1..V.6
     ver = read(REFS / "verifier.md")
@@ -541,6 +642,10 @@ def main() -> int:
             continue
         header = [c.strip().lower() for c in lines[0].strip().strip("|").split("|")]
         need = ["id", "status", "proof", "metric", "falsifier", "rollback"]
+        iteration = re.search(r"^iteration:\s*I(\d+)", body, re.M)
+        value_contract = bool(iteration and int(iteration.group(1)) >= 45)
+        if value_contract:
+            need.append("value case")
         missing = [n for n in need if not any(n in h for h in header)]
         if missing:
             prop_bad.append(f"{page.name}: missing columns {missing}")
@@ -559,6 +664,7 @@ def main() -> int:
             proof = cells[idx["proof"]].lower()
             metric = cells[idx["metric"]].lower()
             rollback = cells[idx["rollback"]].strip().lower()
+            value_case = cells[idx["value case"]].lower() if value_contract else ""
             if status not in ("accepted", "rejected", "parked", "probe"):
                 prop_bad.append(f"{page.name}: unknown status {status!r}")
             if status == "accepted":
@@ -567,6 +673,9 @@ def main() -> int:
                     prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} without proof")
                 if "not measured" in metric:
                     prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} with no metric")
+                if value_contract and not all(term in value_case for term in (
+                        "baseline", "affected", "return vs no-change", "cost/risk", "net decision: positive")):
+                    prop_bad.append(f"{page.name}: accepted {cells[idx['id']]} without a positive value case")
             if status == "probe":
                 probes += 1
                 if proof in ("", "none", "not verified"):
@@ -806,7 +915,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 1505, "question": 736, "artifact": 1112, "self_improvement": 380}
+    ceilings = {"procedure": 1620, "question": 790, "artifact": 1220, "self_improvement": 390}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]
@@ -825,14 +934,16 @@ def main() -> int:
                     rule_table.append((cells[0], cells[1]))
     want = ["one copy per source", "register first", "no copy, no number",
             "generated files never hand-edited", "append-only payload", "no secrets",
-            "six report fields", "procedure is the text", "gates before done"]
+            "six report fields", "report target and 8–10 TL;DR bullets",
+            "procedure is the text", "gates before done", "A1 has no seed quota",
+            "A4 value case or NO_PROPOSAL"]
     have = [rule for rule, _ in rule_table]
     rule_bad = [f"missing rule: {r}" for r in want if r not in have]
     known = {n for n, _, _ in checks}
     for rule, inst in rule_table:
-        if inst == "judgement":
-            continue
         for part in (p.strip() for p in inst.split(",")):
+            if part == "judgement":
+                continue
             m = re.fullmatch(r"(check|gate|script):(.+)", part)
             if not m:
                 rule_bad.append(f"{rule}: {part!r} is not check:/gate:/script:/judgement")

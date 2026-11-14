@@ -46,10 +46,10 @@ type: landscape | comparison | deep-dive | weekly-watch | audit
 sources: [S-YYYY-MM-DD-NNN, ...]        # a closed range is allowed
 confidence: high | medium | low | partial (+ one clause; never a compound such as medium-high)
 supersedes: <path or none>
-# anchored runs — `anchor` and `target` always; `proposal` when one exists; `closure` once the
-# target closes the cycle
-anchor: <path to the anchor brief>
-target: <target project or path, or none>
+# `anchor` and `target` always; question door uses `none` for both; artifact door uses both paths
+# `proposal` when one exists; `closure` once the target closes the cycle
+anchor: <path to the artifact anchor brief, or none for a question>
+target: <target project or path, or none for a question>
 proposal: <path to the proposal page or round, or none>
 closure: <path to the closure note, or none>
 ---
@@ -81,6 +81,11 @@ in a **new dated file** with `supersedes:`; a pointer repair is a typo fix.
 
 A pointer (`anchor:`, `proposal:`, `closure:`) says `none`, `pending`, or a path that exists; gate 3
 resolves it from the archive root or the folder that holds it.
+
+For reports dated **2026-11-14 or later**, `target:` is mandatory. An unanchored question report uses
+`anchor: none` and `target: none`; an artifact-cycle report names both the anchor and target. Gate 3
+rejects a missing/mismatched pair and a TL;DR outside 8–10 bullets. Earlier reports keep their
+existing contract date; do not silently rewrite them.
 
 ### 6.1 Reading sources
 
