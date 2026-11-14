@@ -3,6 +3,11 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-14 (v68).** A market question — an IBD "Stock Market Today" video and the stored
+  market data behind it — needed a leaf of its own: public-market state and the rules an investor
+  applies to it recur and have no home under `Business`. `report.md`'s taxonomy now lists
+  `Markets_Investing` under `Business`, so the published tree names the leaf the archive now
+  holds. No other contract changes.
 - **2026-11-14 (v67).** The longrun consumer (a fresh session on `glm-5.3-flash`) produced a
   substantiated value case that `check_proposal.py` rejected on three false negatives: a count
   outcome ("the suite reports OK 13/13") was outside the return vocabulary, the horizon

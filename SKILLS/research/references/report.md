@@ -27,7 +27,8 @@ Systems_Infrastructure/{GPU_Hardware, Distributed_Systems, Cloud_Deployment,
                         Networking_Security, Edge_On_Device_AI, Observability_Reliability}
 Science/{Scientific_Discovery, Chemistry_Materials, Physics_Astronomy, Climate_Earth_Science}
 Policy_and_Society/{AI_Governance_Regulation, Privacy, Societal_Impact, Education_and_Work}
-Business/{Market_Competitive_Intelligence, Product_Strategy, Startups_Funding}
+Business/{Market_Competitive_Intelligence, Product_Strategy, Startups_Funding,
+         Markets_Investing}
 ```
 
 A new leaf only for a distinct subject that will recur; nearest parent otherwise. Folder and file
