@@ -241,6 +241,10 @@ def run_probes() -> tuple[bool, str]:
              read(t / refs / "artifact-cycle.md").replace(
                  "no minimum candidate count",
                  "candidate count is a minimum"), encoding="utf-8")),
+        ("b0_adjacent_clause_removed", "b0_adjacent",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace("adjacent class", "another kind"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -825,6 +829,13 @@ def main() -> int:
     cyc = read(REFS / "artifact-cycle.md")
     stages = [s for s in ("A0", "B0", "A1", "A2", "A3", "A4") if not re.search(rf"### 3\.\d {s}\b", cyc)]
     check("cycle_stages", not stages, f"missing: {stages}" if stages else "A0,B0,A1,A2,A3,A4")
+
+    # 11b. B0's competitor set is same-class plus at most one adjacent-class row that names its mechanism
+    b0 = cyc.split("### 3.2", 1)[1].split("### 3.3", 1)[0] if "### 3.2" in cyc else ""
+    adjacent_ok = "adjacent class" in b0 and "mechanism" in b0
+    check("b0_adjacent", adjacent_ok,
+          "one adjacent-class row, mechanism named" if adjacent_ok
+          else "B0 step 1 admits no adjacent-class row with a named mechanism")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

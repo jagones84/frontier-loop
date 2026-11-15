@@ -58,8 +58,9 @@ failures someone happened to hit — and the proposal improves the artifact inst
 state of the art. So one bounded, outward pass, after A0 and before the portfolio:
 
 1. **Classify.** One sentence: what kind of thing this is (an agent harness, a compiler, a docs site)
-   and who else ships that kind — the competitor set is **named**, not implied, so the operator can
-   correct it at the gate. It comes from Identity and Purpose, never from the gap ledger.
+   and who else ships that kind — the competitor set is **named**, not implied, so the gate can
+   correct it; **at most one** row may come from an **adjacent class**, and it names the mechanism it
+   shares. It comes from Identity and Purpose, never from the gap ledger.
 2. **Reference model.** From the field — standards, official docs, competing implementations,
    benchmarks, recent papers — build a capability table: `capability | source | tier`, where tier is
    `standard` (what a competent artifact of this class does today) or `frontier` (what current research
