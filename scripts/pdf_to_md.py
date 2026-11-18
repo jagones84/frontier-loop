@@ -125,11 +125,20 @@ def main() -> int:
     os.makedirs(images_dir, exist_ok=True)
     artifacts = sorted(name for name in os.listdir(tmp_dir) if name.endswith(".png"))
     figures = []
-    rename: dict[str, str] = {}
+    rename: dict[str, str | None] = {}
+    seen: set[str] = set()
+    kept = 0
     for position, name in enumerate(artifacts, 1):
         picture = doc.pictures[position - 1] if position - 1 < len(doc.pictures) else None
         page = page_of(picture) if picture is not None else 0
-        new_name = f"p{page:03d}_{position:02d}.png"
+        digest = hashlib.sha256(open(os.path.join(tmp_dir, name), "rb").read()).hexdigest()
+        if digest in seen:
+            rename[name] = None
+            os.remove(os.path.join(tmp_dir, name))
+            continue
+        seen.add(digest)
+        kept += 1
+        new_name = f"p{page:03d}_{kept:02d}.png"
         shutil.move(os.path.join(tmp_dir, name), os.path.join(images_dir, new_name))
         rename[name] = new_name
         figures.append({"page": page, "path": f"images/{new_name}"})
@@ -140,7 +149,10 @@ def main() -> int:
         def replace(match: re.Match[str]) -> str:
             target = match.group(1)
             name = os.path.basename(target)
-            return f"![figure](images/{rename[name]})" if name in rename else match.group(0)
+            if name not in rename:
+                return match.group(0)
+            new_name = rename[name]
+            return f"![figure](images/{new_name})" if new_name else ""
 
         markdown = IMAGE_LINK.sub(replace, markdown)
         with open(md_path, "w", encoding="utf-8") as fh:

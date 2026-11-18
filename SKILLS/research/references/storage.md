@@ -19,9 +19,10 @@
 
 The folder is named after the source (`<slug>_<arxiv-id>`, or `<fetch-date>_<slug>` for a page); the URL record is primary, the bytes are what it produced.
 
-**One physical copy, in the leaf that owns it** — the first leaf, sorted, among those whose reports
-cite it. Another citing leaf gets a **relative symlink to the whole `urls/<stem>/` folder**. No
-bytes are duplicated anywhere.
+**One physical copy, in the leaf that owns it** — the leaf named in the batch line and recorded in
+the registry row. Every other leaf whose reports cite it gets a **relative symlink to the whole
+`urls/<stem>/` folder**, created by `render_indices.py`. No bytes are duplicated anywhere, and a
+source is never moved to follow a later citation.
 
 **No local copy → no number and no quote.** Fetch it, or mark the claim `UNVERIFIED` and keep it out of findings.
 

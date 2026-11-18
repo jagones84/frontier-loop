@@ -3,6 +3,18 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-19 (v73).** Two corrections found while auditing the sources behind longrun's R106–R115
+  commits. (1) §1.1 of `storage.md` named an owner no script computes — "the first leaf, sorted,
+  among those whose reports cite it" — but the leaf is fixed before any report exists, in the batch
+  line, and `render_indices.py` treats that folder as the owner while every other citing leaf gets a
+  symlink; the sort rule was never enforced and archived sources already diverge from it. §1.1 now
+  says the batch-line leaf (the registry row) owns the copy and that a source is never moved to
+  follow a later citation. (2) `scripts/pdf_to_md.py` emitted one PNG per docling picture, including
+  byte-identical page decorations: arXiv 2611.10058 stored 29 "figures" of which 20 were the same
+  27×26 icon, and the positional file suffixes then made `md_format.py` number the kept images
+  1,2,3,4,7,14… Identical assets are now collapsed to one (their Markdown links dropped) and the
+  kept figures are numbered sequentially, so that copy re-extracts to 10 figures numbered 1–10.
+  Wording and script only; no gate, `[MUST]` or report-contract change.
 - **2026-11-15 (v72).** B0's competitor set is same-class by construction, so a capability only an
   adjacent class ships stays invisible until an operator happens to import it out of band — the path
   v62 took, which left no stage able to repeat it. `artifact-cycle.md` §3.2 step 1 (Classify) now
