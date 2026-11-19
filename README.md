@@ -40,7 +40,7 @@ No configuration file: **the repository is the archive**. `data/` and `SOURCES.m
 credential is needed: the procedure uses none. The external skills it names (`arxiv`, `tavily`,
 `perplexity`, …) are optional and live in your agent's own skill directory.
 
-A batch is a file under `scripts/batches/`, one line per source; the three line shapes are in
+A batch is a file under `scripts/batches/`, one line per source; the four line shapes are in
 `template/batches/example.txt`, and `bash scripts/fetch_sources.sh --batch <file>` is the only way
 bytes enter the archive.
 

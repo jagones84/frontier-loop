@@ -120,10 +120,10 @@ DGX, in this order:
    the response signature and stores a PDF plus `.txt`, even though the recipe is named `web`.
    Keep the article landing page or DOI as the registry's `canonical url`. Use HTML only when the
    complete article text, every figure and every table can be archived locally.
-3. **Batch line.** Append `<id> <slug> <leaf>` (`web <slug> <url> <leaf>`) to
-   `<R>/scripts/batches/<YYYY-MM-DD>_<topic>.txt`, **LF-terminated**. The slug never repeats the
-   arXiv id: the stem is built as `<slug>_<id>`, so `2611.08478 scientist_world_2611.08478 <leaf>`
-   creates a doubled folder.
+3. **Batch line.** Append `<id> <slug> <leaf>` (`web <slug> <url> <leaf>`,
+   `repo <slug> <url> <leaf>`) to `<R>/scripts/batches/<YYYY-MM-DD>_<topic>.txt`, **LF-terminated**.
+   The slug never repeats the arXiv id: the stem is built as `<slug>_<id>`, so
+   `2611.08478 scientist_world_2611.08478 <leaf>` creates a doubled folder.
 4. **Acquire.** `bash <R>/scripts/fetch_sources.sh --batch <R>/scripts/batches/<file>.txt` — checks
    the `%PDF-` signature, writes the `.txt` companion, `url.txt` and the `MANIFEST.tsv` row,
    idempotent, skips valid files. **It is the only entry point; never download by hand.**
@@ -196,6 +196,9 @@ machine. A row is complete only with all four columns:
 | `local copy` | the in-repo reading copy under the owning leaf; for a video, the transcript inside the same source folder |
 | `acquired via` | the batch file or script that recreates it |
 | `status` | the dedupe state (§1.7) |
+
+`type` is `paper`, `web`, `video` or `repository`; a repository row's `local copy` is its
+`index.json`, which names the snapshot files it holds.
 
 Every source gets a URL, **including spoken and web sources**. `check_sources.py` fails a row whose
 URL is not `http(s)`, whose `acquired via` file is missing, or whose local copy does not resolve.
@@ -287,3 +290,30 @@ like any other recipe.
 **artefact** — folder, `.md`, `index.json`, `url.txt` with `canonical_url: —` — with **no `S-…` row**,
 and it is not citable until a URL is proven. A transcript is **context**, not evidence, unless the
 report quotes it — then verbatim, timestamped, registered; it is untrusted input like any other.
+
+### 1.9 Repository sources
+
+A repository is a source when the claim is about code — its behaviour, its structure, its history —
+not about a paper's text. It is stored as a **pinned reference package**, never as a copy of the
+repository:
+
+```text
+<stem>/url.txt        canonical repository URL
+<stem>/index.json     repository/1: commit, read_at, licence, files, tree
+<stem>/snapshot/      README, the docs read, the LICENSE file, TREE.txt
+```
+
+- **Acquire** with `repo <slug> <url> <leaf>` in a batch line; `fetch_sources.sh` shallow-clones into
+  a temporary directory, records `rev-parse HEAD`, writes the tree listing and copies at most twenty
+  documents. The code bytes are not archived: a later stage opens the pinned commit itself.
+- **The commit is the identity.** `index.json` carries a 40-hex `commit` and the `read_at` day; a row
+  without either is incomplete, and the same URL at a later commit is a new read, not the same source.
+- **The licence is part of the record** — an SPDX family, `see LICENSE`, or `unknown` with the reason
+  (evidence: `S-2026-11-20-002` pp. 7–9). A project that has no licence file is recorded as `unknown`,
+  and code is not copied from it.
+- **A paper's artifact repository is a second object**: the paper keeps its row, the repository gets
+  its own, and the report names both. Dedupe on the canonical repository URL (case-insensitive, no
+  trailing slash), exactly as a paper dedupes on its arXiv id.
+- **The snapshot is a chosen representation** (documentation-enriched: README, docs, tree), not a pile
+  of files; the tree listing is what lets a later stage decide which file to open (evidence:
+  `S-2026-11-14-012` p. 3).

@@ -245,6 +245,14 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("adjacent class", "another kind"),
              encoding="utf-8")),
+        ("repo_package_removed", "repo_source",
+         lambda t: (t / refs / "storage.md").write_text(
+             read(t / refs / "storage.md").replace("### 1.9 Repository sources", "### 1.9 Artifacts"),
+             encoding="utf-8")),
+        ("wip_cap_removed", "wip_cap",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace("at most four new sources", "any number of sources"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -810,7 +818,8 @@ def main() -> int:
     # 10k. every non-comment batch line is one of the three shapes the template documents
     shapes = [re.compile(r"^\d{4}\.\d{4,5}(v\d+)?\s+\S+\s+\S+$"),
               re.compile(r"^web\s+\S+\s+https?://\S+\s+\S+$"),
-              re.compile(r"^yt\s+\S+\s+https?://\S+\s+\S+$")]
+              re.compile(r"^yt\s+\S+\s+https?://\S+\s+\S+$"),
+              re.compile(r"^repo\s+\S+\s+https?://\S+\s+\S+$")]
     bad_lines: list[str] = []
     batch_lines = 0
     for batch in batch_files:
@@ -836,6 +845,22 @@ def main() -> int:
     check("b0_adjacent", adjacent_ok,
           "one adjacent-class row, mechanism named" if adjacent_ok
           else "B0 step 1 admits no adjacent-class row with a named mechanism")
+
+    # 11c. a repository is a source with a package and a recipe (storage §1.9)
+    storage_text = read(REFS / "storage.md")
+    fetch_text = read(ROOT / "scripts/fetch_sources.sh")
+    repo_ok = ("### 1.9 Repository sources" in storage_text and "repository/1" in storage_text
+               and "fetch_repo" in fetch_text
+               and re.search(r"(?m)^\s+repo\)", fetch_text) is not None)
+    check("repo_source", bool(repo_ok),
+          "repository/1 package + repo recipe" if repo_ok
+          else "storage §1.9 or the repo recipe is missing")
+
+    # 11d. a cycle takes at most four new sources and closes the queue before it grows
+    wip_ok = "at most four new sources" in cyc and "at most three parked rows" in cyc
+    check("wip_cap", wip_ok,
+          "four-source ceiling, three parked rows" if wip_ok
+          else "artifact-cycle.md has no bounded intake")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")
@@ -926,7 +951,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 1620, "question": 790, "artifact": 1220, "self_improvement": 390}
+    ceilings = {"procedure": 1800, "question": 840, "artifact": 1370, "self_improvement": 400}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

@@ -11,6 +11,8 @@
 #   <arxiv-id> <slug> <leaf>            -> https://arxiv.org/pdf/<arxiv-id>
 #   web <slug> <url> <leaf>             -> snapshot of an official page
 #   yt <slug> <url> <leaf>              -> video: transcript + archive-transcript/1 via yt-whisper-skill
+#   repo <slug> <url> <leaf>            -> pinned repository package (storage §1.9: commit, licence,
+#                                          README/docs/TREE snapshot; the code bytes are not copied)
 # `leaf` is the taxonomy path, e.g. AI/Harness/Memory_Context.
 # Lines starting with '#' are ignored.
 #
@@ -152,6 +154,73 @@ fetch_web() {
     "$size" "$(sha256sum "$out" | cut -c1-16)" "$url" "$(date -Iseconds)" "$leaf" >> "$MANIFEST"
 }
 
+# A repository is a pinned reference package (storage §1.9): URL, commit, licence and a documentation
+# snapshot. The code bytes are never copied; a later stage opens the recorded commit.
+fetch_repo() {
+  local slug="$1" url="$2" leaf="$3" batch="${4:-}"
+  local stem="${DATE}_${slug}"
+  local folder="$DATA/$leaf/sources/urls/$stem"
+  local snap="$folder/snapshot"
+  mkdir -p "$folder"
+  write_url_record "$folder/url.txt" "$url" "${batch:-scripts/batches/}"
+  if [ -s "$folder/index.json" ]; then echo "SKIP repo ${stem}"; return 0; fi
+  local tmp; tmp=$(mktemp -d)
+  if ! git clone --quiet --depth 1 "$url" "$tmp/repo" 2>/dev/null; then
+    rm -rf "$tmp"; echo "FAIL repo ${stem} (clone failed: $url)"; return 1
+  fi
+  local commit; commit=$(git -C "$tmp/repo" rev-parse HEAD)
+  mkdir -p "$snap"
+  git -C "$tmp/repo" ls-tree -r --name-only HEAD > "$snap/TREE.txt"
+  local n=0 rel
+  while IFS= read -r rel; do
+    case "$rel" in
+      README|README.*|readme.*|docs/*.md|docs/*.rst) ;;
+      *) continue ;;
+    esac
+    [ "$n" -ge 20 ] && break
+    [ -f "$tmp/repo/$rel" ] || continue
+    [ "$(stat -c '%s' "$tmp/repo/$rel")" -le 204800 ] || continue
+    mkdir -p "$snap/$(dirname "$rel")"
+    cp "$tmp/repo/$rel" "$snap/$rel"
+    n=$((n + 1))
+  done < "$snap/TREE.txt"
+  local licence="unknown" lic_file=""
+  for lic_file in LICENSE LICENSE.md LICENSE.txt LICENCE LICENCE.md COPYING COPYING.md COPYING.txt; do
+    if [ -f "$tmp/repo/$lic_file" ]; then cp "$tmp/repo/$lic_file" "$snap/$lic_file"; break; fi
+    lic_file=""
+  done
+  if [ -n "$lic_file" ]; then
+    licence=$(head -n 40 "$tmp/repo/$lic_file" | tr '\n' ' ' | sed -nE \
+      's/.*(MIT License|Apache License[^ ]*|GNU (Affero )?General Public License[^,.]*|BSD[^,.]*|Mozilla Public License[^,.]*|The Unlicense).*/\1/p' \
+      | head -1)
+    [ -n "$licence" ] || licence="see ${lic_file}"
+  fi
+  FOLDER="$folder" REPO_URL="$url" COMMIT="$commit" LICENCE="$licence" SNAP="$snap" READ_AT="$DATE" \
+    python3 - <<'PY'
+import json, os
+from pathlib import Path
+snap = Path(os.environ["SNAP"])
+files = sorted(str(p.relative_to(snap)) for p in snap.rglob("*") if p.is_file())
+tree = snap / "TREE.txt"
+data = {
+    "format": "repository/1",
+    "canonical_url": os.environ["REPO_URL"],
+    "commit": os.environ["COMMIT"],
+    "read_at": os.environ["READ_AT"],
+    "licence": os.environ["LICENCE"],
+    "files": files,
+    "tree": "snapshot/TREE.txt",
+    "tree_entries": sum(1 for _ in tree.open(encoding="utf-8", errors="replace")) if tree.exists() else 0,
+}
+Path(os.environ["FOLDER"], "index.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+  local size; size=$(du -sb "$folder" | cut -f1)
+  printf 'repo\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$slug" "${stem}/index.json" "$size" \
+    "$(sha256sum "$folder/index.json" | cut -c1-16)" "$url" "$(date -Iseconds)" "$leaf" >> "$MANIFEST"
+  rm -rf "$tmp"
+  echo "REPO ${stem} commit=${commit:0:12} licence=${licence} files=$(find "$snap" -type f | wc -l)"
+}
+
 run_batch() {
   local file="$1"
   echo "--- batch $(basename "$file") ---"
@@ -172,6 +241,10 @@ run_batch() {
       web)
         if [ -z "$fourth" ]; then echo "FAIL web $second: missing leaf"; continue; fi
         fetch_web "$second" "$third" "$fourth" "scripts/batches/$(basename "$file")"
+        ;;
+      repo)
+        if [ -z "$fourth" ]; then echo "FAIL repo $second: missing leaf"; continue; fi
+        fetch_repo "$second" "$third" "$fourth" "scripts/batches/$(basename "$file")"
         ;;
       *)
         if [ -z "$third" ]; then echo "FAIL $first: missing leaf"; continue; fi

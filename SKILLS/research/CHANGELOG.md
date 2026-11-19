@@ -3,6 +3,23 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-20 (v75).** Two intake rules, both from the operator's 2026-11-20 request. (1) A
+  repository is a first-class source: `storage.md` §1.9 defines the `repository/1` package — the
+  canonical URL, a 40-hex `commit`, the `read_at` day, the licence and a documentation snapshot
+  (`README`, docs, `TREE.txt`) — and `fetch_sources.sh` gains the `repo <slug> <url> <leaf>` recipe
+  (shallow clone, pin, at most twenty documents, licence detection, manifest row). The code bytes are
+  never copied; A5 opens the recorded commit (`implementation.md` step 2). Evidence:
+  `S-2026-11-20-001` pp. 6–7 (temporal isolation; 62.0 → 28.0 when history is removed),
+  `S-2026-11-20-002` pp. 7–9 (92 % functional vs 59 % licence-constrained; preservation 61 %),
+  `S-2026-11-14-012` p. 3 (a repository is read through a chosen view). (2) The intake is bounded:
+  `artifact-cycle.md` §3.4 acquires **at most four new sources per cycle**, parks a fifth with a
+  reopen condition, opens the next A2 only after A6 or an explicit park, and keeps at most three
+  parked rows — the compact state is `HANDOFF.md` + `06-next.md`, the bytes are the archive
+  (`S-2026-11-20-003` pp. 1–2, 7–8). `SKILL.md`'s A2 run-sheet row names the ceiling.
+  `scripts/eval_skill.py` gains `repo_source` and `wip_cap` with one mutation probe each and the
+  `repo` batch shape; ceilings raised once in `.agent/gates/2026-11-20_i45-cost-ceiling.md`. No
+  `[MUST]` change; the abstract rule needed no edit (already at `question-track.md:17`,
+  `artifact-cycle.md:154` and the run sheet).
 - **2026-11-20 (v74).** Placement is now an explicit A5 decision. A working change can still be a defect
   when its file lands outside the package that owns the subject, or when one subject grows a new
   top-level folder: the next reader cannot find it and the repository loses its map. `implementation.md`

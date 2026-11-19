@@ -10,7 +10,9 @@ Before the first edit, per accepted row:
 1. Open the row's `proof` and the source it names; read the figure, table or line itself, not prose
    about it, and the complete file rather than an excerpt.
 2. Re-locate the `subject` in the live tree: a moved symbol, a renamed key or a new schema version is
-   a corrected row, not an improvised edit.
+   a corrected row, not an improvised edit. When the proof is a repository source, open its
+   `index.json` `commit` — never the default branch — and read the file the row names at that commit
+   (storage §1.9).
 3. **Choose the home from the target's architecture.** Name the package and subfolder that already owns
    this subject and put the file there — never where it is convenient, and never a new top-level folder
    for one subject. A file only a test imports is not a runtime seam; a file the app imports belongs in

@@ -160,6 +160,12 @@ are explicitly rejected with the reason. Zero candidates is a valid result, not 
    the budget cannot ground is proposed as `not verified`. This is the channel for a topic the artifact
    never had: without it the study is the ceiling of the proposal.
 
+**Bounded intake.** One cycle acquires **at most four new sources**; a fifth is parked in the queue
+with its reopen condition, never fetched. The next cycle's A2 opens only after the previous cycle
+reached A6 or was explicitly parked, and **at most three parked rows** are live. The compact state is
+`HANDOFF.md` plus `06-next.md`; the stored bytes are the archive, not the working set, so a source is
+read on demand and a cycle never carries the whole corpus (evidence: `S-2026-11-20-003` pp. 1–2, 7–8).
+
 **Coverage floor per cluster:** one nearest neighbour per seed, one negative/contradicting source,
 one source from outside the anchor's subfield. Log to
 `02-retrieval.md` in the cycle folder. **A-G3:** corpus keyed, deduped, logged, floor met

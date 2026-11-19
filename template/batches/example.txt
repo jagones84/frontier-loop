@@ -5,3 +5,5 @@
 web example-page https://example.org/report AI/Harness/Memory_Context
 # yt <slug> <url> <leaf>
 yt example-talk https://www.youtube.com/watch?v=XXXXXXXXXXX AI/Harness/Memory_Context
+# repo <slug> <url> <leaf>
+repo example-repo https://github.com/owner/project AI/Harness/Memory_Context

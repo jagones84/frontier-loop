@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 74
+version: 75
 ---
 
 # Research — one procedure, two tracks
@@ -58,7 +58,8 @@ The preflight question set is produced at A1 and approved at the operator gate:
 
 Source classes are not interchangeable: a paper carries a claim and a method, a talk context and
 practice, a repository behaviour, an issue intent. Store all the same way (§1); a video transcript is
-the video's text companion, never a source of its own.
+the video's text companion, never a source of its own, and a repository is stored pinned to a commit
+with its licence (§1.9), never as a copy of the code.
 
 The artifact door ends in either a **formal proposal harmonised with the target** or an evidence-backed
 `NO_PROPOSAL` decision. Its rules, layout, naming and constraints decide the proposal's shape; a
@@ -137,7 +138,7 @@ cannot name the artifact, the stage did not happen.
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row, the artifact's gate state at the anchor |
 | 2 | B0: the class baseline | `00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator; the competitor set and the applied window are stated |
 | 3 | A1: gap analysis, then the value-screened portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 0–9 candidates, each with falsifier and value case; no quota to fill |
-| 4 | A2: ground selected value-positive or decision-critical uncertain seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named; the stubs it promoted recorded; skip A2/A3 when no selected uncertainty can change the value decision |
+| 4 | A2: ground selected value-positive or decision-critical uncertain seeds | `02-retrieval.md` + the report | corpus keyed, deduped, coverage floor met or named, at most four new sources (§3.4); the stubs it promoted recorded; skip A2/A3 when no selected uncertainty can change the value decision |
 | 5 | A3: the anchored report | the dated report | novelty ledger, class delta, the killed seeds, the cycle position |
 | 6 | A4: the proposal page or no-proposal decision | the file in the target's store | value-positive rows only: thirteen fields, the 16 `[MUST]` answers, ranking, decision block; otherwise a `NO_PROPOSAL` note |
 | 7 | record the decision | `operator: <ids>` or `operator: none (NO_PROPOSAL)` | A5 may start only for accepted value-positive rows; `pending` blocks it |

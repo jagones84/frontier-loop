@@ -118,6 +118,13 @@ def render() -> tuple[str, list[str], list[str]]:
         if os.path.isfile(md_copy):
             with open(md_copy, encoding="utf-8", errors="replace") as fh:
                 is_document = "format: archive-markdown/1" in fh.read(1024)
+        is_repo = False
+        repo_index = os.path.join(folder, "index.json")
+        if not downloads and os.path.isfile(repo_index):
+            with open(repo_index, encoding="utf-8", errors="replace") as fh:
+                is_repo = '"format": "repository/1"' in fh.read()
+            if is_repo:
+                downloads = ["index.json"]
         is_video = False
         if not downloads and os.path.isfile(os.path.join(folder, f"{stem}.txt")):
             downloads = [f"{stem}.txt"]
@@ -127,13 +134,13 @@ def render() -> tuple[str, list[str], list[str]]:
             continue
         download = os.path.join(folder, downloads[0])
         record = parse_record(folder)
-        arxiv = None if is_video else ARXIV_ID.search(stem)
+        arxiv = None if (is_video or is_repo) else ARXIV_ID.search(stem)
         if arxiv:
             arxiv_id = arxiv.group(1)
             slug = stem[: arxiv.start()].rstrip("_")
             source_url = f"https://arxiv.org/pdf/{arxiv_id}"
         else:
-            arxiv_id = "video" if is_video else "web"
+            arxiv_id = "repo" if is_repo else ("video" if is_video else "web")
             slug = stem if is_video else WEB_PREFIX.sub("", stem)
             source_url = record.get("canonical_url", "")
             if not source_url:
