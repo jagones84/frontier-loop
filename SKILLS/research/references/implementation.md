@@ -11,10 +11,14 @@ Before the first edit, per accepted row:
    about it, and the complete file rather than an excerpt.
 2. Re-locate the `subject` in the live tree: a moved symbol, a renamed key or a new schema version is
    a corrected row, not an improvised edit.
-3. Run the command or test the row names and record what it prints now.
-4. Only then edit. If the code, the source and the row disagree, **the live code wins** and the row is
+3. **Choose the home from the target's architecture.** Name the package and subfolder that already owns
+   this subject and put the file there — never where it is convenient, and never a new top-level folder
+   for one subject. A file only a test imports is not a runtime seam; a file the app imports belongs in
+   the package that imports it. If the target has a written layout rule, that rule wins.
+4. Run the command or test the row names and record what it prints now.
+5. Only then edit. If the code, the source and the row disagree, **the live code wins** and the row is
    corrected first — a round on the page when the decision moves, a note in the plan otherwise.
-5. If one point is still doubtful — the API changed, the paper's table contradicts its text, the key
+6. If one point is still doubtful — the API changed, the paper's table contradicts its text, the key
    has no documented default — **research that point alone** under A2's rules (primary source, local
    copy, registry row, locator), then return to the row. Never guess, and never widen the round.
 

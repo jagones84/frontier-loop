@@ -3,6 +3,14 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-20 (v74).** Placement is now an explicit A5 decision. A working change can still be a defect
+  when its file lands outside the package that owns the subject, or when one subject grows a new
+  top-level folder: the next reader cannot find it and the repository loses its map. `implementation.md`
+  §5A gains step 3 "Choose the home from the target's architecture" (owning package and subfolder; a
+  file only a test imports is not a runtime seam; the target's written layout rule wins), and `SKILL.md`
+  states the same rule beside "Who edits the target" plus the §5A row of the reference table. A change
+  also updates the tree map, importers, tests and docs that name the path. No `[MUST]` change.
+
 - **2026-11-19 (v73).** Two corrections found while auditing the sources behind longrun's R106–R115
   commits. (1) §1.1 of `storage.md` named an owner no script computes — "the first leaf, sorted,
   among those whose reports cite it" — but the leaf is fixed before any report exists, in the batch

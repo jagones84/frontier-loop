@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 73
+version: 74
 ---
 
 # Research — one procedure, two tracks
@@ -148,6 +148,13 @@ cannot name the artifact, the stage did not happen.
 the target's agent; when this run also owns the target, the target's rules win and this file supplies
 only the evidence package. This procedure never writes into `<T>`'s code on its own authority.
 
+**Placement is part of the change.** Before the first edit, name the file's home from the target's own
+architecture: the owning package and subfolder that already handles this subject — a checker with the
+checkers, a runtime module with the package the app imports, an executor with the executors. A new file
+in the wrong folder, or a new top-level folder for one subject, is a defect even when the code works.
+The same change updates the tree map, every importer, the tests and the docs that name the path; the
+detail is in [`references/implementation.md`](references/implementation.md) §5A.
+
 ## 3. Where the detail lives
 
 Open one file per stage, when the stage runs. Nothing is optional content: it is deferred content.
@@ -159,7 +166,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
-| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory |
+| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory, and the file's home is decided by the target's architecture |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
 | §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the battery; its counts live there |
