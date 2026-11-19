@@ -5,9 +5,10 @@ A self-proposal is the decision page of one loop iteration. The local state root
 default and `RESEARCH_STATE` overrides it; the pages live in `<state>/tester_harness/proposals/`.
 The Markdown page is canonical; this script writes `<stem>.html` — dark theme, no external assets, no
 script, one file the operator can open — and `--check` proves the HTML is a render of the Markdown,
-never a hand-edited second copy. A fenced `svg` block is the page's workflow map (skill §4.10): its
-content is passed through verbatim and styled by the dark classes below; any other fenced block is
-shown as escaped code.
+never a hand-edited second copy. A fenced `mermaid` block is rendered to inline SVG with
+mermaid-cli (preferred map; skill §4.10); a fenced `svg` block is passed through verbatim; any other
+fenced block is shown as escaped code. A machine without `mmdc`/`npx` cannot verify a Mermaid page:
+`--check` skips it with a printed note, while a render fails loudly so no page ships without its map.
 
 Usage:
     python3 scripts/render_proposal.py                 # render every page under proposals/
@@ -18,9 +19,13 @@ Usage:
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -75,6 +80,62 @@ def inline(text: str) -> str:
     return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", out)
 
 
+class MermaidUnavailable(RuntimeError):
+    """mermaid-cli is not installed on this machine: a check skips, a render fails."""
+
+
+class MermaidError(RuntimeError):
+    """mermaid-cli ran and rejected the diagram: a defect in the page, never skipped."""
+
+
+def _mermaid_cli() -> list[str]:
+    mmdc = shutil.which("mmdc")
+    if mmdc:
+        return [mmdc]
+    npx = shutil.which("npx")
+    if npx:
+        return [npx, "-y", "@mermaid-js/mermaid-cli@11"]
+    raise MermaidUnavailable("mermaid-cli not found: install `mmdc` or make `npx` available")
+
+
+def _puppeteer_config(folder: str) -> list[str]:
+    """Use the caller's config, else the system Chrome with no sandbox (headless servers)."""
+    given = os.environ.get("MERMAID_PUPPETEER_CONFIG")
+    if given:
+        return ["-p", given]
+    chrome = next((p for p in ("/usr/bin/google-chrome", "/usr/bin/chromium",
+                               "/usr/bin/chromium-browser") if os.path.exists(p)), "")
+    if not chrome:
+        return []
+    path = os.path.join(folder, "puppeteer.json")
+    Path(path).write_text(json.dumps({
+        "executablePath": chrome,
+        "args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+    }) + "\n", encoding="utf-8")
+    return ["-p", path]
+
+
+def mermaid_svg(source: str) -> str:
+    """Render a Mermaid block to inline SVG; deterministic for a pinned CLI version."""
+    cli = _mermaid_cli()
+    with tempfile.TemporaryDirectory() as folder:
+        src = os.path.join(folder, "map.mmd")
+        out = os.path.join(folder, "map.svg")
+        Path(src).write_text(source.rstrip("\n") + "\n", encoding="utf-8")
+        cmd = cli + ["-i", src, "-o", out, "-t", "dark", "-b", "transparent"]
+        cmd += _puppeteer_config(folder)
+        try:
+            run = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=folder)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise MermaidUnavailable(f"mermaid-cli did not run: {exc}") from exc
+        if run.returncode != 0 or not os.path.exists(out):
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            raise MermaidError("mermaid-cli rejected the diagram: " + (detail[-1] if detail else "no output"))
+        svg = Path(out).read_text(encoding="utf-8")
+    svg = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", svg)
+    return re.sub(r"^\s*<!DOCTYPE[^>]*>\s*", "", svg, flags=re.I)
+
+
 def render(text: str) -> str:
     fm = FRONT_RE.match(text)
     fields: dict[str, str] = {}
@@ -108,10 +169,13 @@ def render(text: str) -> str:
             quote.clear()
 
     def flush_fence() -> None:
-        """An `svg` block is the workflow map and passes through verbatim; others show as code."""
+        """A `mermaid` block renders to SVG, an `svg` block passes through, others show as code."""
         if fence:
-            if fence_lang == "svg":
-                caption = f"<figcaption>{inline(fence_caption)}</figcaption>" if fence_caption else ""
+            caption = f"<figcaption>{inline(fence_caption)}</figcaption>" if fence_caption else ""
+            if fence_lang == "mermaid":
+                body.append('<figure class="mermaid">\n' + mermaid_svg("\n".join(fence)) + "\n"
+                            + caption + "</figure>")
+            elif fence_lang == "svg":
                 body.append("<figure>\n" + "\n".join(fence) + "\n" + caption + "</figure>")
             else:
                 body.append("<pre><code>" + html.escape("\n".join(fence)) + "</code></pre>")
@@ -242,9 +306,20 @@ def main(argv: list[str]) -> int:
     targets = explicit or pages()
     all_pages = pages()
     problems = []
+    skipped: list[str] = []
     for page in targets:
         html_path = page.with_suffix(".html")
-        expected = render(page.read_text(encoding="utf-8"))
+        try:
+            expected = render(page.read_text(encoding="utf-8"))
+        except MermaidUnavailable as exc:
+            if check:
+                skipped.append(f"{page.name}: {exc}")
+                continue
+            print(f"FAIL {page.name}: {exc}")
+            return 2
+        except MermaidError as exc:
+            print(f"FAIL {page.name}: {exc}")
+            return 1
         if check:
             actual = html_path.read_text(encoding="utf-8") if html_path.exists() else ""
             if actual != expected:
@@ -254,6 +329,8 @@ def main(argv: list[str]) -> int:
         else:
             html_path.write_text(expected, encoding="utf-8")
             print(f"rendered {html_path.relative_to(ROOT)}")
+    for note in skipped:
+        print(f"SKIP mermaid {note}")
     index_path = PROPOSALS / "INDEX.html"
     index = render_index(all_pages)
     if check:

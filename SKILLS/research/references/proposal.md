@@ -215,27 +215,25 @@ to assemble the result; the map assembles it. The prose stays a summary; the dia
 3. **The flow foreseen, not the current one** — not an as-is diagram and not a copy of the target's
    own. A parked or rejected row keeps its box, marked as such; the gap between what is drawn and
    what the target can build is what makes an unimplementable row visible before A5.
-4. **Authored in the Markdown, beside the rows it describes.** The Markdown is canonical (§I.10), so
-   the diagram is an inline-SVG fenced block: the render stays self-contained (no script, no network),
-   `--check` still proves the HTML is a render, and `templates.md` holds the paste-ready skeleton.
+4. **Authored in the Markdown, beside the rows it describes.** The Markdown is canonical (§I.10).
+   Preferred: a **`mermaid`** fenced block — `flowchart TD|LR` or `sequenceDiagram`, one `subgraph` per
+   layer, every node naming its object and every edge its label — converted to inline SVG by
+   `scripts/render_proposal.py` with mermaid-cli, so the page stays one file (no script, no network) and
+   `--check` still proves the render. `MERMAID_PUPPETEER_CONFIG` picks the browser on a headless host; a
+   machine without `mmdc`/`npx` prints `SKIP mermaid` on check and refuses to render the page.
 
    ````markdown
-   ```svg <caption shown under the figure>
-   <svg viewBox="0 0 900 330" role="img" aria-label="<what the boxes and arrows mean>">
-     <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
-       orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59627a"/></marker></defs>
-     <rect class="box" x="20" y="16" width="205" height="52" rx="6"/>
-     <text class="lbl" x="34" y="38">stage · the object it is</text>
-     <text class="sub" x="34" y="55">file:line</text>
-     <line class="edge" x1="122" y1="68" x2="122" y2="110"/>
-   </svg>
+   ```mermaid <caption shown under the figure>
+   flowchart LR
+     A[source · S-key] -->|acquired via| B[(storage §1)]
+     B -->|cited by| C[report]
    ```
    ````
 
-   `scripts/render_proposal.py` passes the block through verbatim, styles it dark (`.box`,
-   `.box-yes`, `.box-no`, `.box-dec`, `.lbl`, `.sub`, `.edge`), and shows any other fenced block as
-   code. A second diagram — each row mapped onto the objects it touches — is welcome when it earns its
-   space, and never replaces the workflow map.
+   An inline-SVG block (`svg`) stays for a map Mermaid cannot express; it passes through verbatim and
+   is styled dark (`.box`, `.box-yes`, `.box-no`, `.box-dec`, `.lbl`, `.sub`, `.edge`). A second
+   diagram — each row mapped onto the objects it touches — is welcome when it earns its space, and
+   never replaces the workflow map.
 
 The A4 checks P1–P6 judge the page's shape; the map is judged by a reader who has to implement from it
 alone, which is the test P1's impact map cannot give.

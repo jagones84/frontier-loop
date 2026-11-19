@@ -257,6 +257,10 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "implementation.md").write_text(
              read(t / refs / "implementation.md").replace("Reproduce first", "Start coding"),
              encoding="utf-8")),
+        ("mermaid_map_removed", "mermaid_map",
+         lambda t: (t / refs / "proposal.md").write_text(
+             read(t / refs / "proposal.md").replace("```mermaid", "```diagram"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -875,6 +879,15 @@ def main() -> int:
     check("impl_baseline", impl_ok,
           "5B: five sourced rules" if impl_ok
           else "implementation.md §5B is missing a rule")
+
+    # 11f. the workflow map may be authored as Mermaid and rendered to inline SVG
+    prop_text = read(REFS / "proposal.md")
+    renderer = read(ROOT / "scripts/render_proposal.py")
+    mer_ok = ("```mermaid" in prop_text and "mermaid_svg" in renderer
+              and "SKIP mermaid" in renderer)
+    check("mermaid_map", mer_ok,
+          "mermaid block -> inline SVG" if mer_ok
+          else "proposal.md or render_proposal.py lost the Mermaid map")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

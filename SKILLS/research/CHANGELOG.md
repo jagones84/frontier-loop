@@ -3,6 +3,16 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-20 (v77).** The workflow map is authored as Mermaid and rendered to inline SVG. Operator:
+  *"i like deep and accurate mermaid diagrams in the proposal to let be very clear the general
+  expectations on the architecture"* (2026-11-20). `proposal.md` §4.10 now prefers a `mermaid` fenced
+  block — `flowchart TD|LR` or `sequenceDiagram`, one `subgraph` per layer, every node naming its object
+  and every edge its label. `scripts/render_proposal.py` converts it with mermaid-cli (`mmdc`, else
+  `npx @mermaid-js/mermaid-cli@11`), picks the system Chrome through a generated puppeteer config or
+  `MERMAID_PUPPETEER_CONFIG`, and embeds the SVG, so the page stays one file with no script and no
+  network. A machine without the CLI prints `SKIP mermaid` on `--check` and refuses to render; a
+  diagram the CLI rejects is a hard failure. `templates.md`, `self-improvement.md` §I.10 and
+  `README.md` name it; `scripts/eval_skill.py` gains `mermaid_map` and one probe. No `[MUST]` change.
 - **2026-11-20 (v76).** A5 opens with the practice the change must follow. `implementation.md` gains
   §5B: five rules — reproduce first; the new test is not the oracle; keep the suite green; smallest
   change; measure the change — each with its source, because a green new test can leave the intended

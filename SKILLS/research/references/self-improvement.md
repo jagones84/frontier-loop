@@ -125,8 +125,9 @@ before the change and keep it after it lands:
   a rejected row stays. Candidate count is evidence-determined, not a quota. An accepted row must
   show material return over no change; a novel or easy edit is not enough.
 - **Representation.** The Markdown is canonical; `scripts/render_proposal.py` writes `<stem>.html`
-  beside it — one self-contained dark-theme file, no assets, with an inline-SVG workflow map (§4.10)
-  passed through from a fenced `svg` block — and `--check` fails when the HTML is not a render. The
+  beside it — one self-contained dark-theme file, no assets, with the workflow map (§4.10) as inline
+  SVG: a `mermaid` block rendered by mermaid-cli, or an `svg` block passed through — and `--check`
+  fails when the HTML is not a render. The
   pages stay local; `CHANGELOG.md` ships the why, and the closure remains the record.
 - **Application.** Only an `accepted` row may be applied, and the closure cites the row ids it landed.
   A row whose metric or value case cannot be stated is `parked`; a page edited after A5 to match what
