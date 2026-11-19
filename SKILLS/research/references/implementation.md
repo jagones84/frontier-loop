@@ -24,6 +24,21 @@ Before the first edit, per accepted row:
    has no documented default — **research that point alone** under A2's rules (primary source, local
    copy, registry row, locator), then return to the row. Never guess, and never widen the round.
 
+### 5B The practice the change must follow
+
+A green suite is not the contract: a test written with the change can be satisfied by an
+implementation that leaves the intended behaviour unimplemented (evidence: `S-2026-11-20-006` p. 1),
+and a new pass can hide an unrelated regression (`S-2026-11-20-005` §IV.B). Five rules apply to every
+accepted row:
+
+| rule | at A5 | evidence |
+| --- | --- | --- |
+| Reproduce first | run the failing test or the before measurement before editing | §5A step 4 |
+| The new test is not the oracle | keep an independent acceptance check — an existing regression, a held-out case, or the operator | `S-2026-11-20-006` p. 1 |
+| Keep the suite green | run the suite the row names, not only the new test | `S-2026-11-20-005` §IV.B, §V pp. 9–10 |
+| Smallest change | localize, then patch; no unrelated refactor in the same commit | `S-2026-11-20-005` §IV.B |
+| Measure the change | report the same metric after as before; a complexity measure steers what agents write | `S-2026-11-20-007` pp. 1, 4 |
+
 The page's decision text is not edited to match what was implemented — the closure **appends** a
 resolution per row (§4.9), it does not rewrite the row. The closure note cites the row ids, the sources
 re-read and any drift found; a doubt settled by new evidence is a new round when the decision changed,

@@ -253,6 +253,10 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("at most four new sources", "any number of sources"),
              encoding="utf-8")),
+        ("impl_baseline_removed", "impl_baseline",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace("Reproduce first", "Start coding"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -861,6 +865,16 @@ def main() -> int:
     check("wip_cap", wip_ok,
           "four-source ceiling, three parked rows" if wip_ok
           else "artifact-cycle.md has no bounded intake")
+
+    # 11e. A5 opens with the sourced practice the change must follow
+    impl = read(REFS / "implementation.md")
+    practice = ("### 5B The practice the change must follow",
+                "Reproduce first", "The new test is not the oracle",
+                "Keep the suite green", "Smallest change", "Measure the change")
+    impl_ok = all(item in impl for item in practice)
+    check("impl_baseline", impl_ok,
+          "5B: five sourced rules" if impl_ok
+          else "implementation.md §5B is missing a rule")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

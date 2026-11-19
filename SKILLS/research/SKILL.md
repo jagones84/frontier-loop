@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 75
+version: 76
 ---
 
 # Research — one procedure, two tracks
@@ -167,7 +167,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
-| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory, and the file's home is decided by the target's architecture |
+| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory, the file's home from the target's architecture, and the five rules of practice (§5B) |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
 | §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the battery; its counts live there |

@@ -3,6 +3,13 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-20 (v76).** A5 opens with the practice the change must follow. `implementation.md` gains
+  §5B: five rules — reproduce first; the new test is not the oracle; keep the suite green; smallest
+  change; measure the change — each with its source, because a green new test can leave the intended
+  behaviour unimplemented (`S-2026-11-20-006` p. 1) and a new pass can hide an unrelated regression
+  (`S-2026-11-20-005` §IV.B, §V pp. 9–10); a complexity measure changes what agents write
+  (`S-2026-11-20-007` pp. 1, 4). `scripts/eval_skill.py` gains `impl_baseline` and one mutation probe;
+  the `SKILL.md` §5A row names §5B. No `[MUST]` change.
 - **2026-11-20 (v75).** Two intake rules, both from the operator's 2026-11-20 request. (1) A
   repository is a first-class source: `storage.md` §1.9 defines the `repository/1` package — the
   canonical URL, a 40-hex `commit`, the `read_at` day, the licence and a documentation snapshot
