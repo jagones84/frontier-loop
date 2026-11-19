@@ -77,6 +77,17 @@ fetch_pdf() {
   local folder="$DATA/$leaf/sources/urls/$stem"
   local pdf="$folder/${stem}.pdf"
   local txt="$folder/${stem}.txt"
+  # An id already stored under a DIFFERENT slug is a duplicate PDF (storage §1.7).
+  # Two such pairs existed in this archive before 2026-11-19: 2611.22299 and
+  # 2610.36114 were each fetched twice under two slugs, and the second copy
+  # only surfaced when check_sources.py compared the registry's arXiv ids.
+  # The batch line is the moment to refuse, not the gate.
+  local other
+  other=$(find "$DATA" -type d -name "*_${id}" ! -path "*/$stem" 2>/dev/null | head -1)
+  if [ -n "$other" ]; then
+    echo "DUP  ${id} already stored as ${other#${DATA}/} — refusing a second copy under '${slug}'"
+    return 2
+  fi
   mkdir -p "$folder"
   write_url_record "$folder/url.txt" "https://arxiv.org/abs/${id}" "${batch:-scripts/batches/}"
   fetch_published "$id" "$folder"
