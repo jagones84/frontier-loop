@@ -3,6 +3,28 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-20 (v78).** The value gate prices both sides, A5 is grounded in the target's pinned
+  sources, and the home of a new file is decided by a procedure. Operator, 2026-11-20: *"solamente
+  quelle attività e modifiche che dimostrano di avere un effettivo valore … trade-off tra
+  manutenibilità a lungo termine e capacità funzionale"*; *"leggi la skill delle superpowers della
+  source driven development … come fonte di ispirazione"*; *"il modo esatto e il luogo preciso in cui
+  inserire i nuovi componenti devono essere rigorosamente codificati … uno script dedicato per ogni
+  singola sorgente, ma la collocazione decisa dall'agente attenendosi alle regole codificate"*.
+  (1) `artifact-cycle.md` §3.3 and §3.6 and `proposal.md` §4.8 gain **the two-sided ledger**: a
+  candidate states what it adds and what it removes, replaces or prevents; a row that only adds must
+  carry its carry cost over a stated horizon, and an unused extensibility point is presumed guilty —
+  Yagni's build/delay/carry costs and the ⅔ feature-failure rate (`martinfowler.com/bliki/Yagni.html`).
+  (2) `implementation.md` gains **§5C**: detect the target's pinned versions from its manifest, fetch
+  the one official page for the API, implement the documented pattern, cite the URL; an unchecked
+  pattern is `UNVERIFIED`, and a docs-vs-code conflict is surfaced, never silently resolved — the
+  DETECT→FETCH→IMPLEMENT→CITE shape of `source-driven-development`.
+  (3) `implementation.md` gains **§5A.1** (a five-step home procedure with a role table, the
+  three-file bar for a new folder, the record of the home, the one-script-per-source rule with its
+  verb-first name, and the fitness function that catches a misfiling), **§5A.2** (the six wires, with
+  the consumer as the wire that matters) and **§5D** (the two-sided close at A6). `SKILL.md` names
+  §5A.1–§5A.2, §5C and §5D; `self-improvement.md` §I.13 gains three rule rows. `scripts/eval_skill.py`
+  gains `value_tradeoff`, `placement_procedure` and `source_citation`, with one mutation probe each.
+  No `[MUST]` change.
 - **2026-11-20 (v77).** The workflow map is authored as Mermaid and rendered to inline SVG. Operator:
   *"i like deep and accurate mermaid diagrams in the proposal to let be very clear the general
   expectations on the architecture"* (2026-11-20). `proposal.md` §4.10 now prefers a `mermaid` fenced

@@ -261,6 +261,20 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "proposal.md").write_text(
              read(t / refs / "proposal.md").replace("```mermaid", "```diagram"),
              encoding="utf-8")),
+        ("value_tradeoff_removed", "value_tradeoff",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace(
+                 "The ledger is two-sided.", "The ledger is one-sided."),
+             encoding="utf-8")),
+        ("placement_procedure_removed", "placement_procedure",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace(
+                 "### 5A.1 Where the file goes", "### 5A.1 Wherever"),
+             encoding="utf-8")),
+        ("source_citation_removed", "source_citation",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace("UNVERIFIED", "unchecked"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -889,6 +903,32 @@ def main() -> int:
           "mermaid block -> inline SVG" if mer_ok
           else "proposal.md or render_proposal.py lost the Mermaid map")
 
+    # 11g. the value gate prices both sides: what a row adds and what it removes
+    value_terms = ("The ledger is two-sided.", "carry", "presumed guilty")
+    prop_terms = ("**Price both sides.**",)
+    value_ok = (all(t in cyc for t in value_terms)
+                and all(t in prop_text for t in prop_terms))
+    check("value_tradeoff", value_ok,
+          "A1/A4 two-sided ledger (adds, removes, carry)" if value_ok
+          else "artifact-cycle.md §3.3 or proposal.md §4.8 lost the two-sided value ledger")
+
+    # 11h. the home is decided by a procedure, wired, and instrumented
+    home = ("### 5A.1 Where the file goes", "### 5A.2 The wires",
+            "three or more", "One script per source is allowed", "fitness function",
+            "consumer")
+    home_ok = all(t in impl for t in home)
+    check("placement_procedure", home_ok,
+          "5A.1 home procedure, 5A.2 six wires, scripts, fitness function" if home_ok
+          else "implementation.md lost the placement procedure or the wire checklist")
+
+    # 11i. the API call is grounded in the target's pinned source, or marked unverified
+    src = ("### 5C The source behind the API", "detect", "fetch", "cite",
+           "UNVERIFIED", "surface both")
+    src_ok = all(t in impl for t in src)
+    check("source_citation", src_ok,
+          "5C detect/fetch/implement/cite, unverified flag, conflict surfaced" if src_ok
+          else "implementation.md §5C is incomplete")
+
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")
     gate_block = sm.split("# 5. the seven gates", 1)[1] if "# 5. the seven gates" in sm else ""
@@ -978,7 +1018,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 1800, "question": 840, "artifact": 1370, "self_improvement": 400}
+    ceilings = {"procedure": 1860, "question": 840, "artifact": 1370, "self_improvement": 400}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

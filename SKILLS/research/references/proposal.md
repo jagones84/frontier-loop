@@ -129,6 +129,8 @@ adoption on its own. It qualifies only when it closes a located problem, protect
 consumer from a material risk, or removes a demonstrated cost. A paper's novelty, a class baseline's
 frontier tier, or a full set of `[MUST]` answers is not itself a value case.
 
+**Price both sides.** The row says what it takes out as well as what it puts in; more surface alone is not a row (`artifact-cycle.md` §3.3).
+
 Each A4 row carries:
 
 - `baseline`: current behavior and a `file:line`, test, page, or measurement locator;

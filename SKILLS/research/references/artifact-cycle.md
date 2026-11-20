@@ -121,6 +121,11 @@ with a measurement or directly verifiable outcome and horizon; and implementatio
 risk and entropy, with why the return outweighs them. Do not invent a numeric gain when none can be
 supported.
 
+**The ledger is two-sided.** Capability is bought with maintainability: a candidate states what it
+**adds** (files, symbols, keys, branches, concepts) and what it **removes, replaces or prevents**. One
+that only adds carries that cost over a stated horizon; an extension point with no consumer is
+presumed guilty — build, delay and carry are paid whether it is used or not (`martinfowler.com/bliki/Yagni.html`).
+
 Reject or park a candidate that lacks a material consequence, has no credible return over no change,
 duplicates a cheaper existing capability, or adds more ongoing cost than it removes. "Modernize",
 "clean up", "add tests", or "follow best practice" are not value cases without a located failure,
@@ -191,8 +196,10 @@ surviving seed, the class delta present, negative section non-empty, anchor and 
 Apply the contract in §4. Only what the loop adds lives here:
 
 0. **Value gate.** Recheck each survivor against the live target. A4 contains only rows whose
-evidence supports a material net return over doing nothing; novelty or a fully answered battery is
-not sufficient. If none passes, write `NO_PROPOSAL` and stop.
+   evidence supports a material net return over doing nothing; novelty or a fully answered battery is
+   not sufficient. If none passes, write `NO_PROPOSAL` and stop. The net is the two-sided ledger §3.3
+   defines — a row that adds a capability and removes nothing names the carry it accepts and why the
+   horizon pays for it, and a row whose only effect is to add surface is refused here, not at A6.
 1. **Position.** A4 starts from the seeds that survived A3; a row whose `proof` does not resolve to
    the A3 report goes back to A2. A row born from the baseline names its tier (`standard|frontier`) and
    cites the B0 source.
