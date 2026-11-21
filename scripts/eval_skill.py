@@ -905,7 +905,7 @@ def main() -> int:
 
     # 11g. the value gate prices both sides: what a row adds and what it removes
     value_terms = ("The ledger is two-sided.", "carry", "presumed guilty")
-    prop_terms = ("**Price both sides.**",)
+    prop_terms = ("The value is a trade, and both sides are written.",)
     value_ok = (all(t in cyc for t in value_terms)
                 and all(t in prop_text for t in prop_terms))
     check("value_tradeoff", value_ok,
@@ -923,7 +923,7 @@ def main() -> int:
 
     # 11i. the API call is grounded in the target's pinned source, or marked unverified
     src = ("### 5C The source behind the API", "detect", "fetch", "cite",
-           "UNVERIFIED", "surface both")
+           "UNVERIFIED", "surface it")
     src_ok = all(t in impl for t in src)
     check("source_citation", src_ok,
           "5C detect/fetch/implement/cite, unverified flag, conflict surfaced" if src_ok
@@ -1018,7 +1018,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 1860, "question": 840, "artifact": 1370, "self_improvement": 400}
+    ceilings = {"procedure": 1800, "question": 840, "artifact": 1370, "self_improvement": 400}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

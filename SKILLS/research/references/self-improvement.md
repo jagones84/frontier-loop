@@ -181,7 +181,9 @@ that fails when it is broken — or `judgement`, said out loud.
 | `procedure is the text` | `script:eval_skill.py` |
 | `gates before done` | `check:store_map_gates` |
 | `A1 has no seed quota` | `check:proposal_value_rules` |
-| `value two-sided; home by procedure; API grounded or unverified` | `check:value_tradeoff`, `check:placement_procedure`, `check:source_citation` |
+| `value is two-sided (adds and removes)` | `check:value_tradeoff` |
+| `home decided by the §5A.1 procedure and wired` | `check:placement_procedure` |
+| `API grounded in the pinned source or marked unverified` | `check:source_citation` |
 | `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |

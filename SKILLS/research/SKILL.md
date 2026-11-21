@@ -153,9 +153,11 @@ only the evidence package. This procedure never writes into `<T>`'s code on its 
 architecture: the owning package and subfolder that already handles this subject — a checker with the
 checkers, a runtime module with the package the app imports, an executor with the executors. A new file
 in the wrong folder, or a new top-level folder for one subject, is a defect even when the code works.
-The home procedure, the six wires and the one-script-per-source rule are §5A.1–§5A.2 of
-[`references/implementation.md`](references/implementation.md); §5C grounds the API call and §5D prices
-the change. The same change updates the tree map, every importer, the tests and the docs that name it.
+The procedure that decides the home, the role table, the six wires a new object must reach and the
+one-script-per-source rule are in [`references/implementation.md`](references/implementation.md)
+§5A.1–§5A.2; §5C grounds the API call in the target's pinned documentation and §5D prices the change at
+closing time. The same change updates the tree map, every importer, the tests and the docs that name
+the path.
 
 ## 3. Where the detail lives
 

@@ -121,10 +121,15 @@ with a measurement or directly verifiable outcome and horizon; and implementatio
 risk and entropy, with why the return outweighs them. Do not invent a numeric gain when none can be
 supported.
 
-**The ledger is two-sided.** Capability is bought with maintainability: a candidate states what it
-**adds** (files, symbols, keys, branches, concepts) and what it **removes, replaces or prevents**. One
-that only adds carries that cost over a stated horizon; an extension point with no consumer is
-presumed guilty — build, delay and carry are paid whether it is used or not (`martinfowler.com/bliki/Yagni.html`).
+**The ledger is two-sided.** Capability and maintainability are the trade this screen prices: every
+candidate states what it **adds** (files, symbols, config keys, branches, concepts, ongoing cost) and
+what it **removes, replaces or prevents** (a duplicated path deleted, a branch that no longer exists, a
+failure mode gone, a step the operator stops doing). A candidate that only adds needs its return to
+carry the added carry cost explicitly and over a stated horizon; an unclaimed net gain is a rejection.
+The economics are measured, not rhetorical: a presumptive feature pays a build cost, a delay cost and —
+whether or not it is ever used — a **carry** cost that slows every later change, and even careful
+up-front analysis leaves roughly two in three features failing to move the metric they targeted. An
+extensibility point with no consumer is therefore presumed guilty until a consumer exists.
 
 Reject or park a candidate that lacks a material consequence, has no credible return over no change,
 duplicates a cheaper existing capability, or adds more ongoing cost than it removes. "Modernize",
