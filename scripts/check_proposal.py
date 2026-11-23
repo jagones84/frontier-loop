@@ -56,7 +56,8 @@ VALUE_LOCATOR = re.compile(
     r"`[^`]+`|S-\d{4}-\d{2}-\d{2}-\d{3}|\bp\.?\s*\d+|"
     r"\b(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+(?::\d+(?:-\d+)?)?"
 )
-PROPOSAL_STATUSES = {"new", "carried", "expanded", "narrowed", "superseded", "parked"}
+PROPOSAL_STATUSES = {"new", "carried", "expanded", "narrowed", "superseded", "parked",
+                     "shipped"}
 ACTIONABLE_STATUSES = {"new", "carried", "expanded", "narrowed"}
 
 BASE_FIELDS = [
