@@ -77,7 +77,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `render_proposal.py` | render the local self-proposal history to one self-contained dark-theme HTML file per page (the workflow map of §4.10 is a `mermaid` block turned into inline SVG by mermaid-cli, or an `svg` block passed through); the state root is `RESEARCH_STATE` (default `.agent`), `--check` proves it is generated, and an absent history is not a failure |
 | `check_skills.sh`, `check_links.py`, `check_sources.py` | validate the tree |
 | `check_proposal.py` | check A4 value vs no-change, horizon and 16 distinct non-empty `[MUST]` answers, or a located `NO_PROPOSAL` decision |
-| `eval_skill.py` | score the procedure itself: checks, cost metrics, and thirty-seven drift probes with `--probes` |
+| `eval_skill.py` | score the procedure itself: checks, cost metrics, and forty-six drift probes with `--probes` |
 | `lib/` | the shared path resolution every script uses |
 
 ## Requirements

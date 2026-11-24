@@ -3,6 +3,21 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-25 (v79).** The loop can be handed to an agent inside a target as one portable mandate,
+  and autonomy is bounded by written authority. Operator, 2026-11-25: *"only plan … the following
+  topic … harmonized deeply into the codebase … don't implement something not modular"*; *"do you
+  think general rules … can be used to help the research skill?"*; *"after that harmonize changes of
+  the research skills (upgrade it) … that's a general skill for any codebase, analysis, document"*.
+  New `references/upgrade-brief.md` (§12): the brief's **eight fields**, the **act / record /
+  escalate** table (an escalation is parked with the default it would have taken; a run with one open
+  is `partial`, not failed), the **seam rule** (existing extension point, one seam, consumer, removal
+  path, ADR on a boundary crossing), the **scheduler** (the batch caps intake, never output; one open
+  cycle; diversify after a landed row, deepen after a negative one) and the **token discipline**
+  (one stage file, compaction at stage boundaries, bounded subagent output). `SKILL.md` routes to
+  §12 and lists it; `templates.md` points at §12.7 instead of copying the block. `eval_skill.py`
+  gains `upgrade_brief` and one mutation probe; `self-improvement.md` §I.13 names the instrument.
+  The topic's target (`longrun`) was read as data and not modified: the proposal page plans the
+  handoff, the procedure supplies it.
 - **2026-11-20 (v78).** The value gate prices both sides, A5 is grounded in the target's pinned
   sources, and the home of a new file is decided by a procedure. Operator, 2026-11-20: *"solamente
   quelle attività e modifiche che dimostrano di avere un effettivo valore … trade-off tra

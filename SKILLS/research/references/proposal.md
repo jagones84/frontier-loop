@@ -129,12 +129,10 @@ adoption on its own. It qualifies only when it closes a located problem, protect
 consumer from a material risk, or removes a demonstrated cost. A paper's novelty, a class baseline's
 frontier tier, or a full set of `[MUST]` answers is not itself a value case.
 
-**The value is a trade, and both sides are written.** Capability is bought with maintainability: the
-row states what it adds (files, symbols, config keys, branches, concepts, ongoing cost) and what it
-removes, replaces or prevents. A row that only adds carries the burden of proof over a stated horizon;
-one whose only effect is more surface is not a row. This is the same ledger A1 screens with
-(`artifact-cycle.md` §3.3): a presumptive capability pays a build, a delay and a carry cost whether or
-not it is ever used, so an unused extension point is not neutral.
+**The value is a trade, and both sides are written.** Capability is bought with maintainability: a
+row that only adds carries the burden of proof over a stated horizon, and one whose only effect is
+more surface is not a row. The ledger is §3.3's and applies here unchanged: a presumptive capability
+pays a build, a delay and a carry cost whether or not it is ever used.
 
 Each A4 row carries:
 

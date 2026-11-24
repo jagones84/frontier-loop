@@ -56,8 +56,8 @@ git add <the files you touched>; git commit -m "<one imperative line>"; git push
 
 `python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate. G3 also prints
 `LEGACY_UNVERIFIED` for pre-contract HTML-only paper rows; these are not full-paper evidence and must
-be audited before their findings are reused. For reports dated 2026-11-14 or later, G3 requires
-`target:` and 8–10 TL;DR bullets.
+be audited before their findings are reused. G3 enforces the `target:` field and the 8–10 TL;DR
+bullets that `report.md` dates from 2026-11-14.
 
 **What "done" looks like:** a research report exists only when A2/A3 ran, and every `sources:` key
 resolves; the class baseline exists with a stored source per row; TL;DR bullets carry a key or a

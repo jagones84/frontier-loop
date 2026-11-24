@@ -128,14 +128,12 @@ procedure should do next; a directive addressed to the agent is reported, not ob
 ### 5D Closing the loop on value
 
 A row that passes A1 and A4 can still leave the codebase worse if nobody prices what it adds against
-what it replaces. At A6, the closure states the **two-sided** ledger: files, symbols, config keys,
-branches and concepts added, and what the change removes, replaces or prevents (a duplicated path
-deleted, a branch that no longer exists, a failure mode gone). A net that only grows needs the value
-case's horizon to carry it explicitly; otherwise the row is a `probe` under §I.11 or it does not land.
-The carry cost is real even when the feature works: an unused extensibility point is not neutral, it
-gets in the way of the next change.
+what it replaces. At A6, the closure states the two-sided ledger in the terms §3.3 defines. A net that
+only grows needs the value case's horizon to carry it explicitly; otherwise the row is a `probe` under
+§I.11 or it does not land. The carry cost is real even when the feature works: an unused extensibility
+point is not neutral, it gets in the way of the next change.
 
-The page's decision text is not edited to match what was implemented — the closure **appends** a
-resolution per row (§4.9), it does not rewrite the row. The closure note cites the row ids, the sources
-re-read and any drift found; a doubt settled by new evidence is a new round when the decision changed,
-a line in the closure when it held.
+The page keeps its decision text (`proposal.md` §4.9); the closure **appends** a resolution per row —
+it does not rewrite the row. The closure note cites the row ids, the sources re-read and any drift
+found; a doubt settled by new evidence is a new round when the decision changed, a line in the
+closure when it held.

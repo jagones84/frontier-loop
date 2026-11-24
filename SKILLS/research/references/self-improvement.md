@@ -184,6 +184,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `value is two-sided (adds and removes)` | `check:value_tradeoff` |
 | `home decided by the §5A.1 procedure and wired` | `check:placement_procedure` |
 | `API grounded in the pinned source or marked unverified` | `check:source_citation` |
+| `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |

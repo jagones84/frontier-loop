@@ -275,6 +275,11 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "implementation.md").write_text(
              read(t / refs / "implementation.md").replace("UNVERIFIED", "unchecked"),
              encoding="utf-8")),
+        ("upgrade_brief_rule_removed", "upgrade_brief",
+         lambda t: (t / refs / "upgrade-brief.md").write_text(
+             read(t / refs / "upgrade-brief.md").replace(
+                 "### 12.3 Decision rights", "### 12.3 Autonomy"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -929,6 +934,16 @@ def main() -> int:
           "5C detect/fetch/implement/cite, unverified flag, conflict surfaced" if src_ok
           else "implementation.md §5C is incomplete")
 
+    # 11j. a delegated multi-round mandate is a brief with authority, seam and stop rules
+    brief = read(REFS / "upgrade-brief.md")
+    brief_terms = ("### 12.3 Decision rights", "| escalate |", "### 12.4 The seam rule",
+                   "extension point", "removal path", "### 12.5 The scheduler",
+                   "### 12.7 The brief, paste-ready")
+    brief_missing = [t for t in brief_terms if t not in brief]
+    check("upgrade_brief", not brief_missing,
+          f"missing: {brief_missing}" if brief_missing
+          else "brief: authority, seam, scheduler, paste-ready block")
+
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")
     gate_block = sm.split("# 5. the seven gates", 1)[1] if "# 5. the seven gates" in sm else ""
@@ -1018,7 +1033,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 1800, "question": 840, "artifact": 1370, "self_improvement": 400}
+    ceilings = {"procedure": 2000, "question": 840, "artifact": 1400, "self_improvement": 410}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

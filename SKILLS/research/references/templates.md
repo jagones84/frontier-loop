@@ -22,13 +22,16 @@ operator: <accepted ids> | operator: pending
 - **status**: | **subject**: | **impact map**:
 - **what / why**: | **proof**: | **evidence level**: R<n> → R<m>
 - **value case**: baseline: <evidence + locator>; affected: <user/decision>; return vs no-change: <outcome + horizon>; cost/risk: <trade-off>; net decision: positive
-- **success metric + protocol**: | **entropy ledger**: → reduces | neutral | adds-low | adds-high
+- **success metric + protocol**: | **entropy ledger**: → <level>
 - **size / risk**: | **depends / blocks**: | **rollback**:
 ```
 
 **Workflow map** — §4.10: one per page with an actionable row, a `mermaid` fenced block the render
 turns into inline SVG (an `svg` block for what Mermaid cannot express); §4.10 holds the paste-ready
 skeleton and its classes.
+
+**Upgrade brief** — when the operator delegates a multi-round mandate, §12.7 holds the paste-ready
+block and §12.3 the authority table; the brief is an adapter, never a second procedure.
 
 **No-proposal decision** — when no candidate clears the material-value gate, write this note in the
 target's research store instead of an empty or padded proposal page. `scripts/check_proposal.py`

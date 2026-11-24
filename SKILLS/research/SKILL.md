@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 78
+version: 79
 ---
 
 # Research — one procedure, two tracks
@@ -88,6 +88,7 @@ Read, in this order, only what you need:
 | a question, with no artifact behind it | §2 (T0→T8) | one report + registry rows |
 | an artifact + "what is worth researching/improving" | §3 (A0→B0→A4 or `NO_PROPOSAL`) | brief, baseline, screened seeds, then report+proposal or an evidenced no-proposal decision |
 | "store this article/paper" | §1 | stored source + registry row |
+| a multi-round mandate handed to an agent inside `<T>` | §12 → the brief, then §3 per stage | one brief + the target's own A0–A6 artefacts |
 | rows already accepted by the operator | §5 (A5→A6) | measured change + closure |
 | "where were we" | `<R>/.agent/HANDOFF.md` → `data/CYCLES.tsv` | — |
 
@@ -151,8 +152,8 @@ only the evidence package. This procedure never writes into `<T>`'s code on its 
 
 **Placement is part of the change.** Before the first edit, name the file's home from the target's own
 architecture: the owning package and subfolder that already handles this subject — a checker with the
-checkers, a runtime module with the package the app imports, an executor with the executors. A new file
-in the wrong folder, or a new top-level folder for one subject, is a defect even when the code works.
+checkers, a runtime module with the package the app imports, an executor with the executors. A file
+in the wrong folder, or a folder invented for one subject, is a defect even when the code works.
 The procedure that decides the home, the role table, the six wires a new object must reach and the
 one-script-per-source rule are in [`references/implementation.md`](references/implementation.md)
 §5A.1–§5A.2; §5C grounds the API call in the target's pinned documentation and §5D prices the change at
@@ -178,5 +179,6 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §9 | [`references/store-map.md`](references/store-map.md) | you need a path, a command, or the definition of done |
 | §10 | [`references/verifier.md`](references/verifier.md) | A6: the independent verdict behind `verified by:` |
 | §11 | [`references/self-improvement.md`](references/self-improvement.md) | the artifact is this procedure, and the intent is to improve it |
+| §12 | [`references/upgrade-brief.md`](references/upgrade-brief.md) | an operator hands a multi-round mandate to an agent inside `<T>` |
 
 History: [`CHANGELOG.md`](CHANGELOG.md) — one entry per change to the procedure.
