@@ -280,6 +280,23 @@ def run_probes() -> tuple[bool, str]:
              read(t / refs / "upgrade-brief.md").replace(
                  "### 12.3 Decision rights", "### 12.3 Autonomy"),
              encoding="utf-8")),
+        ("brief_cap_removed", "upgrade_brief",
+         lambda t: (t / refs / "upgrade-brief.md").write_text(
+             read(t / refs / "upgrade-brief.md").replace(
+                 "cap on consecutive unattended rounds", "no cap on rounds"),
+             encoding="utf-8")),
+        ("repo_snapshot_rule_removed", "repo_snapshot",
+         lambda t: (t / "scripts/fetch_sources.sh").write_text(
+             read(t / "scripts/fetch_sources.sh").replace(
+                 "SKILL.md|*/SKILL.md|AGENTS.md", "README|README.*"))),
+        ("row_graph_rule_removed", "row_graph",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace(
+                 "work the **frontier**", "work the list"), encoding="utf-8")),
+        ("domain_model_rule_removed", "domain_model",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace("GLOSSARY.md", "docs"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -883,6 +900,16 @@ def main() -> int:
           "repository/1 package + repo recipe" if repo_ok
           else "storage §1.9 or the repo recipe is missing")
 
+    # 11c-b. the snapshot carries the surface a procedure repository keeps its rules in, and a stored
+    # snapshot is not mistaken for an installed skill
+    check_skills_text = read(ROOT / "scripts/check_skills.sh")
+    snap_ok = ("prose surface" in storage_text and "SKILL.md" in storage_text
+               and "snapshot_truncated" in storage_text and "*/SKILL.md" in fetch_text
+               and "snapshot_truncated" in fetch_text and '"$A"/data/*' in check_skills_text)
+    check("repo_snapshot", bool(snap_ok),
+          "prose surface (SKILL.md/AGENTS.md), bounded, truncation flag" if snap_ok
+          else "storage §1.9 or fetch_sources.sh lost the procedure-surface snapshot")
+
     # 11d. a cycle takes at most four new sources and closes the queue before it grows
     wip_ok = "at most four new sources" in cyc and "at most three parked rows" in cyc
     check("wip_cap", wip_ok,
@@ -938,11 +965,27 @@ def main() -> int:
     brief = read(REFS / "upgrade-brief.md")
     brief_terms = ("### 12.3 Decision rights", "| escalate |", "### 12.4 The seam rule",
                    "extension point", "removal path", "### 12.5 The scheduler",
-                   "### 12.7 The brief, paste-ready")
+                   "Brakes before accelerators", "cap on consecutive unattended rounds",
+                   "decision-ready brief", "### 12.7 The brief, paste-ready")
     brief_missing = [t for t in brief_terms if t not in brief]
     check("upgrade_brief", not brief_missing,
           f"missing: {brief_missing}" if brief_missing
-          else "brief: authority, seam, scheduler, paste-ready block")
+          else "brief: authority, brakes, seam, scheduler, paste-ready block")
+
+    # 11k. a row is executable alone or names its blocker; a wide refactor has its own shape
+    graph_terms = ("### 5E The row graph", "frontier", "context pointers",
+                   "expand → migrate → contract", "blocked by")
+    graph_missing = [t for t in graph_terms if t not in impl]
+    check("row_graph", not graph_missing,
+          f"missing: {graph_missing}" if graph_missing
+          else "5E: frontier, context pointers, expand–contract")
+
+    # 11l. the target's glossary and ADRs are read before the surface map
+    model_terms = ("GLOSSARY.md", "GLOSSARY-MAP.md", "ADRs", "hard to reverse")
+    model_missing = [t for t in model_terms if t not in cyc]
+    check("domain_model", not model_missing,
+          f"missing: {model_missing}" if model_missing
+          else "glossary, glossary map, ADRs, three-condition ADR")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

@@ -44,7 +44,7 @@ that version.
 | `success metric` | the measurement that counts as success, **with its protocol** — the before number it will be compared against, the `n`, and the noise rule |
 | `entropy ledger` | files · symbols · config · API · UI · events · states · branches · dependencies · second truths → `reduces | neutral | adds-low | adds-high` |
 | `size / risk` | `S/M/L`, and what can break |
-| `depends / blocks` | the ids it needs, and the ids that need it |
+| `depends / blocks` | the ids it needs, and the ids that need it — an execution graph, worked from the frontier (§5E) |
 | `rollback` | how to undo it, named and testable |
 
 A **second truth** is a value, a lookup or an owner that exists twice and can disagree with itself.

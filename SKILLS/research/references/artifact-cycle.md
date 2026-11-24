@@ -37,11 +37,14 @@ build/test path before any single file in detail.
 
 | class | map it as |
 | --- | --- |
-| code | entry points, modules, data flow, configuration, tests, docs; then the build and test commands |
+| code | entry points, modules, data flow, configuration, tests, docs, the glossary and the ADRs; then the build and test commands |
 | document | sections, claims, figures, tables, cross-references, glossary |
 | dataset / schema | schema, row count, provenance, licence, known gaps |
 | running system | endpoints, jobs, cron ids, configuration, alerts, who reads each |
 | docs site | routes, templates, inbound links, navigation, sitemap |
+
+Read the target's `GLOSSARY.md` (or `GLOSSARY-MAP.md` when it holds several contexts) and its ADRs
+before the map; a conflict is surfaced, and an ADR only when it is hard to reverse, surprising without context and a real trade-off.
 
 **The gap ledger is read, not remembered.** What an earlier session measured is one row — locator and
 date — never the ledger. The study still reads the contract, the tests and the history:

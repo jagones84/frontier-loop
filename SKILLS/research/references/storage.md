@@ -300,12 +300,13 @@ repository:
 ```text
 <stem>/url.txt        canonical repository URL
 <stem>/index.json     repository/1: commit, read_at, licence, files, tree
-<stem>/snapshot/      README, the docs read, the LICENSE file, TREE.txt
+<stem>/snapshot/      README, the prose surface read, the LICENSE file, TREE.txt
 ```
 
-- **Acquire** with `repo <slug> <url> <leaf>` in a batch line; `fetch_sources.sh` shallow-clones into
-  a temporary directory, records `rev-parse HEAD`, writes the tree listing and copies at most twenty
-  documents. The code bytes are not archived: a later stage opens the pinned commit itself.
+- **Acquire** with `repo <slug> <url> <leaf>` in a batch line; `fetch_sources.sh` shallow-clones, records
+  `rev-parse HEAD`, writes the tree and copies the **prose surface** — README, `docs/**`, any `SKILL.md`,
+  `AGENTS.md` or `CLAUDE.md` — up to eighty files, flagging `snapshot_truncated` when capped. The code
+  bytes are not archived: a later stage opens the pinned commit itself.
 - **The commit is the identity.** `index.json` carries a 40-hex `commit` and the `read_at` day; a row
   without either is incomplete, and the same URL at a later commit is a new read, not the same source.
 - **The licence is part of the record** — an SPDX family, `see LICENSE`, or `unknown` with the reason
@@ -315,5 +316,6 @@ repository:
   its own, and the report names both. Dedupe on the canonical repository URL (case-insensitive, no
   trailing slash), exactly as a paper dedupes on its arXiv id.
 - **The snapshot is a chosen representation** (documentation-enriched: README, docs, tree), not a pile
-  of files; the tree listing is what lets a later stage decide which file to open (evidence:
-  `S-2026-11-14-012` p. 3).
+  of files; a repository that is itself a procedure keeps its rules in `SKILL.md`, so that file is part
+  of the representation, and the tree listing is what lets a later stage decide which file to open
+  (evidence: `S-2026-11-14-012` p. 3).

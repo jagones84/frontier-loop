@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 79
+version: 80
 ---
 
 # Research — one procedure, two tracks
@@ -156,9 +156,9 @@ checkers, a runtime module with the package the app imports, an executor with th
 in the wrong folder, or a folder invented for one subject, is a defect even when the code works.
 The procedure that decides the home, the role table, the six wires a new object must reach and the
 one-script-per-source rule are in [`references/implementation.md`](references/implementation.md)
-§5A.1–§5A.2; §5C grounds the API call in the target's pinned documentation and §5D prices the change at
-closing time. The same change updates the tree map, every importer, the tests and the docs that name
-the path.
+§5A.1–§5A.2; §5C grounds the API call in the pinned documentation, §5D prices the change at close, and
+§5E turns `depends / blocks` into an execution graph with expand–contract for a wide refactor. The same
+change updates the tree map, every importer, the tests and the docs that name the path.
 
 ## 3. Where the detail lives
 

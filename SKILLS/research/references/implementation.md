@@ -137,3 +137,13 @@ The page keeps its decision text (`proposal.md` §4.9); the closure **appends** 
 it does not rewrite the row. The closure note cites the row ids, the sources re-read and any drift
 found; a doubt settled by new evidence is a new round when the decision changed, a line in the
 closure when it held.
+
+### 5E The row graph, and the expand–contract exception
+
+`depends / blocks` is an execution graph: work the **frontier** — rows whose blockers have landed — one
+row per fresh context with **context pointers**, never a pasted artefact; independent rows run in
+parallel, and one integration row owns the merge and its gate.
+A **wide refactor** — one mechanical change whose blast radius spans the artifact — is sequenced
+**expand → migrate → contract**: new form beside the old, call sites migrated in batches sized by blast
+radius (each blocked by the expand), then the old form deleted, blocked by every batch; green is per
+batch, and the integrate-and-verify row owns the whole.

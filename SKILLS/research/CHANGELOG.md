@@ -3,6 +3,21 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-25 (v80).** The corpus iteration: a procedure repository is citable, rows form a graph,
+  autonomy has brakes, and A0 reads the target's model. Operator, 2026-11-25: *"make another iteration
+  reading all the matt skills"*. All 38 `SKILL.md` of `S-2026-11-25-001`
+  (`github.com/mattpocock/skills`, `d65391149dbb`, MIT) were read in full; the report is
+  `data/AI/Harness/Skills_Workflows/reports/2026-11-25_agent-skills-corpus.md`. (1) `storage.md` §1.9
+  and `fetch_sources.sh` — the snapshot is the **prose surface** (README, `docs/**`, any `SKILL.md`,
+  `AGENTS.md`, `CLAUDE.md`), bounded at 80 files with `snapshot_truncated`; without it a skills
+  repository stored no rule text. (2) `implementation.md` §5E — `depends / blocks` is an execution
+  graph: frontier, context pointers, one fresh context per row, and **expand → migrate → contract** for
+  a wide refactor. (3) `upgrade-brief.md` §12.3 — **brakes before accelerators**: one throttled round, a
+  first human review, a cap, and a decision-ready brief at the checkpoint. (4) `artifact-cycle.md` §3.1
+  — read the target's `GLOSSARY.md`/`GLOSSARY-MAP.md` and ADRs before the surface map, surface a
+  conflict, and offer an ADR only on the three-condition test. `eval_skill.py` gains `repo_snapshot`,
+  `row_graph`, `domain_model` and two `upgrade_brief` probes; §I.13 names them. R5 (the tight feedback
+  loop) is parked in the queue, not rejected.
 - **2026-11-25 (v79).** The loop can be handed to an agent inside a target as one portable mandate,
   and autonomy is bounded by written authority. Operator, 2026-11-25: *"only plan … the following
   topic … harmonized deeply into the codebase … don't implement something not modular"*; *"do you

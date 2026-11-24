@@ -171,13 +171,17 @@ fetch_repo() {
   local commit; commit=$(git -C "$tmp/repo" rev-parse HEAD)
   mkdir -p "$snap"
   git -C "$tmp/repo" ls-tree -r --name-only HEAD > "$snap/TREE.txt"
-  local n=0 rel
+  local n=0 rel truncated=0
   while IFS= read -r rel; do
     case "$rel" in
-      README|README.*|readme.*|docs/*.md|docs/*.rst) ;;
+      README|README.*|readme.*|LICENSE*|SKILL.md|*/SKILL.md|AGENTS.md|*/AGENTS.md|CLAUDE.md|*/CLAUDE.md|docs/*) ;;
       *) continue ;;
     esac
-    [ "$n" -ge 20 ] && break
+    case "$rel" in
+      *.md|*.rst|*.txt|README|README.*|readme.*) ;;
+      *) continue ;;
+    esac
+    if [ "$n" -ge 80 ]; then truncated=1; continue; fi
     [ -f "$tmp/repo/$rel" ] || continue
     [ "$(stat -c '%s' "$tmp/repo/$rel")" -le 204800 ] || continue
     mkdir -p "$snap/$(dirname "$rel")"
@@ -196,6 +200,7 @@ fetch_repo() {
     [ -n "$licence" ] || licence="see ${lic_file}"
   fi
   FOLDER="$folder" REPO_URL="$url" COMMIT="$commit" LICENCE="$licence" SNAP="$snap" READ_AT="$DATE" \
+    TRUNCATED="$truncated" \
     python3 - <<'PY'
 import json, os
 from pathlib import Path
@@ -211,6 +216,7 @@ data = {
     "files": files,
     "tree": "snapshot/TREE.txt",
     "tree_entries": sum(1 for _ in tree.open(encoding="utf-8", errors="replace")) if tree.exists() else 0,
+    "snapshot_truncated": os.environ.get("TRUNCATED") == "1",
 }
 Path(os.environ["FOLDER"], "index.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 PY

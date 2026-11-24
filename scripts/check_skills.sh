@@ -98,9 +98,11 @@ echo "== duplicate skill copies inside this repo =="
 # SKILL.md outside SKILLS/ still fails.
 # A nested repository keeps its own SKILL.md: a candidate whose ancestor (below this root) carries
 # a `.git` belongs to that repository, not to this one, so it is skipped by name, not by project.
+# `data/` is the archive payload: a stored repository legitimately contains SKILL.md files, so a
+# snapshot is never a second copy of an installed skill.
 dupes=$(find "$A" -name SKILL.md -print 2>/dev/null | while IFS= read -r candidate; do
   case "$candidate" in
-    "$A"/SKILLS/*|"$A"/.agent/*|"$A"/.trae/skills/*|"$A"/target/*) continue ;;
+    "$A"/SKILLS/*|"$A"/.agent/*|"$A"/.trae/skills/*|"$A"/target/*|"$A"/data/*) continue ;;
   esac
   probe=$(dirname "$candidate")
   nested=0
