@@ -3,6 +3,19 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-25 (v82).** A new object is wired before it is filled, and an orphan is refused. Operator,
+  2026-11-25: *"the harmonization and wiring of new scripts … is not good, the scripts tend to remain
+  isolated … can you fix for that missing during the plan/implementation windows?"*. Evidence:
+  `S-2026-11-25-004 … -007` (repo graph, machine-checkable design contract, composition root, rule
+  polarity). `artifact-cycle.md` §3.1 names the **composition root** and an existing feature's call path
+  in the code surface map. `proposal.md` §4.3's **impact map** gains the entry point, the registration
+  and config, and the command that proves the edge. `implementation.md` §5A.2 now says **wire before you
+  fill** (declare, register, configure, call, then implement), makes the **consumer the acceptance**
+  (an end-to-end path through the public entry point plus a reachability command; a unit test of the new
+  file is not acceptance), and states the **orphan rule** as a negative constraint: a new object with no
+  inbound edge from a shipped entry point is not done — `report-only` or parked, with a named check or
+  `judgement`. `eval_skill.py` gains `wiring_proof` + one probe; §I.13 names it. Paid by compression in
+  `upgrade-brief.md` and §5D; the procedure stays at its ceiling.
 - **2026-11-25 (v81).** The door can orient before it studies. Operator, 2026-11-25: *"if I say research a
   subject and update the codebase first of all the agent shall make a quick search to understand what I
   am talking about, what the subject about in general principles and state of the art features of that

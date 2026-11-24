@@ -301,6 +301,14 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("**O0 is not evidence**", "**O0 is a first look**"),
              encoding="utf-8")),
+        ("orphan_rule_removed", "wiring_proof",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace("**Orphan rule.**", "**Note.**"),
+             encoding="utf-8")),
+        ("composition_root_removed", "composition_root",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace("the composition root", "the entry file"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -998,6 +1006,21 @@ def main() -> int:
     check("domain_model", not model_missing,
           f"missing: {model_missing}" if model_missing
           else "glossary, glossary map, ADRs, three-condition ADR")
+
+    # 11m. a new object is wired before it is filled, and an orphan is refused
+    wire_terms = ("Wire before you fill", "end-to-end path through the public entry point",
+                  "reachability", "Orphan rule", "no inbound edge")
+    wire_missing = [t for t in wire_terms if t not in impl]
+    check("wiring_proof", not wire_missing,
+          f"missing: {wire_missing}" if wire_missing
+          else "wire-first, e2e path, reachability command, orphan rule")
+
+    # 11n. A0 names the assembly point and a reference path the new object can join
+    root_terms = ("the composition root", "existing feature's call path")
+    root_missing = [t for t in root_terms if t not in cyc]
+    check("composition_root", not root_missing,
+          f"missing: {root_missing}" if root_missing
+          else "composition root + reference call path in the code surface map")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

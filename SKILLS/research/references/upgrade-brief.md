@@ -30,8 +30,7 @@ Autonomy removes the question, never the approval. Every action sits in exactly 
 | record | proceed after the decision is written where a reader finds it | the A1 screen, the A2 log, an A4 page, a commit, a corrected row |
 | escalate | stop that row, write the question and the default it would take, continue elsewhere | the A1 gate, a first merge, an irreversible step, a credential, publication, a budget raise |
 
-An agent that cannot ask **parks** the row and states its default; a run with an open escalation is
-`partial`, not failed, and its closure names the condition that reopens it.
+An agent that cannot ask **parks** the row and states its default; a run with an open escalation is `partial`, not failed, and its closure names the reopening condition.
 
 **Brakes before accelerators.** One throttled automated round at a time, a human review of the first
 landed row, a cap on consecutive unattended rounds, and a decision-ready brief at the checkpoint.
@@ -44,8 +43,7 @@ concept, no second truth (§4.3), the consumer and the removal path; (3) an ADR 
 
 ### 12.5 The scheduler — breadth is bounded, output is not
 
-The batch caps intake, never output: a cycle may land zero and close `NO_PROPOSAL`, and one cycle is
-open at a time (§3.4). Diversify after a landed row, deepen after a negative one, reason in `06-next.md`.
+The batch caps intake, never output: a cycle may land zero and close `NO_PROPOSAL`, and one cycle is open at a time (§3.4). Diversify after a landed row, deepen after a negative one, reason in `06-next.md`.
 
 ### 12.6 Token discipline — read the map, not the corpus
 
@@ -57,8 +55,7 @@ One stage file after the entrypoint (§3); one bounded subagent question and ans
 # Upgrade brief — <target>, <date>
 Mission: <one sentence>. Class: <B0 sentence>. Anchor: <commit/hash>, gate <green|red|absent>. Rules: <rule files>.
 Loop: A0 → B0 → A1 (value screen) → gate → A2/A3 → A4 → A5 → A6.
-Authority: act <…>; record <…>; escalate <…>; a parked escalation states its default.
-Brakes: one throttled round, first review, round cap, decision-ready brief at the checkpoint.
+Authority: act <…>; record <…>; escalate <…>; a parked escalation states its default. Brakes: one throttled round, first review, cap, decision-ready brief.
 Budget: <rounds> rounds, the §3.4 ceiling, <tokens|time>, one open cycle.
 Evidence and commit: sources in <R>/data, rows in <T>'s proposal store; one commit per row, `<ID> <effect>`, naming its sources; gates before each.
 Stop: plateau or budget; write HANDOFF + queue + reopen. Deliver: a proposal (or NO_PROPOSAL), the closure, the next anchor.

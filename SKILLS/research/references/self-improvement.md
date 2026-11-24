@@ -189,6 +189,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `a row is executable alone or names its blocker` | `check:row_graph` |
 | `the target's glossary and ADRs are read before a row` | `check:domain_model` |
 | `orientation is not evidence` | `check:orientation` |
+| `an orphan module is refused` | `check:wiring_proof` |
 | `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |
@@ -222,5 +223,4 @@ an object in a sandbox, and gates 3–7 judge the result.
 A failing check is a measurement: reproduce it, state the hypothesis and its instrument, fix the
 smallest cause, re-run the same instrument; a fix that does not move the observation is a guess. The
 raw failure and the before/after go in the verdict, and a defect a consumer finds becomes a seed in
-`06-next.md`, never an edit that hides it. The published surface carries no personal state — no home
-path, hostname, username, email or key in a tracked file; local state resolves through `RESEARCH_STATE`, and a project's public URL is not personal state.
+`06-next.md`, never an edit that hides it. No personal state in a tracked file: local state via `RESEARCH_STATE`.

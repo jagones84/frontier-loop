@@ -46,7 +46,7 @@ build/test path before any single file in detail.
 
 | class | map it as |
 | --- | --- |
-| code | entry points, modules, data flow, configuration, tests, docs, the glossary and the ADRs; then the build and test commands |
+| code | entry points, the composition root and an existing feature's call path, modules, data flow, configuration, tests, docs, the glossary and the ADRs; then the build and test commands |
 | document | sections, claims, figures, tables, cross-references, glossary |
 | dataset / schema | schema, row count, provenance, licence, known gaps |
 | running system | endpoints, jobs, cron ids, configuration, alerts, who reads each |

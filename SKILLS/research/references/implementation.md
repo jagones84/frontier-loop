@@ -78,11 +78,16 @@ uses, or says `not applicable`:
 | configuration | the key declared **in both** the config file and the code's own defaults/env map — a key only in one place is silently dropped |
 | observation | the event, log line or UI row that proves it ran |
 | docs | the architecture map, README badge, CLI reference or tech-spec section that names it |
-| test | the acceptance or unit test that fails before and passes after |
+| test | the end-to-end path through the public entry point, not a unit test of the new file |
 
-The **consumer** is the wire that matters most: if no shipped path reads the new object, the row is
-`report-only` and says so, or it is parked. "It is wired" means a named caller, at a `file:line`, that
-runs in the target's normal flow.
+**Wire before you fill.** Declare, register, configure and call the object first, then implement it, so
+the module is born with its caller.
+**The consumer is the acceptance.** "Wired" means a named caller at a `file:line` in the normal flow
+**and** two proofs in the closure: an end-to-end path through the public entry point, and a reachability
+command (import graph, route table, grep) showing the inbound edge. A unit test of the new file is not
+acceptance.
+**Orphan rule.** A new object with no inbound edge from a shipped entry point is not done: `report-only`
+with the reason, or parked. The row names the check, or `judgement` with why no command settles it.
 
 ### 5B The practice the change must follow
 
@@ -131,9 +136,7 @@ A row that passes A1 and A4 can still leave the codebase worse if nobody prices 
 what it replaces. At A6, the closure states the two-sided ledger in the terms §3.3 defines. A net that
 only grows needs the value case's horizon to carry it explicitly; otherwise the row is a `probe` under
 §I.11 or it does not land. The carry cost is real even when the feature works: an unused extensibility
-point is not neutral, it gets in the way of the next change.
-
-The page keeps its decision text (`proposal.md` §4.9); the closure **appends** a resolution per row —
+point is not neutral, it gets in the way of the next change. The page keeps its decision text (`proposal.md` §4.9); the closure **appends** a resolution per row —
 it does not rewrite the row. The closure note cites the row ids, the sources re-read and any drift
 found; a doubt settled by new evidence is a new round when the decision changed, a line in the
 closure when it held.

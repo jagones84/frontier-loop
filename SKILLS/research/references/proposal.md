@@ -35,7 +35,7 @@ that version.
 | `title` | an imperative line naming the object that changes, not the paper |
 | `status` | `new`, `carried`, `expanded`, `narrowed`, `superseded`, `parked` |
 | `subject` | the locator in the artifact's grammar (§4.4); `location not found — grep <term>` otherwise |
-| `impact map` | every consumer of each changed object, from a grep of that object |
+| `impact map` | every consumer of each changed object, from a grep of that object; the entry point that must reach it, the registration and config it needs, and the command that proves the edge |
 | `what / why` | the change, and the cost of not doing it, in operator terms |
 | `value case` | `baseline` with locator; affected user/decision; expected return versus no change and its horizon; costs/risks; `net decision: positive | uncertain | negative` |
 | `proof` | report section + `S-…` key, a locator, or a measurement; `not verified` otherwise |
