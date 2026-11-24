@@ -3,6 +3,17 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-11-25 (v81).** The door can orient before it studies. Operator, 2026-11-25: *"if I say research a
+  subject and update the codebase first of all the agent shall make a quick search to understand what I
+  am talking about, what the subject about in general principles and state of the art features of that
+  topic, after that can run into the successive passages, look in codebase"*. New **O0** in
+  `artifact-cycle.md` §3.0: when the request names a subject the caller does not hold, one bounded sweep
+  (1–3 survey or official sources) produces `00-orientation.md` — the subject in three sentences, its
+  vocabulary, a coarse SOTA list and the questions it raises. **O0 is not evidence**: no row, no claim,
+  no value case; abstracts stay leads, and anything cited later is stored and re-read at A2. Skipped when
+  the subject is the artifact or the caller supplies the terms. `SKILL.md` adds the phase and run-sheet
+  row and rewrites the order paragraph; `store-map.md` names the note; `eval_skill.py` gains
+  `orientation` + one probe; §I.13 names it. B0 and A2 still run after A0.
 - **2026-11-25 (v80).** The corpus iteration: a procedure repository is citable, rows form a graph,
   autonomy has brakes, and A0 reads the target's model. Operator, 2026-11-25: *"make another iteration
   reading all the matt skills"*. All 38 `SKILL.md` of `S-2026-11-25-001`

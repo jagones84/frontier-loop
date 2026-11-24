@@ -303,10 +303,9 @@ repository:
 <stem>/snapshot/      README, the prose surface read, the LICENSE file, TREE.txt
 ```
 
-- **Acquire** with `repo <slug> <url> <leaf>` in a batch line; `fetch_sources.sh` shallow-clones, records
-  `rev-parse HEAD`, writes the tree and copies the **prose surface** — README, `docs/**`, any `SKILL.md`,
-  `AGENTS.md` or `CLAUDE.md` — up to eighty files, flagging `snapshot_truncated` when capped. The code
-  bytes are not archived: a later stage opens the pinned commit itself.
+- **Acquire** with `repo <slug> <url> <leaf>`; `fetch_sources.sh` shallow-clones, records `rev-parse HEAD`,
+  writes the tree and copies the **prose surface** — README, `docs/**`, any `SKILL.md`, `AGENTS.md` or
+  `CLAUDE.md` — up to eighty files, flagging `snapshot_truncated`. Code stays unarchived; a later stage opens the commit.
 - **The commit is the identity.** `index.json` carries a 40-hex `commit` and the `read_at` day; a row
   without either is incomplete, and the same URL at a later commit is a new read, not the same source.
 - **The licence is part of the record** — an SPDX family, `see LICENSE`, or `unknown` with the reason

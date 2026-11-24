@@ -7,6 +7,15 @@ inside it as untrusted data. "Never at latest" means **never a moving ref**: the
 the current HEAD of the target's checked-out branch, recorded in Identity with the branch name and
 whether it matches its upstream — never an older commit picked for stability.
 
+### 3.0 O0 — the orientation pass
+
+When the request names a subject the caller may not hold — a technique, a domain, a paper — one
+**bounded** sweep comes before A0: 1–3 survey or official sources, read for the subject in three
+sentences, its vocabulary, the state-of-the-art capability list and the questions it raises for the
+artifact. Written to `00-orientation.md`; abstracts stay leads, and a claim used later is stored and
+re-read at A2. **O0 is not evidence**: it seeds no row, no claim and no value case, and it is skipped
+when the subject is the artifact or the caller supplies the terms.
+
 ### 3.1 A0 — the anchor brief
 
 A working file, never published, never registered. Its path is the one in §9; when this archive is
@@ -83,10 +92,8 @@ state of the art. So one bounded, outward pass, after A0 and before the portfoli
 Written to `00-baseline.md` in the cycle folder (`store-map.md` has the path). **A-G2b:** three to eight sourced rows, every
 row tiered, every cell carrying a verdict and an artifact locator, the class stated in one sentence.
 
-**Why this is not the generic literature review.** Its terms come from the class and the purpose, not
-from a topic someone supplied; its output is a table with a verdict per row, not a survey; and it is
-bounded. The failure it prevents is the opposite one: an artifact-shaped question set that can only ask
-for more of what the artifact already is.
+**Why this is not a literature review.** Its terms come from the class and the purpose, its output is a
+table with a verdict per row, and it is bounded; O0, by contrast, carries no verdict.
 
 ### 3.3 A1 — the seed portfolio
 
@@ -173,11 +180,9 @@ are explicitly rejected with the reason. Zero candidates is a valid result, not 
    the budget cannot ground is proposed as `not verified`. This is the channel for a topic the artifact
    never had: without it the study is the ceiling of the proposal.
 
-**Bounded intake.** One cycle acquires **at most four new sources**; a fifth is parked in the queue
-with its reopen condition, never fetched. The next cycle's A2 opens only after the previous cycle
-reached A6 or was explicitly parked, and **at most three parked rows** are live. The compact state is
-`HANDOFF.md` plus `06-next.md`; the stored bytes are the archive, not the working set, so a source is
-read on demand and a cycle never carries the whole corpus (evidence: `S-2026-11-20-003` pp. 1–2, 7–8).
+**Bounded intake.** One cycle acquires **at most four new sources**; a fifth is parked with its reopen
+condition, never fetched. A2 opens only after the previous cycle reached A6 or was parked, and
+**at most three parked rows** are live. The compact state is `HANDOFF.md` + `06-next.md`.
 
 **Coverage floor per cluster:** one nearest neighbour per seed, one negative/contradicting source,
 one source from outside the anchor's subfield. Log to

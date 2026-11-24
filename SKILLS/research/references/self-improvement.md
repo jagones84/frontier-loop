@@ -188,6 +188,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |
 | `a row is executable alone or names its blocker` | `check:row_graph` |
 | `the target's glossary and ADRs are read before a row` | `check:domain_model` |
+| `orientation is not evidence` | `check:orientation` |
 | `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |

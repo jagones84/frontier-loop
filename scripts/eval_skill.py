@@ -297,6 +297,10 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("GLOSSARY.md", "docs"),
              encoding="utf-8")),
+        ("orientation_evidence_rule_removed", "orientation",
+         lambda t: (t / refs / "artifact-cycle.md").write_text(
+             read(t / refs / "artifact-cycle.md").replace("**O0 is not evidence**", "**O0 is a first look**"),
+             encoding="utf-8")),
         ("probe_without_measurement", "proposal_rows",
          lambda t: _write_proposal(t, "2026-11-14_i45.md",
              "---\ntitle: probe\niteration: I45\ndate: 2026-11-14\nstatus: applied\n---\n\n"
@@ -882,6 +886,14 @@ def main() -> int:
     cyc = read(REFS / "artifact-cycle.md")
     stages = [s for s in ("A0", "B0", "A1", "A2", "A3", "A4") if not re.search(rf"### 3\.\d {s}\b", cyc)]
     check("cycle_stages", not stages, f"missing: {stages}" if stages else "A0,B0,A1,A2,A3,A4")
+
+    # 11a-b. the door can orient before it studies, without turning orientation into evidence
+    orient = ("### 3.0 O0", "**O0 is not evidence**", "00-orientation.md",
+              "1–3 survey or official sources", "skipped")
+    orient_missing = [t for t in orient if t not in cyc]
+    check("orientation", not orient_missing,
+          f"missing: {orient_missing}" if orient_missing
+          else "O0: bounded, artefact, not evidence, skip condition")
 
     # 11b. B0's competitor set is same-class plus at most one adjacent-class row that names its mechanism
     b0 = cyc.split("### 3.2", 1)[1].split("### 3.3", 1)[0] if "### 3.2" in cyc else ""

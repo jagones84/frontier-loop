@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 80
+version: 81
 ---
 
 # Research — one procedure, two tracks
@@ -22,10 +22,11 @@ behind it.
 | door | input | order |
 | --- | --- | --- |
 | **question** | a topic, with no artifact to change | T0→T8 → report |
-| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to improve it | A0 → **B0 class baseline** → A1 value screen → operator gate → (only for value-positive or decision-critical uncertain rows) A2→A3→A4→A5; otherwise `NO_PROPOSAL` → A6 |
+| **artifact** | a codebase, document, dataset, running system or docs site, with an intent to improve it | O0? (orientation) → A0 → **B0 class baseline** → A1 value screen → operator gate → (only for value-positive or decision-critical uncertain rows) A2→A3→A4→A5; otherwise `NO_PROPOSAL` → A6 |
 
 | phase | stages | what it is |
 | --- | --- | --- |
+| **orientation** | O0 | a bounded first look at a subject the caller named and the agent does not hold — vocabulary, questions and a coarse SOTA list, never evidence |
 | **study** | A0 | the artifact itself, read in full — contract, entry points, code paths, tests, history |
 | **baseline** | B0 | the artifact's class, from the field: what a thing of its kind must do today, and what the frontier adds |
 | **portfolio** | A1 | the object's gaps joined to the baseline's verdicts; candidates pass a material-value screen before they can advance |
@@ -39,12 +40,10 @@ ledger. Where reading cannot settle a row, **A0/A1 run a probe**: a fresh reprod
 experiment is the study producing evidence, not a shortcut around it. Research then searches the
 topic, never "the bugs we happened to see last week".
 
-**Two waves of research, both post-study.** B0 runs after A0 and before the portfolio: it searches the
-artifact's *class* — what a thing of its kind must do today, and what the frontier adds — and its guard
-is that it produces a sourced capability table of three to eight rows, never prose. A2 runs after the
-gate and searches each chosen seed: nearest prior work, current practice, what contradicts the change.
-Neither may precede A0: with no anchor the terms are generic, and the result is a literature review
-that cannot be applied to the target.
+**Research order: orient, study, then ground.** A request whose subject the caller does not hold opens
+with a **bounded O0 orientation** (§3.0): a few sources read for vocabulary, questions and a coarse
+state of the art, never for evidence. Then B0 runs after A0 and A2 after the gate; neither may precede
+A0, where their terms would be generic and the review unapplicable.
 
 The preflight question set is produced at A1 and approved at the operator gate:
 
@@ -136,6 +135,7 @@ cannot name the artifact, the stage did not happen.
 
 | # | you do | you leave | done when |
 | --- | --- | --- | --- |
+| 0 | O0: orientation, only when the subject is external | `00-orientation.md` | the subject in three sentences, 5–10 terms, the SOTA list and the questions; 1–3 sources, no row |
 | 1 | A0: read the artifact at a commit or hash | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`; `00-anchor.md` in the cycle only when this archive is the target | eight sections, every surface-map entry opened, a locator and a `read\|observed` source per row, the artifact's gate state at the anchor |
 | 2 | B0: the class baseline | `00-baseline.md` | three to eight sourced capabilities tiered `standard\|frontier`; every cell has a verdict and an object locator; the competitor set and the applied window are stated |
 | 3 | A1: gap analysis, then the value-screened portfolio | `01-seeds.md` | every gap `DONE/PARTIAL/MISSING` with a locator; both provenances; nothing the target already tracks; 0–9 candidates, each with falsifier and value case; no quota to fill |

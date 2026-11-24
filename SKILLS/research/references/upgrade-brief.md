@@ -1,13 +1,11 @@
 # The upgrade brief — handing the loop to an agent inside the target
 
 An operator who delegates several rounds on `<T>` does not hand over this procedure: the target's agent
-may never read `<R>`. What travels is a **brief** — an adapter, never a second procedure: a mandate
-naming the anchor, authority, budget and stop rule; on disagreement, §3–§5A win.
+may never read `<R>`; what travels is a **brief**, an adapter that names anchor, authority, budget and stop rule and yields to §3–§5A.
 
 ### 12.1 When it is the instrument
 
-Multi-round work, the operator away for more than one round, `<T>` has its own agent and rules (§4.1);
-one change needs no brief — run A0→A4 and hand over the rows.
+Multi-round work, the operator away, `<T>` has its own agent and rules (§4.1); one change needs no brief — run A0→A4 and hand over the rows.
 
 ### 12.2 Eight fields — missing one is an incomplete brief
 
@@ -41,9 +39,8 @@ landed row, a cap on consecutive unattended rounds, and a decision-ready brief a
 ### 12.4 The seam rule — modular before it is clever
 
 Harmonised means the change belongs to the target's architecture, not that it is large. Before A4
-accepts a row, it answers: (1) which existing extension point it uses, and why an existing one cannot
-host it; (2) one seam per row, no new top-level concept, no second truth (§4.3), the consumer and the
-removal path (or `report-only`/parked); (3) an ADR under §3.1's three conditions. No answer, no row.
+accepts a row: (1) which existing extension point it uses, and why; (2) one seam, no new top-level
+concept, no second truth (§4.3), the consumer and the removal path; (3) an ADR under §3.1. No answer, no row.
 
 ### 12.5 The scheduler — breadth is bounded, output is not
 
@@ -52,8 +49,7 @@ open at a time (§3.4). Diversify after a landed row, deepen after a negative on
 
 ### 12.6 Token discipline — read the map, not the corpus
 
-One stage file after the entrypoint (§3); one bounded subagent question and answer; compaction at a
-stage boundary, never mid-stage; a long result to a file, five lines; never paste a file a locator names.
+One stage file after the entrypoint (§3); one bounded subagent question and answer; compaction at a stage boundary, never mid-stage; a long result to a file, five lines; never paste a file a locator names.
 
 ### 12.7 The brief, paste-ready
 
@@ -65,8 +61,7 @@ Authority: act <…>; record <…>; escalate <…>; a parked escalation states i
 Brakes: one throttled round, first review, round cap, decision-ready brief at the checkpoint.
 Budget: <rounds> rounds, the §3.4 ceiling, <tokens|time>, one open cycle.
 Evidence and commit: sources in <R>/data, rows in <T>'s proposal store; one commit per row, `<ID> <effect>`, naming its sources; gates before each.
-Stop: plateau (two rounds, no gain) or budget; write HANDOFF + queue + reopen condition.
-Deliver: a proposal (or evidenced NO_PROPOSAL), the closure, and the next anchor.
+Stop: plateau or budget; write HANDOFF + queue + reopen. Deliver: a proposal (or NO_PROPOSAL), the closure, the next anchor.
 ```
 
 ### 12.8 The instrument

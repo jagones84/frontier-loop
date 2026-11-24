@@ -24,8 +24,7 @@ that version.
    own date-with-time stamp, decision block and plan path); later evidence that moves the order is a
    round, not a note beside it.
 3. The archive owns the method; the target owns the store and the implementation.
-4. Novelty is not value: a boring fix that removes a measured cost outranks a new question with no
-   measurement. A row is not worth proposing merely because it is new, conventional, or easy to do.
+4. Novelty is not value: a boring fix that removes a measured cost outranks a new question with no measurement.
 5. A blank beats a guess: `not verified`, `operator: pending`, `location not found — grep <term>`.
 6. A prerequisite cannot be outranked by the row that depends on it.
 
