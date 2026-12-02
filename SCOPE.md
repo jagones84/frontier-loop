@@ -125,7 +125,10 @@ opposite of exploration — it is what lets an exploration fail without loss.
   `scripts/`, is named by the procedure and `README.md`, and a check covers it; a tool left in
   `.agent/` is not part of the skill;
 - folders, names and the generated/curated split stay consistent; nothing durable lives in a scratch path;
-- one branch per loop, merged to `main` only when all seven gates are green; never a force push.
+- one branch per loop, merged to `main` only when all seven gates are green; never a force push. The
+  working branch is **`Experimental`** and `main` is the untouched backup: the merge is a
+  **fast-forward** (`git merge --ff-only Experimental`) run **only on the operator's explicit
+  command**, never automatically and never as a merge commit.
 
 **Scorecard — freeze before iteration 1, report at every A6.**
 
