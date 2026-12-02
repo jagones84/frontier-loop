@@ -303,6 +303,10 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "implementation.md").write_text(
              read(t / refs / "implementation.md").replace(
                  "work the **frontier**", "work the list"), encoding="utf-8")),
+        ("guardrails_rule_removed", "change_guardrails",
+         lambda t: (t / refs / "implementation.md").write_text(
+             read(t / refs / "implementation.md").replace(
+                 "### 5F Guardrails", "### 5F Notes"), encoding="utf-8")),
         ("domain_model_rule_removed", "domain_model",
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("GLOSSARY.md", "docs"),
@@ -1027,6 +1031,14 @@ def main() -> int:
           f"missing: {graph_missing}" if graph_missing
           else "5E: frontier, context pointers, expand–contract")
 
+    # 11k2. the guardrails a codebase change must satisfy, each sourced
+    guard_terms = ("### 5F Guardrails", "Harmonise", "Do not diverge", "No regression",
+                   "Long horizon", "Independent review", "parked, not merged")
+    guard_missing = [t for t in guard_terms if t not in impl]
+    check("change_guardrails", not guard_missing,
+          f"missing: {guard_missing}" if guard_missing
+          else "5F: harmonise, scope, no regression, long horizon, review")
+
     # 11l. the target's glossary and ADRs are read before the surface map
     model_terms = ("GLOSSARY.md", "GLOSSARY-MAP.md", "ADRs", "hard to reverse")
     model_missing = [t for t in model_terms if t not in cyc]
@@ -1138,7 +1150,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 2035, "question": 860, "artifact": 1420, "self_improvement": 430}
+    ceilings = {"procedure": 2060, "question": 860, "artifact": 1420, "self_improvement": 430}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

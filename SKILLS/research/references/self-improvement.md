@@ -189,6 +189,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |
 | `a row is executable alone or names its blocker` | `check:row_graph` |
+| `a codebase change passes the sourced guardrails` | `check:change_guardrails` |
 | `the target's glossary and ADRs are read before a row` | `check:domain_model` |
 | `orientation is not evidence` | `check:orientation` |
 | `an orphan module is refused` | `check:wiring_proof` |

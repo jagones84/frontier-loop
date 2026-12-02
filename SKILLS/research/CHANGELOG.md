@@ -3,6 +3,23 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-02 (v85).** A codebase change now passes sourced guardrails. Operator, 2026-12-03
+  (objective point 2a): *"una skill di modifica codebase con guardrails e al top di cosa è suggerito dai
+  paper arxiv … armonizzazione con ciò che è esistente, coding strategico (a lungo termine), non
+  divergenza, non rovinare la codebase, fare tutti i test e le review dopo le modifiche?"*.
+  `implementation.md` gains **§5F Guardrails — harmonise, do not diverge**: five sourced rules — 
+  **Harmonise** (grep the pattern that already exists; match style), **Do not diverge** (scope the diff
+  to the row), **No regression** (run the named suite, not the near-diff tests; an interface change
+  breaks distant callers), **Long horizon** (extend over close), **Independent review** (falsify from
+  the diff and its callers) — each with its stored source, plus a pre-merge checklist and the rule that
+  a change failing one guardrail is **parked, not merged**. Sources: `S-2026-12-02-001` (agentic-SE
+  pillars: subtle regressions, superficial fixes, weak hygiene), `S-2026-12-02-002` (TDAD: a vanilla
+  agent caused 562 pass-to-pass failures over 100 instances, 6.5 per patch), `S-2026-12-02-003`
+  (agentic refactoring: "code janitors" vs "architects", long-term maintainability), `S-2026-12-02-004`
+  (coding-style inconsistencies), reused `S-2026-11-14-007` (OpenCodeReview: a diff-bounded reviewer
+  misses cross-file and convention defects). `SKILL.md` §2/§3 name §5F; `eval_skill.py` gains
+  `change_guardrails` + one probe; §I.13 names it. Ceilings raised once, reason in
+  `.agent/gates/2026-12-03_provenance-cost-ceiling.md`.
 - **2026-12-03 (v84).** The request is routed before the study. Operator, 2026-12-03: *"cercare skills
   specifiche con la skill find-skill … per analizzare il problema specifico da affrontare (artifact da
   aggiornare specifico?) … cosa manca nei passaggi del workflow?"*. `SKILL.md` §2 gains **Route the

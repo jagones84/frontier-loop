@@ -156,3 +156,24 @@ A **wide refactor** — one mechanical change whose blast radius spans the artif
 **expand → migrate → contract**: new form beside the old, call sites migrated in batches sized by blast
 radius (each blocked by the expand), then the old form deleted, blocked by every batch; green is per
 batch, and the integrate-and-verify row owns the whole.
+
+### 5F Guardrails — harmonise, do not diverge
+
+A change that fixes one thing by bending the rest is a regression with a commit message. The field's
+own reading of agent-authored code is that its characteristic failures are **subtle regressions,
+superficial fixes and weak engineering hygiene**, and its patches are often limited to a single file
+(`S-2026-12-02-001` §I, §4.2.4); agent trajectories accumulate **technical debt faster** than human ones
+(`S-2026-12-02-003` §I). Five guardrails apply to every accepted row, at the top of the work:
+
+| guardrail | rule | evidence |
+| --- | --- | --- |
+| **Harmonise** | before inventing, grep for the pattern that already exists; match the target's naming, structure, comments and style — a repository-wide convention violation is a defect even when the code runs | `S-2026-12-02-004` §I; `S-2026-11-14-007` §1 |
+| **Do not diverge** | the diff touches only what the row needs: no drive-by rename, reformat, version bump or bootstrap tweak; an agent that "expands the job until the problem goes away" has changed the task | `S-2026-12-02-001` §I |
+| **No regression** | keep every previously-passing test passing — a local run is not enough, because an interface change breaks **distant callers**; run the suite the row names, not only the tests near the diff | `S-2026-12-02-002` §1, §4 |
+| **Long horizon** | prefer the change the next reader extends over the one that closes today's ticket; an addition with no consumer and no removal is debt, not progress | `S-2026-12-02-003` §I; §3.3 |
+| **Independent review** | after the change, a reader who is not the author and sees the **diff and its callers** — not the author's notes — tries to **falsify** it; a review bounded to the diff misses the cross-file and convention defects | `S-2026-11-14-007` §1; §10 |
+
+**The pre-merge checklist.** Harmonised · scoped · the named suite green (not only the new test) · the
+before/after measured (§5D) · one `Source:` comment per non-obvious block (§5C) · the commit carries
+its `Source:` trailer. Guardrails are to §5A–§5E what a linter is to a build: a change that fails one
+is **parked, not merged**.

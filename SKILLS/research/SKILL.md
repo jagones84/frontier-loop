@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 84
+version: 85
 ---
 
 # Research — one procedure, two tracks
@@ -171,9 +171,9 @@ checkers, a runtime module with the package the app imports, an executor with th
 in the wrong folder, or a folder invented for one subject, is a defect even when the code works.
 The procedure that decides the home, the role table, the six wires a new object must reach and the
 one-script-per-source rule are in [`references/implementation.md`](references/implementation.md)
-§5A.1–§5A.2; §5C grounds the API call in the pinned documentation, §5D prices the change at close, and
-§5E turns `depends / blocks` into an execution graph with expand–contract for a wide refactor. The same
-change updates the tree map, every importer, the tests and the docs that name the path.
+§5A.1–§5A.2; §5C grounds the API call in the pinned documentation, §5D prices the change at close,
+§5E turns `depends / blocks` into an execution graph with expand–contract, and §5F states the sourced
+guardrails a merge must satisfy. The same change updates the tree map, every importer, the tests and the docs.
 
 ## 3. Where the detail lives
 
@@ -186,7 +186,7 @@ Open one file per stage, when the stage runs. Nothing is optional content: it is
 | §3 | [`references/artifact-cycle.md`](references/artifact-cycle.md) | the door is an artifact (A0 → B0 → A4) |
 | §4 | [`references/proposal.md`](references/proposal.md) | A4: the proposal page or a round |
 | §5 | [`references/implementation-closure.md`](references/implementation-closure.md) | A5/A6: rows accepted |
-| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory, the home decided by a procedure (§5A.1), the six wires (§5A.2), the practice (§5B), the pinned-source grounding (§5C) and the two-sided value close (§5D) |
+| §5A | [`references/implementation.md`](references/implementation.md) | A5: before the first edit — the proposal is the map, the sources the territory, the home decided by a procedure (§5A.1), the six wires (§5A.2), the practice (§5B), the pinned-source grounding (§5C), the two-sided value close (§5D) and the guardrails (§5F) |
 | §6 | [`references/report.md`](references/report.md) | you write a report |
 | §7 | [`references/templates.md`](references/templates.md) | you need the skeleton of a brief, report or proposal — a filled example of every generated file may ship in `template/data-example/` |
 | §7A | [`references/battery.md`](references/battery.md) | full mode: the battery; its counts live there |
