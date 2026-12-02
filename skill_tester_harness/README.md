@@ -5,6 +5,19 @@ not write the skill produce a valid artefact with it?** The procedure is generic
 the fixture, the driver and the records that test it. It is not part of the procedure a consumer
 reads, and it is not a target project.
 
+## Why it exists, and who judges
+
+Two complementary things are tested, and they are not the same:
+
+- `scripts/eval_skill.py` measures the **text** — the author's scorecard over the procedure;
+- this bench measures the **use** — an agent that did not write the procedure runs it and produces an
+  artefact. Form can be green long before usability is, and that miss is why the bench exists.
+
+The **consumer is never the judge.** The judge is deterministic: the seven gates, re-run by the curator
+inside the produced workspace, plus the §10 verifier (a different agent family, given a history-free
+input). A check enters the scorecard only after a consumer artefact met it (`consumer_run`, §I.14). This
+is not a third-party service: independence is the consumer's distance from the author, not a tool's name.
+
 ```text
 harness/run_live.py        one live rehearsal: a model, the target's MiniAgent, a traced run
 harness/prepare_workspace.sh  build <W> with the skill, its scripts, stored sources and an optional target
