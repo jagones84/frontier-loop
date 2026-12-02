@@ -9,7 +9,7 @@ reads, and it is not a target project.
 
 Two complementary things are tested, and they are not the same:
 
-- `scripts/eval_skill.py` measures the **text** — the author's scorecard over the procedure;
+- the scorecard `eval_skill.py` measures the **text** — the author's scorecard over the procedure;
 - this bench measures the **use** — an agent that did not write the procedure runs it and produces an
   artefact. Form can be green long before usability is, and that miss is why the bench exists.
 
