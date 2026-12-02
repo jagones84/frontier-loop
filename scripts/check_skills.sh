@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate the SKILLS/ set. Exit 0 = every skill resolves, declares front-matter, and its
-# scripts parse. Run before a commit that touches SKILLS/ (the CI that calls it, when the
-# developer keeps one, lives outside the published tree: `.agent/ci/checks.yml`).
+# scripts parse. Run before a commit that touches SKILLS/; the published CI
+# (`.github/workflows/gates.yml`) calls it, and a developer may also keep `.agent/ci/checks.yml`.
 #
 #   bash scripts/check_skills.sh
 set -u

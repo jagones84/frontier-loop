@@ -12,6 +12,7 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
+/.screenshots/
 
 # Credentials
 .env

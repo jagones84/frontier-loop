@@ -1,0 +1,32 @@
+name: gates
+
+# The seven gates and the scorecard, run on the tracked tree. A fresh clone carries no payload
+# (`data/`, `SOURCES.md`, `scripts/batches/` are machine-local): the gates count that as absent,
+# not failed, so this is green on a clone — verified before the workflow was added.
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the install a clone needs
+        run: |
+          mkdir -p data scripts/batches
+          cp template/SOURCES.md SOURCES.md
+      - name: the seven gates
+        run: |
+          bash scripts/check_skills.sh
+          python3 scripts/check_links.py
+          python3 scripts/test_check_sources.py && python3 scripts/check_sources.py
+          python3 scripts/render_sources.py --check
+          python3 scripts/render_indices.py --check
+          python3 scripts/render_manifest.py --check
+          python3 scripts/render_cycles.py --check
+      - name: the scorecard
+        run: python3 scripts/eval_skill.py

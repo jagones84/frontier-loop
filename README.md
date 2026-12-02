@@ -85,6 +85,12 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 `bash`, `python3` (3.10+), `curl`. `pdftotext` for the text companion of a PDF; `docling` only for the
 structural copy.
 
+## Continuous integration
+
+`.github/workflows/gates.yml` runs the seven gates and the scorecard on every push and pull request,
+against the tracked tree. A fresh clone carries no payload (`data/`, `SOURCES.md`, `scripts/batches/`
+are machine-local), so the gates count it absent, not failed; the workflow is green on a clone.
+
 ## License
 
 No license file yet: treat the contents as all rights reserved until one is added.
