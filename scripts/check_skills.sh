@@ -119,6 +119,31 @@ echo "== proposal pages =="
 # When it is present, the Markdown is canonical and the HTML must be its render (skill §I.10).
 if ! python3 "$A/scripts/render_proposal.py" --check; then fail=1; fi
 
+echo "== pointers resolve through the catalogue =="
+# Every external skill is a pointer into the machine's one canonical catalogue, the
+# `skills-autodist-skill` store (project_rules §1); `.agent/dev/links.sh` is the only creator. A
+# pointer that names an owner checkout directly bypasses the catalogue and is the drift this catches.
+# A clone has no pointers (they are gitignored): the loop finds none and the check passes.
+for entry in "$S"/*; do
+  [ -L "$entry" ] || continue
+  t=$(readlink "$entry")
+  case "$t" in
+    *skills-autodist-skill/*) ;;
+    *) echo "FAIL $(basename "$entry") -> $t (not via the catalogue)"; fail=1 ;;
+  esac
+done
+if [ -d "$S/external" ]; then
+  for ext in "$S/external"/*; do
+    [ -L "$ext" ] || continue
+    t=$(readlink "$ext")
+    case "$t" in
+      *skills-autodist-skill/*) ;;
+      *) echo "FAIL external/$(basename "$ext") -> $t (not via the catalogue)"; fail=1 ;;
+    esac
+  done
+fi
+[ "$fail" -eq 0 ] && echo "ok   every pointer names the catalogue"
+
 echo "== result =="
 [ "$fail" -eq 0 ] && echo "PASS: SKILLS/ is consistent" || echo "FAILED: see lines above"
 exit "$fail"
