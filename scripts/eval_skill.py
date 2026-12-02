@@ -280,6 +280,11 @@ def run_probes() -> tuple[bool, str]:
              read(t / "SKILLS/agent-repo-workflow/SKILL.md").replace(
                  "## Commit message", "## Notes"),
              encoding="utf-8")),
+        ("intake_route_removed", "intake_route",
+         lambda t: (t / "SKILLS/research/SKILL.md").write_text(
+             read(t / "SKILLS/research/SKILL.md").replace(
+                 "Route the request first", "Begin"),
+             encoding="utf-8")),
         ("upgrade_brief_rule_removed", "upgrade_brief",
          lambda t: (t / refs / "upgrade-brief.md").write_text(
              read(t / refs / "upgrade-brief.md").replace(
@@ -994,6 +999,15 @@ def main() -> int:
           f"missing: {commit_missing}" if commit_missing
           else "commit criteria + provenance trailer + code citation")
 
+    # 11i3. the request is routed before the study: deliverable, target artifact, capabilities
+    skill_text = read(SKILL)
+    intake_terms = ("Route the request first", "artifact(s) to update", "find-skills",
+                    "never a source")
+    intake_missing = [t for t in intake_terms if t not in skill_text]
+    check("intake_route", not intake_missing,
+          f"missing: {intake_missing}" if intake_missing
+          else "intake: deliverable, target artifact, bounded capability search")
+
     # 11j. a delegated multi-round mandate is a brief with authority, seam and stop rules
     brief = read(REFS / "upgrade-brief.md")
     brief_terms = ("### 12.3 Decision rights", "| escalate |", "### 12.4 The seam rule",
@@ -1124,7 +1138,7 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 2010, "question": 845, "artifact": 1405, "self_improvement": 415}
+    ceilings = {"procedure": 2035, "question": 860, "artifact": 1420, "self_improvement": 430}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

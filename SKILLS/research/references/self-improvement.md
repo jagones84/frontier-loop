@@ -185,6 +185,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `home decided by the §5A.1 procedure and wired` | `check:placement_procedure` |
 | `API grounded in the pinned source or marked unverified` | `check:source_citation` |
 | `a research-sourced change cites its key in the commit and beside the code` | `check:commit_msg` |
+| `the request is routed before the study` | `check:intake_route` |
 | `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |
 | `a row is executable alone or names its blocker` | `check:row_graph` |

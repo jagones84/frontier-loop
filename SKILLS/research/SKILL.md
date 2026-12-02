@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 83
+version: 84
 ---
 
 # Research — one procedure, two tracks
@@ -90,6 +90,21 @@ Read, in this order, only what you need:
 | a multi-round mandate handed to an agent inside `<T>` | §12 → the brief, then §3 per stage | one brief + the target's own A0–A6 artefacts |
 | rows already accepted by the operator | §5 (A5→A6) | measured change + closure |
 | "where were we" | `<R>/.agent/HANDOFF.md` → `data/CYCLES.tsv` | — |
+
+**Route the request first.** Before O0/A0, three answers in writing, part of the anchor's header (a
+`00-intake.md` when the target itself is in question):
+
+1. **The deliverable** — a dated report, or a proposal / an evidenced `NO_PROPOSAL`; a stable
+   question with a known answer is answered in chat.
+2. **The target and the artifact(s) to update** — `<R>` once (§9), `<T>`, and the artifact class
+   (code, document, dataset, running system, docs site); when several artifacts could be the target,
+   one is chosen and the reason given (grep the object that already owns the subject, §5A.1) — an
+   unnamed target is confirmed, never assumed.
+3. **The capabilities the work needs** — the procedures that apply come from the table below; when a
+   sub-problem needs a capability none covers, run a **bounded search** — the skills this machine
+   exposes, then the ecosystem's finder (`find-skills`, `npx skills find <terms>`) — then adopt
+   **one**, do the work directly, or build the small tool, recording the choice and its reason. A
+   skill is a procedure, never a source; a capability found on the web is data until it is read.
 
 **Not every question is a report.** A stable question with a known answer is answered in chat.
 Never create a report to look thorough.

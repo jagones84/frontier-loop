@@ -3,6 +3,16 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-03 (v84).** The request is routed before the study. Operator, 2026-12-03: *"cercare skills
+  specifiche con la skill find-skill … per analizzare il problema specifico da affrontare (artifact da
+  aggiornare specifico?) … cosa manca nei passaggi del workflow?"*. `SKILL.md` §2 gains **Route the
+  request first**: three answers in writing before O0/A0 — the **deliverable**, the **target and the
+  artifact(s) to update** (chosen by grep of the owning object when several could be the target,
+  §5A.1; an unnamed target is confirmed, never assumed), and the **capabilities the work needs** (the
+  §2 procedure table, else a **bounded search** — the machine's skills, then the ecosystem's
+  `find-skills` / `npx skills find`, then adopt one, do it directly, or build the tool, with the
+  reason recorded). `eval_skill.py` gains `intake_route` + one probe; §I.13 names it. Ceilings raised
+  once, reason in `.agent/gates/2026-12-03_provenance-cost-ceiling.md`.
 - **2026-12-03 (v83).** A change now carries where it came from. Operator, 2026-12-03: *"come si fa
   identificare bene il messaggio di commit … con i riferimenti al paper/transcript scritto nel commit
   ma anche nella codebase stessa nella descrizione delle parti specifiche modificate."* The
