@@ -53,6 +53,45 @@ and the scope; the body names the verification (command, output, gate). Never mi
 renaming or generated-file churn with behaviour: a reviewer must be able to see the change and undo
 it without touching an unrelated one. One loop iteration is one commit; a repair is its own.
 
+## Commit message
+
+A good message is judged against a checklist, not felt. Two elements are **essential** — the **what**
+(the specific change) and the **why** (the reason behind it) — which is the criterion the field's own
+studies converged on (`arXiv:2404.14824` §I; Li & Ahmed, *Commit message matters*, ICSE 2023), and
+they sit in the conventional shape:
+
+- **Subject** — one **imperative** line (the sentence *"If applied, this commit will …"*): "add",
+  "fix", "remove", never "added"/"adds". Aim ≤ 50 characters, 72 is the hard limit; capitalize;
+  no trailing period. It names the effect and the scope.
+- **Blank line** — mandatory. Without it `log`, `shortlog` and `rebase` run the subject into the body.
+- **Body** — wrapped at 72 columns, it carries the **why** and the **verification** (the command, its
+  output, the gate), never a restatement of the diff.
+- **Trailer** — machine-readable `key: value` lines at the end, after a blank line. Add a
+  Conventional-Commits prefix (`feat(scope): …`, `fix: …`) only when the target already uses it.
+
+**Cite the provenance.** When a change implements something a **source** told you to do — a paper, a
+transcript, a spec, a ticket, an issue — the message says where it came from, machine-readably, and
+the reader can resolve the reference. `git` reads trailers, not prose:
+`git log --format='%(trailers:key=Source,valueonly)'`.
+
+```text
+feat(harness): rate coverage from the survey matrix (I54)
+
+Implements ETCSLV coverage from the survey §4.2; before/after in the closure.
+
+Source: S-2026-11-26-001 §4.2 p. 9
+Refs: #482
+```
+
+Add the trailer with `git commit -m … --trailer "Source: S-… §loc"`, or
+`git interpret-trailers --in-place --trailer … "$1"` from a `commit-msg` hook so it cannot be forgotten.
+
+**Beside the code.** A comment carries the citation the commit cannot: where a reader would ask *"why
+this way?"*, put **one** line naming the source and its locator directly above the block it explains —
+`# Source: S-2026-11-26-001 §4.2, p. 9` (or the docstring's Notes). One line, at the non-obvious
+decision, never a citation the reader cannot open, never a paraphrase that can drift from the source.
+The commit is the index; the comment is the local pinpoint.
+
 ## Documentation duty
 
 Same session as the work:

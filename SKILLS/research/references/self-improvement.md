@@ -184,6 +184,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `value is two-sided (adds and removes)` | `check:value_tradeoff` |
 | `home decided by the §5A.1 procedure and wired` | `check:placement_procedure` |
 | `API grounded in the pinned source or marked unverified` | `check:source_citation` |
+| `a research-sourced change cites its key in the commit and beside the code` | `check:commit_msg` |
 | `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |
 | `a row is executable alone or names its blocker` | `check:row_graph` |

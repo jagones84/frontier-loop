@@ -52,8 +52,11 @@ python3 scripts/render_indices.py --check    # leaf views, url.txt and run index
 python3 scripts/render_manifest.py --check   # MANIFEST.tsv is a render of the folders
 python3 scripts/render_cycles.py --check     # CYCLES.tsv is current
 # 6. commit and push with your own credentials; never a token in .git/config
-git add <the files you touched>; git commit -m "<one imperative line>"; git push origin main
+git add <the files you touched>; git commit -m "<one imperative line>" --trailer "Source: <S-… §loc>"; git push origin <branch>
 ```
+
+The message follows `agent-repo-workflow`'s **Commit message** rules; a change born from a stored
+source carries its `Source:` trailer, and the non-obvious block carries the same one-line comment.
 
 `python3 scripts/eval_skill.py --probes` is the loop's scorecard, not an eighth gate. G3 also prints
 `LEGACY_UNVERIFIED` for pre-contract HTML-only paper rows; these are not full-paper evidence and must

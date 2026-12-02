@@ -3,6 +3,19 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-03 (v83).** A change now carries where it came from. Operator, 2026-12-03: *"come si fa
+  identificare bene il messaggio di commit … con i riferimenti al paper/transcript scritto nel commit
+  ma anche nella codebase stessa nella descrizione delle parti specifiche modificate."* The
+  `agent-repo-workflow` skill gains a **Commit message** section with the objective criteria the field
+  converged on — imperative subject ≤50 (72 hard), a blank line, a body at 72 carrying the **why** and
+  the verification, and a machine-readable **provenance trailer** `Source: S-<date>-<nnn> §<sec> p. <n>`
+  — plus the **beside-the-code** rule: one comment at the non-obvious block carries the same key and
+  locator. Evidence: `arXiv:2404.14824` §I (*what* + *why* are the essential elements), Li & Ahmed,
+  *Commit message matters* (ICSE 2023), Conventional Commits 1.0.0, `git-interpret-trailers`.
+  `implementation.md` §5C's **cite** row now names the commit trailer and the code comment and states
+  the archive-key form; `store-map.md`'s commit command carries `--trailer "Source: …"`;
+  `implementation-closure.md`'s A6 template records it. `eval_skill.py` gains `commit_msg` + one probe;
+  §I.13 names it. Ceilings raised once, reason in `.agent/gates/2026-12-03_provenance-cost-ceiling.md`.
 - **2026-11-25 (v82).** A new object is wired before it is filled, and an orphan is refused. Operator,
   2026-11-25: *"the harmonization and wiring of new scripts … is not good, the scripts tend to remain
   isolated … can you fix for that missing during the plan/implementation windows?"*. Evidence:

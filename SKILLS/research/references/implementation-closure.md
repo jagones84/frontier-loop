@@ -30,7 +30,7 @@ chat, says what is built.
 ```markdown
 # Closure — <cycle id or anchor>
 - Hypothesis: survived / refuted / partial
-- Change: <target commit/hash or the artifact's new version> — <what changed>
+- Change: <target commit/hash or the artifact's new version> — <what changed>; the commit's `Source:` trailer names the key and its locator
 - Measurement: <raw path> — <protocol, n, environment>
 - Effect: <the measured result, with its label>
 - Verified by: <command and the output path it wrote | second reader, and what they were given>

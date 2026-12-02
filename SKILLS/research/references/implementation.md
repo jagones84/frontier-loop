@@ -115,7 +115,13 @@ about a version. Four steps, in order:
 | **detect** | read the target's manifest for the exact versions — `package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`; when a version is missing or ambiguous, ask, never guess | the versions, in the row's plan or the closure |
 | **fetch** | the **one** official page for the API you will call — not the homepage; authority order: official docs, official blog/changelog, standards (MDN, spec), runtime-compatibility tables | the URL, and any deprecation or migration note |
 | **implement** | the signature and the pattern the page shows for that version; a deprecated pattern is not used | the change |
-| **cite** | the URL (deep link with its anchor) beside the decision, in the closure's measurement line or the code comment when the decision is non-obvious | a citation the reader can open |
+| **cite** | the URL (deep link with its anchor) beside the decision — the closure's measurement line, the commit's `Source:` trailer, and **one** code comment above the changed block when the decision is non-obvious | a citation the reader can open |
+
+**A research-sourced change cites its key.** When the row comes from a stored source (a paper, a
+transcript, a repository), the citation is the archive key with its locator, not the URL: the commit
+carries a `Source: S-<date>-<nnn> §<sec> p. <n>` trailer, and the non-obvious block gets the same
+one-line comment (`agent-repo-workflow`, "Commit message"). The commit is the index; the comment the
+local pinpoint — one line, never a paraphrase that can drift from the source.
 
 **Ranked sources.** A forum answer, a tutorial, a generated summary or your own memory is a lead, never
 a citation: an unverified pattern is labelled `UNVERIFIED` and says which part is unverified. Honesty
