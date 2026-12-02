@@ -93,4 +93,4 @@ are machine-local), so the gates count it absent, not failed; the workflow is gr
 
 ## License
 
-No license file yet: treat the contents as all rights reserved until one is added.
+MIT — see [`LICENSE`](LICENSE).
