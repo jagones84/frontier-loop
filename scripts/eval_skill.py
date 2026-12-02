@@ -280,6 +280,11 @@ def run_probes() -> tuple[bool, str]:
              read(t / "SKILLS/agent-repo-workflow/SKILL.md").replace(
                  "## Commit message", "## Notes"),
              encoding="utf-8")),
+        ("worktree_flow_removed", "worktree_flow",
+         lambda t: (t / "SKILLS/agent-repo-workflow/SKILL.md").write_text(
+             read(t / "SKILLS/agent-repo-workflow/SKILL.md").replace(
+                 "## Parallel agents", "## Notes"),
+             encoding="utf-8")),
         ("intake_route_removed", "intake_route",
          lambda t: (t / "SKILLS/research/SKILL.md").write_text(
              read(t / "SKILLS/research/SKILL.md").replace(
@@ -1002,6 +1007,14 @@ def main() -> int:
     check("commit_msg", not commit_missing,
           f"missing: {commit_missing}" if commit_missing
           else "commit criteria + provenance trailer + code citation")
+
+    # 11i2b. parallel agents isolate in a worktree and merge back into the most-ahead branch
+    tree_terms = ("## Parallel agents", "a worktree each", "own worktree", "most-ahead branch",
+                  "git worktree remove", "after every")
+    tree_missing = [t for t in tree_terms if t not in wf]
+    check("worktree_flow", not tree_missing,
+          f"missing: {tree_missing}" if tree_missing
+          else "worktree per agent, merge back into the most-ahead branch")
 
     # 11i3. the request is routed before the study: deliverable, target artifact, capabilities
     skill_text = read(SKILL)

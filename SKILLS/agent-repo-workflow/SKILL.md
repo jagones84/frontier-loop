@@ -92,6 +92,33 @@ this way?"*, put **one** line naming the source and its locator directly above t
 decision, never a citation the reader cannot open, never a paraphrase that can drift from the source.
 The commit is the index; the comment is the local pinpoint.
 
+## Parallel agents — a worktree each, merge back after
+
+A branch protects history; a **worktree** protects the working tree. Two agents editing one checkout
+clobber each other's files, index and test run, so each parallel agent gets its **own worktree and its
+own branch** cut from the integration branch, and that branch is updated only **after every
+commit-agent has finished** — merging into a tree another agent is still writing is a race. (This is
+the `using-git-worktrees` + `finishing-a-development-branch` pair from superpowers.)
+
+- **Detect first.** `git rev-parse --git-dir` vs `--git-common-dir`: equal means a normal checkout;
+  different means you are already in a linked worktree — do not nest another. A non-empty
+  `git rev-parse --show-superproject-working-tree` means a submodule, which is not isolation.
+- **Create one per agent.** Prefer the platform's own worktree tool; otherwise
+  `git worktree add .worktrees/<branch> -b <branch>`. `.worktrees/` must be **ignored** before the
+  first one (`git check-ignore -q .worktrees`), or the worktree pollutes `git status` of every other.
+- **One branch per agent**, commits made there under the rules above: one logical change, its
+  verification in the body, its `Source:` trailer.
+- **Merge back once, at the end.** When the agents have finished, integrate into the **current
+  most-ahead branch** — the branch they were cut from and that has moved furthest — one finished
+  branch at a time; run the suite **on the merged result** before accepting it. `--ff-only` when the
+  base has not moved, `--no-ff` otherwise; **never a force push**, and never merge a red branch.
+- **Clean up only what you made.** From the main root, `git worktree remove <path>` then `git worktree
+  prune`; delete a merged branch only **after** its worktree is gone (`git branch -d` fails while a
+  worktree still holds it). A worktree this repository did not create (the harness's) is left alone.
+- **Finish with a choice, not a guess.** With the merged result green, the options are the usual four:
+  merge to the base, open a PR, keep the branch, or discard (with a typed confirmation). This
+  checkout's base is `Experimental`; the fast-forward to `main` stays the operator's call.
+
 ## Documentation duty
 
 Same session as the work:

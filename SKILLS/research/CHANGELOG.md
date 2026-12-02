@@ -3,6 +3,17 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-02 (v86).** Parallel agents isolate, and merge back once. Operator: *"also for the agents to
+  create worktree is a good idea? to the merge with the current most ahead branch after all commit
+  agents have finished? use also the git workflow skill suggestion?"*. `agent-repo-workflow` gains
+  **Parallel agents — a worktree each, merge back after** (the chapter that owns commits and GitHub
+  practice): detect first (`--git-dir` vs `--git-common-dir`; submodule guard), one ignored worktree and
+  one branch per agent, and — only once every commit-agent has finished — a merge into the **current
+  most-ahead branch**, suite green **on the merged result**, `--ff-only`/`--no-ff` per policy, never a
+  force push; clean up only the worktrees you created (`git worktree remove` then `prune`, branch
+  deleted after the worktree); finish with the usual four options. Grounded in the superpowers
+  `using-git-worktrees` + `finishing-a-development-branch` pair. `eval_skill.py` gains `worktree_flow` +
+  one probe; §I.13 names it.
 - **2026-12-02 (v85).** A codebase change now passes sourced guardrails. Operator, 2026-12-03
   (objective point 2a): *"una skill di modifica codebase con guardrails e al top di cosa è suggerito dai
   paper arxiv … armonizzazione con ciò che è esistente, coding strategico (a lungo termine), non
