@@ -186,6 +186,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `API grounded in the pinned source or marked unverified` | `check:source_citation` |
 | `a research-sourced change cites its key in the commit and beside the code` | `check:commit_msg` |
 | `parallel agents isolate in a worktree and merge back after they finish` | `check:worktree_flow` |
+| `a repository you do not own is cloned to the shared directory and read, not written` | `check:upstream_checkout` |
 | `the request is routed before the study` | `check:intake_route` |
 | `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |

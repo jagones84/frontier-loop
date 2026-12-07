@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 86
+version: 87
 ---
 
 # Research — one procedure, two tracks
@@ -115,7 +115,7 @@ this file's own instructions, and only the target's procedure (last row) is mand
 
 | stage | procedure |
 | --- | --- |
-| A0, A5, A6 | `agent-repo-workflow` — read-only hygiene, the commit message and its `Source:` provenance trailer, the handoff |
+| A0, A5, A6 | `agent-repo-workflow` — read-only hygiene, where a third-party checkout lives, the commit message and its `Source:` provenance trailer, the handoff |
 | A0, A2, A5 | `source-driven-development` — ground every decision in the artifact itself |
 | A1 | `brainstorming` — diverge before converging |
 | B0, A2 | `arxiv`, `tavily`, `perplexity`, `rss-feeds`, `reddit-reading` — discovery only |

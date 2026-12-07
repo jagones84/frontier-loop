@@ -285,6 +285,11 @@ def run_probes() -> tuple[bool, str]:
              read(t / "SKILLS/agent-repo-workflow/SKILL.md").replace(
                  "## Parallel agents", "## Notes"),
              encoding="utf-8")),
+        ("upstream_checkout_removed", "upstream_checkout",
+         lambda t: (t / "SKILLS/agent-repo-workflow/SKILL.md").write_text(
+             read(t / "SKILLS/agent-repo-workflow/SKILL.md").replace(
+                 "## A repository you do not own", "## Notes"),
+             encoding="utf-8")),
         ("intake_route_removed", "intake_route",
          lambda t: (t / "SKILLS/research/SKILL.md").write_text(
              read(t / "SKILLS/research/SKILL.md").replace(
@@ -1015,6 +1020,14 @@ def main() -> int:
     check("worktree_flow", not tree_missing,
           f"missing: {tree_missing}" if tree_missing
           else "worktree per agent, merge back into the most-ahead branch")
+
+    # 11i2c. a third-party checkout is cloned to the shared directory and read, not written
+    upstream_terms = ("## A repository you do not own", "REPOS_DIR", "third-parties", "read-only",
+                      "ff-only", "second copy", "single-writer checkout")
+    upstream_missing = [t for t in upstream_terms if t not in wf]
+    check("upstream_checkout", not upstream_missing,
+          f"missing: {upstream_missing}" if upstream_missing
+          else "clone to $REPOS_DIR/third-parties, read-only, stash scoped")
 
     # 11i3. the request is routed before the study: deliverable, target artifact, capabilities
     skill_text = read(SKILL)

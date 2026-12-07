@@ -22,6 +22,27 @@ docs-first -> plan -> backup -> edit -> run -> verify -> document -> git hygiene
 
 Personal state lives only on disk, on the machine you work on. "Committing it locally" is not a thing: git never sees it.
 
+## A repository you do not own
+
+Cloning a third-party or upstream repository is a **read** operation: you are a guest, and the clone is
+not yours to write into. It lives in the directory your machine sets aside for repositories —
+`$REPOS_DIR`, default `~/Repositories` — under a shared `third-parties/` subfolder, **never** nested
+inside a working checkout, never in a scratch or temp directory, and never as a second copy of one
+already there.
+
+```bash
+d="${REPOS_DIR:-$HOME/Repositories}/third-parties"
+git -C "$d" clone --depth 1 <url> <name>     # shallow when you only need to read it
+git -C "$d/<name>" rev-parse HEAD            # record the commit you read
+```
+
+Then keep it read-only: do not push, rewrite its history, or delete its branches; keep any local edit
+on **your own branch**, small and revertable, and commit no personal state (`.agent/`, keys, `.env`)
+into it. Update it with `git fetch` then `git merge --ff-only` — never a force push, never on a dirty
+tree. A repository captured as a **source** for the research archive is a different thing: that is
+`fetch_sources.sh repo …`, pinned and read-only, and the research skill owns its rule. One home per
+clone — the archive may *reference* a checkout; it never keeps a second copy.
+
 ## Verify, do not guess
 
 ```bash
@@ -44,7 +65,9 @@ A Windows -> Linux network mount can flip line endings, turning thousands of fil
 git diff --ignore-cr-at-eol --numstat   # the real edits, without the EOL noise
 ```
 
-Before pulling upstream changes: commit or stash the real edits, then `git merge --ff-only`. Never update a dirty tree by force.
+Before pulling upstream changes: commit the real edits on a branch — the only safe way in a **shared**
+checkout (one tree, one writer; a `git stash` is safe only in a single-writer checkout) — then
+`git merge --ff-only`. Never update a dirty tree by force.
 
 ## Commit granularity
 
@@ -133,6 +156,6 @@ Same session as the work:
 
 - About to `git add -f` a personal file -> stop, it is personal by design.
 - "I will commit the handoff so it is not lost" -> no, it lives on disk.
-- Updating from upstream on a dirty tree -> stash first.
+- Updating from upstream on a dirty tree -> commit on a branch first (a `git stash` is safe only in a single-writer checkout).
 - Thousands of modified files after a mount round-trip -> check for EOL noise.
 - Claiming a file is ignored or committed without `check-ignore` / `ls-files` -> verify.

@@ -3,6 +3,18 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-07 (v87).** A repository you do not own is cloned once, to a shared directory, and read.
+  Operator: *"nel caso di clonazioni di repos github si dovrebbe avere in config un folder per clonare le
+  repo, un path; nel mio caso è `repositories/third-parties` … aggiorna il workflow"*, plus a
+  self-improvement pass on the workflow skill itself. `agent-repo-workflow` gains **A repository you do
+  not own** — the skill's own `description:` promised the trigger *"a third-party/upstream checkout you
+  do not own"* while the body never served it (the located defect): a third-party clone lives under
+  `$REPOS_DIR/third-parties` (default `~/Repositories/third-parties`), **never** nested inside a working
+  checkout nor in a temp dir, cloned shallow and pinned (`rev-parse HEAD`), then **read-only** — no push,
+  no history rewrite, local edits on your own branch, updated via `git fetch` + `git merge --ff-only`,
+  and never a second copy. The same pass reconciles the working-tree rule with the worktree chapter: a
+  **`git stash` is safe only in a single-writer checkout**, so a shared checkout commits on a branch.
+  `eval_skill.py` gains `upstream_checkout` + one drift probe; §I.13 names it.
 - **2026-12-02 (v86).** Parallel agents isolate, and merge back once. Operator: *"also for the agents to
   create worktree is a good idea? to the merge with the current most ahead branch after all commit
   agents have finished? use also the git workflow skill suggestion?"*. `agent-repo-workflow` gains
