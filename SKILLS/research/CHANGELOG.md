@@ -3,6 +3,19 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-08 (v88).** An office document gets a structural copy, beside the PDF path. Operator:
+  *"anydoc — github.com/firecrawl/anydoc (MIT) … find-skills — github.com/vercel-labs/skills … can this
+  be useful in updating this skill? is anydoc better than docling? … do all needed."* `storage.md`
+  §1.2/§1.5/§1.6: docling keeps a **PDF**'s pages, figures and table fragments; a new
+  `scripts/doc_to_md.py` (anydoc, MIT, local) copies an **office** document
+  (docx/pptx/xlsx/odt/rtf/epub/csv) to `<stem>.md` (`archive-document/1`) + `index.json`, and a
+  `document` type joins `paper|web|video|repository`. The measured split lives in the storage bullet:
+  anydoc returned **no page numbers and no figures** where docling returned 57 pages / 72 figures / 16
+  tables on one stored paper (2026-12-08) — so neither replaces the other. `SKILL.md` §2 names the
+  finder's real command (`npx skills find`, `skills.sh`) and its verify-and-pin discipline.
+  `eval_skill.py` gains `office_doc` + one probe; §I.13 names it. Evidence: report
+  `data/AI/Harness/Skills_Workflows/reports/2026-12-08_document-conversion-and-skill-discovery.md`,
+  `S-2026-12-08-001` (anydoc), `-002` (vercel-labs/skills).
 - **2026-12-07 (v87).** A repository you do not own is cloned once, to a shared directory, and read.
   Operator: *"nel caso di clonazioni di repos github si dovrebbe avere in config un folder per clonare le
   repo, un path; nel mio caso è `repositories/third-parties` … aggiorna il workflow"*, plus a

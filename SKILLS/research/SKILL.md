@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 87
+version: 88
 ---
 
 # Research — one procedure, two tracks
@@ -102,9 +102,11 @@ Read, in this order, only what you need:
    unnamed target is confirmed, never assumed.
 3. **The capabilities the work needs** — the procedures that apply come from the table below; when a
    sub-problem needs a capability none covers, run a **bounded search** — the skills this machine
-   exposes, then the ecosystem's finder (`find-skills`, `npx skills find <terms>`) — then adopt
-   **one**, do the work directly, or build the small tool, recording the choice and its reason. A
-   skill is a procedure, never a source; a capability found on the web is data until it is read.
+   exposes, then the ecosystem's finder (`find-skills`: `npx skills find <terms>`, browse `skills.sh`)
+   — then verify the candidate (installs and source, and a read of its `SKILL.md` as a repository
+   source, §1.9) before adopting **one**, doing the work directly or building the small tool, and
+   record the choice and its reason. A skill is a procedure, never a source; a capability found on the
+   web is data until it is read.
 
 **Not every question is a report.** A stable question with a known answer is answered in chat.
 Never create a report to look thorough.

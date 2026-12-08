@@ -188,6 +188,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `parallel agents isolate in a worktree and merge back after they finish` | `check:worktree_flow` |
 | `a repository you do not own is cloned to the shared directory and read, not written` | `check:upstream_checkout` |
 | `the request is routed before the study` | `check:intake_route` |
+| `an office document source has a structural copy beside the PDF path` | `check:office_doc` |
 | `a brief never self-approves an escalation` | `check:upgrade_brief` |
 | `a repository snapshot carries its procedure surface` | `check:repo_snapshot` |
 | `a row is executable alone or names its blocker` | `check:row_graph` |

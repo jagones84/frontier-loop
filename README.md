@@ -68,6 +68,7 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 | `fetch_sources.sh` | acquire a batch — the only way bytes enter the archive |
 | `discover_arxiv.py` | mark a candidate `NEW` or `PRESENT` against the batches |
 | `pdf_to_md.py`, `backfill_docling.py` | produce the `archive-markdown/1` copy of a PDF |
+| `doc_to_md.py` | produce the `archive-document/1` copy of an office document (Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV) through anydoc |
 | `test_check_sources.py` | regression-test complete paper packages and fresh-clone behavior |
 | `test_check_proposal.py` | regression-test value-positive A4 rows and explicit no-proposal decisions |
 | `md_format.py` | normalise and check those structural copies |
@@ -82,8 +83,8 @@ report, run index, `_SOURCES.md`, `_INDEX.tsv`, `url.txt`, `index.json`, `MANIFE
 
 ## Requirements
 
-`bash`, `python3` (3.10+), `curl`. `pdftotext` for the text companion of a PDF; `docling` only for the
-structural copy.
+`bash`, `python3` (3.10+), `curl`. `pdftotext` for the text companion of a PDF; `docling` for a PDF's
+structural copy; `anydoc` (`pip install firecrawl-anydoc`, or `npx`) for an office document's.
 
 ## Continuous integration
 

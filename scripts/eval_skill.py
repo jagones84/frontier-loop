@@ -329,6 +329,10 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "implementation.md").write_text(
              read(t / refs / "implementation.md").replace("**Orphan rule.**", "**Note.**"),
              encoding="utf-8")),
+        ("office_path_removed", "office_doc",
+         lambda t: (t / refs / "storage.md").write_text(
+             read(t / refs / "storage.md").replace("scripts/doc_to_md.py", "scripts/pdf_to_md.py"),
+             encoding="utf-8")),
         ("composition_root_removed", "composition_root",
          lambda t: (t / refs / "artifact-cycle.md").write_text(
              read(t / refs / "artifact-cycle.md").replace("the composition root", "the entry file"),
@@ -1038,6 +1042,15 @@ def main() -> int:
           f"missing: {intake_missing}" if intake_missing
           else "intake: deliverable, target artifact, bounded capability search")
 
+    # 11i4. an office document has its own structural-copy path (anydoc), beside docling's PDF path
+    st_text = read(REFS / "storage.md")
+    office_terms = ("scripts/doc_to_md.py", "anydoc", "archive-document/1", "`document`")
+    office_missing = [t for t in office_terms if t not in st_text]
+    office_script = (ROOT / "scripts" / "doc_to_md.py").is_file()
+    check("office_doc", not office_missing and office_script,
+          f"missing: {office_missing}" if office_missing
+          else "storage 1.2: office copy via scripts/doc_to_md.py (anydoc)")
+
     # 11j. a delegated multi-round mandate is a brief with authority, seam and stop rules
     brief = read(REFS / "upgrade-brief.md")
     brief_terms = ("### 12.3 Decision rights", "| escalate |", "### 12.4 The seam rule",
@@ -1176,7 +1189,9 @@ def main() -> int:
     check("duplication_budget", dup_shingles <= 10, f"{dup_shingles} shingles (budget 10)")
 
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
-    ceilings = {"procedure": 2060, "question": 860, "artifact": 1420, "self_improvement": 430}
+    # I55 (2026-12-08): raised once for the office-document path, reason in
+    # `.agent/gates/2026-12-08_i55-cost-ceiling.md`.
+    ceilings = {"procedure": 2065, "question": 868, "artifact": 1425, "self_improvement": 434}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

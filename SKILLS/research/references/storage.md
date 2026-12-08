@@ -64,6 +64,12 @@ PDF; cite with the page (`p14`, `tables/p014_t01.md`).
 - markitdown was measured on this corpus and rejected: no images, no math, no headings, layout noise
   rendered as tables. Docling with cached models took ~25 s for a 46-page paper on the DGX GPU
   (measured 2026-11-08) — cheap enough for every stored article.
+- **anydoc** (MIT, Rust) is the office counterpart: Word, PowerPoint, Excel, OpenDocument, RTF, EPUB
+  and CSV to Markdown, local and fast. One measured limit keeps it off the PDF path — on a stored
+  57-page paper it returned **no page numbers and no figures** where docling returned 57 pages, 72
+  figures and 16 tables (measured 2026-12-08). So a PDF uses docling, an office document uses
+  `python3 <R>/scripts/doc_to_md.py <folder>` (writes `<stem>.md` `archive-document/1` + `index.json`),
+  and neither replaces the other: `doc_to_md.py` refuses a PDF, `pdf_to_md.py` refuses an office file.
 - A table that cannot be exported is written as `<!-- table export failed: … -->`; a formula whose
   LaTeX does not match the page is dropped, not "repaired", and the failure goes into the report's
   negative-evidence section.
@@ -127,10 +133,11 @@ DGX, in this order:
 4. **Acquire.** `bash <R>/scripts/fetch_sources.sh --batch <R>/scripts/batches/<file>.txt` — checks
    the `%PDF-` signature, writes the `.txt` companion, `url.txt` and the `MANIFEST.tsv` row,
    idempotent, skips valid files. **It is the only entry point; never download by hand.**
-5. **Structural copy** (§1.2) — whole document by default, with `published` (the source's own date) in
-   the front matter, or `unknown` and the reason. `python3 <R>/scripts/backfill_docling.py --status`
-   must show the PDF's full `archive-markdown/1` copy, matching `index.json`, and every listed
-   figure/table asset present. A page-limited copy is not complete.
+5. **Structural copy** (§1.2) — whole document by default (docling for a PDF, `doc_to_md.py` for an
+   office file), with `published` (the source's own date) in the front matter, or `unknown` and the
+   reason. `python3 <R>/scripts/backfill_docling.py --status` must show the PDF's full
+   `archive-markdown/1` copy, matching `index.json`, and every listed figure/table asset present. A
+   page-limited copy is not complete.
 6. **Register** (§1.6) — the `S-YYYY-MM-DD-NNN` row in `SOURCES.md`, with every package component.
 7. **Re-render.** `python3 <R>/scripts/render_indices.py && python3 <R>/scripts/render_sources.py`.
    The leaf's `_INDEX.tsv` and `_SOURCES.md` must show the new key with an empty `cited by`.
@@ -197,8 +204,9 @@ machine. A row is complete only with all four columns:
 | `acquired via` | the batch file or script that recreates it |
 | `status` | the dedupe state (§1.7) |
 
-`type` is `paper`, `web`, `video` or `repository`; a repository row's `local copy` is its
-`index.json`, which names the snapshot files it holds.
+`type` is `paper`, `web`, `video`, `repository` or `document` (an office file, whose `local copy` is
+its `<stem>.md` + `index.json`); a repository row's `local copy` is its `index.json`, which names the
+snapshot files it holds.
 
 Every source gets a URL, **including spoken and web sources**. `check_sources.py` fails a row whose
 URL is not `http(s)`, whose `acquired via` file is missing, or whose local copy does not resolve.
