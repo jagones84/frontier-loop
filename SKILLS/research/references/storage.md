@@ -62,7 +62,7 @@ PDF; cite with the page (`p14`, `tables/p014_t01.md`).
 - `--formulas` emits LaTeX from a model, not a parser: it garbles dense notation, so every equation
   quoted is re-read on the PDF page.
 - markitdown was measured on this corpus and rejected: no images, no math, no headings, layout noise
-  rendered as tables. Docling with cached models took ~25 s for a 46-page paper on the DGX GPU
+  rendered as tables. Docling with cached models took ~25 s for a 46-page paper on a local GPU
   (measured 2026-11-08) — cheap enough for every stored article.
 - **anydoc** (MIT, Rust) is the office counterpart: Word, PowerPoint, Excel, OpenDocument, RTF, EPUB
   and CSV to Markdown, local and fast. One measured limit keeps it off the PDF path — on a stored
@@ -117,8 +117,8 @@ owns the closure note.
 
 ### 1.5 Storing one article — the official order
 
-A request to store an article means the **full preservation set**, never a bare PDF. Run from the
-DGX, in this order:
+A request to store an article means the **full preservation set**, never a bare PDF. Run on the
+host that sees the checkout's symlinks, in this order:
 
 1. **Dedupe first** (§1.7). Anything already present is `reuse`/`refresh`; a second copy is a defect.
 2. **Classify and choose the package.** For a paper, inspect the publisher page for its PDF download.

@@ -14,7 +14,8 @@ keeps its history separately. A change that touches one reference file is still 
   turn-end discipline (§5G.6), the real-surface protocol (§5G.7) and target orientation (§5G.8);
   `SKILL.md` §2 and §3 name §5G as normative with the external skills as optional accelerators.
   `implementation.md` defers to §5G for everything proposal-unspecific. `traps.md` drops the
-  machine-specific rows (Windows/DGX) for portable wording. No stage, gate, count or contract
+  machine-specific rows (Windows/DGX) for portable wording, and `storage.md` names the host by
+  capability (sees the symlinks / a local GPU) instead of by machine. No stage, gate, count or contract
   changes; file structure otherwise untouched (no merges, no renames) to keep the workflow rigid.
 
 - **2026-12-08 (v88).** An office document gets a structural copy, beside the PDF path. Operator:
