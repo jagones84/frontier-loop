@@ -15,6 +15,6 @@
 | the report lists sources instead of synthesizing | no cross-paper pass | themes, convergence, disagreement, gap (§6.3) |
 | a sub-agent returns a claim with no URL | unverified memory | drop it or verify it yourself |
 | the run is cut short | time or quota | deliver the report as `partial` with the missing axes named |
-| a batch line was saved from Windows | CRLF in the leaf token | `fetch_sources.sh` strips it and warns; fix with `sed -i 's/\r$//'` |
-| an edit "succeeded" but the file did not change | dirty-write protection on a file changed on disk | re-check with `git status` / `md5sum`; if nothing moved, patch from the DGX |
-| a `.sh` file fails with exit 127 | CRLF | `core.autocrlf=false`, `* -text`, and normalise the bytes on the DGX |
+| a batch line was saved with CRLF | foreign line endings in the leaf token | the fetcher strips `\r` and warns; normalise the bytes before fetching |
+| an edit "succeeded" but the file did not change | the bytes did not move (stale handle or mount) | re-check with `git status` / checksum; if nothing moved, re-apply via a script in the state folder |
+| a `.sh` file fails with exit 127 | CRLF line endings | set `core.autocrlf=false`, `* -text`, and normalise the bytes on the host that owns the checkout |

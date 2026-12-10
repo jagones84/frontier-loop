@@ -5,6 +5,11 @@ render; both record what was true when the page was written. Applying a row mean
 **complete sources behind it** — the paper and its table, the `file:line`, the test, the config key —
 never the proposal text alone: a row that was true when written can be false by the time it runs.
 
+The digested change discipline in [`change-discipline.md`](change-discipline.md) (§5G) is normative
+for everything below: run the design gate (§5G.1) before §5A, the governed stages (§5G.2) across the
+row, output-versus-outcome (§5G.3) at close, and one-writer git (§5G.6) for every commit. What follows
+adds the proposal-specific rules; it does not replace §5G.
+
 Before the first edit, per accepted row:
 
 1. Open the row's `proof` and the source it names; read the figure, table or line itself, not prose

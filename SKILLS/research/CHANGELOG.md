@@ -3,6 +3,20 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-11 (v89).** The change skills are digested, not referenced. Operator: *"embed in the
+  codebase modifications part and in general in the skill the skills mentioned into the longrun
+  .trae skill-to-use, and the git workflow skill … review the whole research skill folder for
+  coherence and obsolescence … condense without any change of functionality … generalisation …
+  digesting them (not referencing them)"*. New `references/change-discipline.md` (§5G) digests
+  `software-design` (§5G.1), `ship-governance` (§5G.2), `output/outcome-verification` (§5G.3),
+  `change-comprehension` (§5G.4), reproduce-first debug (§5G.5), one-writer git with audited
+  `--no-ff` merges, rebase-exception tagging, harmonised conflicts, product-only commits and
+  turn-end discipline (§5G.6), the real-surface protocol (§5G.7) and target orientation (§5G.8);
+  `SKILL.md` §2 and §3 name §5G as normative with the external skills as optional accelerators.
+  `implementation.md` defers to §5G for everything proposal-unspecific. `traps.md` drops the
+  machine-specific rows (Windows/DGX) for portable wording. No stage, gate, count or contract
+  changes; file structure otherwise untouched (no merges, no renames) to keep the workflow rigid.
+
 - **2026-12-08 (v88).** An office document gets a structural copy, beside the PDF path. Operator:
   *"anydoc — github.com/firecrawl/anydoc (MIT) … find-skills — github.com/vercel-labs/skills … can this
   be useful in updating this skill? is anydoc better than docling? … do all needed."* `storage.md`
