@@ -61,10 +61,22 @@ expectation only when the new behaviour is intended, and say why in the test.
 
 - **One writer per checkout.** A dirty tree you did not make is another writer:
   wait, isolate in a linked worktree, or ask — never stash, clean or overwrite
-  to "make room".
+  to "make room". Detect first: `git rev-parse --git-dir` vs
+  `--git-common-dir` (equal = normal checkout, different = already in a linked
+  worktree — do not nest another); a non-empty
+  `git rev-parse --show-superproject-working-tree` means a submodule, not
+  isolation.
 - **Isolate parallel work.** One worktree and one branch per agent, cut from the
   current integration-branch HEAD. The shared checkout never moves HEAD to
-  "test something".
+  "test something". Directory priority: explicit preference, then existing
+  `.worktrees/` (preferred) or `worktrees/`, then the existing global
+  `~/.config/superpowers/worktrees/<project>/`, else `.worktrees/` at the root;
+  a project-local dir must be ignored before the first worktree (add to
+  `.gitignore` and commit that first). A sandbox denial of `git worktree add`
+  means work in place plus setup and baseline suite before any edit.
+- **Start from a green baseline.** Set up inside the worktree (deps per
+  manifest) and run the suite once before editing: green = implement, red =
+  stop and report — later failures cannot be attributed to the change.
 - **Merge audited, once, at the end.** `merge --no-ff <branch>` from the main
   path, after re-reading HEAD and running the suite on the final tree. Rebase is
   the exception (private branch, clearly simpler): then tag the landing commit

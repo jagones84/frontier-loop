@@ -3,6 +3,13 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-11 (v90).** Digest the remaining `using-git-worktrees` placement concepts into §5G.6
+  (`references/change-discipline.md`): detect-first (`--git-dir` vs `--git-common-dir`, submodule
+  guard, never nest), worktree directory priority (explicit preference, then `.worktrees/` /
+  `worktrees/`, then the global legacy path, else `.worktrees/`), ignore-before-first-worktree,
+  sandbox-denial fallback (work in place + setup and baseline), and setup + green-baseline gate
+  before editing. No stage, gate, count or contract changes.
+
 - **2026-12-11 (v89).** The change skills are digested, not referenced. Operator: *"embed in the
   codebase modifications part and in general in the skill the skills mentioned into the longrun
   .trae skill-to-use, and the git workflow skill … review the whole research skill folder for

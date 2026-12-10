@@ -126,9 +126,10 @@ the `using-git-worktrees` + `finishing-a-development-branch` pair from superpowe
 - **Detect first.** `git rev-parse --git-dir` vs `--git-common-dir`: equal means a normal checkout;
   different means you are already in a linked worktree — do not nest another. A non-empty
   `git rev-parse --show-superproject-working-tree` means a submodule, which is not isolation.
-- **Create one per agent.** Prefer the platform's own worktree tool; otherwise
-  `git worktree add .worktrees/<branch> -b <branch>`. `.worktrees/` must be **ignored** before the
-  first one (`git check-ignore -q .worktrees`), or the worktree pollutes `git status` of every other.
+- **Create one per agent.** Prefer the platform's own worktree tool (it owns placement, branch creation and cleanup — a manual `git worktree add` beside it creates phantom state the harness cannot see); otherwise
+  `git worktree add <path> -b <branch>`. Directory priority: explicit operator preference, then an existing project-local `.worktrees/` (preferred) or `worktrees/`, then the existing global `~/.config/superpowers/worktrees/<project>/` (backward compat), else `.worktrees/` at the project root. A project-local directory MUST be **ignored before the first worktree** (`git check-ignore -q .worktrees` — if empty, add it to `.gitignore`, commit that, then proceed), or the worktree pollutes `git status` of every other checkout; a global directory needs no verification.
+- **Sandbox fallback.** If `git worktree add` fails with a permission/sandbox denial, say so and work in the current directory instead — then run setup and the baseline suite in place before touching code.
+- **Setup + clean baseline inside the worktree.** Auto-detect and run it (`package.json` → `npm install`; `Cargo.toml` → `cargo build`; `requirements.txt`/`pyproject.toml` → `pip install`; `go.mod` → `go mod download`), then run the project suite once. Green = `Worktree ready at <path>` and implement. Red = stop, report the failures, and ask whether to proceed — a red baseline means later failures cannot be attributed to the change.
 - **One branch per agent**, commits made there under the rules above: one logical change, its
   verification in the body, its `Source:` trailer.
 - **Merge back once, at the end.** When the agents have finished, integrate into the **current
