@@ -18,3 +18,6 @@
 | a batch line was saved with CRLF | foreign line endings in the leaf token | the fetcher strips `\r` and warns; normalise the bytes before fetching |
 | an edit "succeeded" but the file did not change | the bytes did not move (stale handle or mount) | re-check with `git status` / checksum; if nothing moved, re-apply via a script in the state folder |
 | a `.sh` file fails with exit 127 | CRLF line endings | set `core.autocrlf=false`, `* -text`, and normalise the bytes on the host that owns the checkout |
+| a count changes between scans | the definition/window differed, not the code | state definition, window and counting script beside every count; reconcile before citing (2026-12-15: 702 crude vs 669 measured, 32 vs 33 by comment window) |
+| structural copies are partial (docling 3/6) | bounded substitute declared, completion unqueued | closure records `backfill_docling.py --status` output; incomplete copies are REMAINS with the exact backfill command, never silent |
+| a video transcript fetch fails | no transcript folder produced | source is cited-only: no number or claim rests on it, reopen condition named in closure |

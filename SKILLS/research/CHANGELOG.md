@@ -3,6 +3,12 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-15 (v91).** Meta-improvement from the longrun artifact-door run (Muse): bounded
+  registry read (header + dedupe grep, declared skip), traps for count-definition drift,
+  partial structural copies queued via backfill status in closure, failed transcript fetch =
+  cited-only. Fixes version drift (front matter 89 vs changelog v90). Evidence:
+  workspace/research-longrun artefacts 2026-12-15.
+
 - **2026-12-11 (v90).** Digest the remaining `using-git-worktrees` placement concepts into §5G.6
   (`references/change-discipline.md`): detect-first (`--git-dir` vs `--git-common-dir`, submodule
   guard, never nest), worktree directory priority (explicit preference, then `.worktrees/` /

@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 89
+version: 91
 ---
 
 # Research — one procedure, two tracks
@@ -75,7 +75,7 @@ the skill folder: target artefacts in `<T>`, sources in `<R>/data/`, a tester ha
 
 Read, in this order, only what you need:
 
-1. `<R>/SOURCES.md` — the registry; read it **before** any retrieval.
+1. `<R>/SOURCES.md` — the registry; before any retrieval read its header and grep candidate ids/URLs/titles for dedupe (the file is thousands of lines; a full read is not required, an undeclared skip is a defect).
 2. `<R>/.agent/HANDOFF.md` — where the last session stopped, when it exists.
 3. this file, then the reference for the stage in hand.
 4. `<T>`'s own rules, when the target has any.
