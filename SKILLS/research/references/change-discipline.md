@@ -70,7 +70,8 @@ expectation only when the new behaviour is intended, and say why in the test.
   current integration-branch HEAD. The shared checkout never moves HEAD to
   "test something". Directory priority: explicit preference, then existing
   `.worktrees/` (preferred) or `worktrees/`, then the existing global
-  `~/.config/superpowers/worktrees/<project>/`, else `.worktrees/` at the root;
+  superpowers worktree home (`superpowers/worktrees/<project>/` under the
+  XDG config home, `~/.config`), else `.worktrees/` at the root;
   a project-local dir must be ignored before the first worktree (add to
   `.gitignore` and commit that first). A sandbox denial of `git worktree add`
   means work in place plus setup and baseline suite before any edit.

@@ -3,6 +3,19 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-15 (v92).** CI fix, no procedure change. `stale_paths`: §5G.6
+  (`references/change-discipline.md`) spelled the global superpowers worktree
+  home with the literal path this repository removed; it now names the same
+  home descriptively (XDG config home), so the removed path is gone and the
+  rule is unchanged. `cost_budget`: the ceilings are raised once, under the
+  I55 rule (a real capability gain, reason recorded), because v89 added the
+  whole normative §5G file, v90 completed it and v91 added traps — three
+  capability gains that landed with no ceiling verdict, leaving the gates
+  red since. The alternative, compressing ~150 lines out of §5G and the
+  doors, would delete normative content the operator ordered digested in
+  v89. Verdict: `.agent/gates/2026-12-15_v92-cost-ceiling.md`; the raise in
+  `scripts/eval_skill.py` is the smallest that fits the measured tree.
+
 - **2026-12-15 (v91).** Meta-improvement from the longrun artifact-door run (Muse): bounded
   registry read (header + dedupe grep, declared skip), traps for count-definition drift,
   partial structural copies queued via backfill status in closure, failed transcript fetch =

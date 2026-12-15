@@ -1191,7 +1191,9 @@ def main() -> int:
     # 19b. cost ceilings: a gain fits the budget, or the next iteration compresses first
     # I55 (2026-12-08): raised once for the office-document path, reason in
     # `.agent/gates/2026-12-08_i55-cost-ceiling.md`.
-    ceilings = {"procedure": 2065, "question": 868, "artifact": 1425, "self_improvement": 434}
+    # v92 (2026-12-15): raised once for the digested change skills, reason in
+    # `.agent/gates/2026-12-15_v92-cost-ceiling.md`.
+    ceilings = {"procedure": 2218, "question": 883, "artifact": 1439, "self_improvement": 449}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]
