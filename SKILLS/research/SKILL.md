@@ -1,7 +1,7 @@
 ---
 name: research
 description: The single research procedure of this repository. From a question or from an artifact (codebase, document, dataset, running system, docs site) to a stored, citable report; from a report to a proposal for one target and a measured closure. This file is the entrypoint; the detail lives in references/ and is loaded per stage. Use for any research, storing or proposal task, from this archive or from any workspace that points at it.
-version: 92
+version: 93
 ---
 
 # Research — one procedure, two tracks
@@ -14,7 +14,19 @@ Nothing here assumes a particular agent, IDE or repository layout: `<R>` is the 
 caller passes, `<T>` is the target of a proposal. Drop this skill into any workspace, point it at an
 `<R>` with the same layout, and it runs.
 
+## 0. The purpose test — before any stage
+
+This procedure exists to take an artifact to the **current research frontier** of its class, or to
+answer a question from stored primary sources. Before A0, write two sentences in the anchor's
+header: what "brought to the frontier" means for this artifact — the class capabilities it would
+hold that it does not hold today — and what evidence, at A6, would show the mandate is met. A run
+that cannot write the first sentence has no mandate yet: the intake (§2) settles it with the
+operator before any stage runs. Every later gate serves these two sentences: a stage that is green
+while the first sentence is unmet is a defect of the run, not a success — the closure (§5)
+reconciles the outcome against them, row by row.
+
 ## 1. Two doors, one order
+
 
 Every request enters through one of two doors. The door fixes the order; it never skips the stages
 behind it.

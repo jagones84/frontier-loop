@@ -3,6 +3,32 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-22 (v93).** I56: the procedure is made to serve its stated purpose. Field evidence:
+  the 2026-12-22 Frontier Loop cycle on longrun closed A0→A6 green on one hygiene row while every
+  frontier gap it found was parked on soft reopen conditions and one technique family was never
+  decomposed; the operator rejected the closure. Changes: `SKILL.md` gains §0, the purpose test —
+  two sentences in the anchor stating what "brought to the frontier" means for the artifact and
+  what evidence would show the mandate met. `artifact-cycle.md`: §3.2 decomposes every B0 family
+  into named techniques, each with its own verdict and locator; §3.3 gains the two-lane value
+  screen (defect lane; frontier-parity lane, where a `partial`/`absent` technique verdict against
+  a strong frontier source is the located baseline and the row's protocol is the measure), the
+  named-external-blocker park rule ("no incident yet" is not a blocker for a test, a measurement,
+  a negative test or a shadow mode), and the mandate-as-gate clause (a broad operator mandate is
+  already the gate for in-scope rows); §3.4 gains cycle chaining — caps bound a cycle, not a
+  mandate, and stopping after one cycle with an open mandate is a defect of the run.
+  `proposal.md` §4.8 prices both lanes and the same park rule. `implementation-closure.md` §5
+  gains the mandate reconciliation (one line per family and row: met / unmet — next cycle /
+  blocked — named external blocker), the anti-triviality rule (hygiene-only rows cannot close a
+  frontier mandate) and the three mandatory sense questions. `self-improvement.md`: §I.6 carries
+  the sense check into the loop's own closure; §I.13 gains the rule `closure reconciles mandate
+  and outcome` with instrument `check:mandate_sense`. `scripts/eval_skill.py` gains that check
+  (fails on the v92 text, passes on v93) and three drift probes (`purpose_test_removed`,
+  `frontier_lane_removed`, `mandate_reconciliation_removed`); cost ceilings raised once under the
+  I55 rule, verdict `.agent/gates/2026-12-22_i56-cost-ceiling.md`. Evidence: proposal page
+  `.agent/tester_harness/proposals/2026-12-22_i56.md`, rehearsal record
+  `skill_tester_harness/records/2026-12-22_r10_i56-purpose.md`, cycle folder
+  `.agent/cycles/2026-12-22_skill-purpose-rewrite/`.
+
 - **2026-12-15 (v92).** CI fix, no procedure change. `stale_paths`: §5G.6
   (`references/change-discipline.md`) spelled the global superpowers worktree
   home with the literal path this repository removed; it now names the same

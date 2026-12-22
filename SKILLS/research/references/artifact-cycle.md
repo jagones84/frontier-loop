@@ -85,6 +85,14 @@ state of the art. So one bounded, outward pass, after A0 and before the portfoli
    named competitor advertises is either a row or a recorded skip with its reason — the table may not
    omit the family where the artifact is weakest. It produces the table and nothing else — no prose, no
    draft report. Saturation or budget ends it, and the families it did not reach are named.
+
+**Decompose every family into its techniques.** A family row is a heading, not a verdict: under
+each family, name the distinct techniques the field currently uses for it (from the row's sources
+and the competitor set), and give **each technique its own verdict** — `present | partial |
+absent` — with its own artifact locator, in the baseline file. A technique absent inside a family
+that reads `partial` is a gap with its own ledger row at A1; a baseline whose families carry no
+technique rows has been compared to a table of contents, not to the frontier. The three-to-eight
+bound counts families; a technique row carries its family's tier and source, and A-G2b reads both.
 4. **Join, do not replace.** A1 keeps its object-derived rows and adds the class-derived ones: each
    cell is one verdict against the object — `present | partial | absent` — with an artifact locator,
    including the empty locator that §3.3 makes citable.
@@ -131,6 +139,16 @@ with a measurement or directly verifiable outcome and horizon; and implementatio
 risk and entropy, with why the return outweighs them. Do not invent a numeric gain when none can be
 supported.
 
+**Two lanes through the screen.** A candidate travels one of two lanes, and says which. The
+**defect lane** is the screen above: located local pain, a measured baseline, a return over doing
+nothing. The **frontier-parity lane** prices a different baseline: the candidate's technique
+verdict from §3.2 — `partial` or `absent` against a `frontier` row resting on a `strong` claim —
+**is** the located baseline, cited by its baseline row and its source; the affected path is the
+artifact's standing in its class; the return is the capability the frontier source demonstrates,
+and the measure is the row's own success protocol, run at A5/A6 (a mandate that gates the row is the operator asking for its protocol, §5). A parity candidate is not rejected
+for lacking a local failure: it is rejected when its frontier claim is weak, when its verdict is
+`present`, or when its two-sided ledger does not carry its carry cost over the stated horizon.
+
 **The ledger is two-sided.** Capability and maintainability are the trade this screen prices: every
 candidate states what it **adds** (files, symbols, config keys, branches, concepts, ongoing cost) and
 what it **removes, replaces or prevents** (a duplicated path deleted, a branch that no longer exists, a
@@ -148,8 +166,21 @@ user need, or measurable risk they resolve. Use the six ideation moves below as 
 missed gaps, never as a quota. Diversity is diagnostic when several value-positive candidates exist;
 do not invent a transfer or negative test just to fill a category.
 
+**Parking is not a soft exit.** A parked candidate names a **named external blocker** — a credential
+only the operator holds, money, or an operator decision stated as such — or it is not parked, it is
+queued for the next cycle (§3.4). "No incident yet", "no consumer yet" and "not measured yet" are
+not blockers for a test, a measurement, a negative test or a shadow mode: those rows run, because
+their value is exactly the evidence they produce before the incident, the consumer or the claim
+exists. Parking a source or a cycle (§3.4) is a different act, under its own conditions; the
+blocker rule governs candidates and rows.
+
 Written to `01-seeds.md` in the cycle folder. **Human gate:** present the screened portfolio and
-recommendation; the operator may choose `0–3` rows. Rejected candidates stay in the ledger with the
+recommendation; the operator may choose `0–3` rows. **A mandate is already a gate.** When the
+operator's own instruction names the scope and the stopping condition ("update X to the frontier",
+"do not stop until complete"), that instruction is the gate for every in-scope row that passes its
+lane's screen: the portfolio is not re-presented to shrink it, and A4's `operator: <ids>` cites the
+mandate, not a second choice. The 0–3 choice governs runs the operator has not already bounded.
+Rejected candidates stay in the ledger with the
 reason, not in A4. A candidate with uncertain value may advance only when the missing evidence could
 change the no-change decision; A2 then researches that question alone. If no positive or
 decision-critical uncertain candidate remains, record `operator: none` and a `NO_PROPOSAL` decision
@@ -183,6 +214,14 @@ are explicitly rejected with the reason. Zero candidates is a valid result, not 
 **Bounded intake.** One cycle acquires **at most four new sources**; a fifth is parked with its reopen
 condition, never fetched. A2 opens only after the previous cycle reached A6 or was parked, and
 **at most three parked rows** are live. The compact state is `HANDOFF.md` + `06-next.md`.
+
+**Cycles chain until the mandate is saturated.** The caps bound a cycle, not a mandate. When A6
+closes and the mandate's purpose test (§1 of the entrypoint) is still unmet — frontier techniques
+unimplemented, seeds queued, a fifth source still needed — the next cycle opens from the queue
+(`06-next.md`) without a new instruction, and the closure says so. Stopping after one cycle with
+an open mandate is a defect of the run, recorded as such in the closure, never a completion. A
+`NO_PROPOSAL` cycle under an open mandate closes the cycle, not the mandate: the decision's reopen
+condition is the next cycle's anchor, and the closure reconciles the mandate as unmet.
 
 **Coverage floor per cluster:** one nearest neighbour per seed, one negative/contradicting source,
 one source from outside the anchor's subfield. Log to

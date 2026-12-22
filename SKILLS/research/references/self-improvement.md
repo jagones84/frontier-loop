@@ -62,6 +62,9 @@ compresses first, or raises it in a verdict that says why.
 
 In the cycle folder: the §9 files, `verdict-<i>.md` and the raw scorecard; in the repository: the
 change, its version, its changelog entry and green gates. Local state: one folder per artefact, no loose file.
+The closure of an iteration carries the §5 sense check — the mandate reconciliation and its three
+questions — as its own section; an iteration that cannot state what its mandate still lacks has
+not closed.
 
 ### I.7 Systematicity — the ratchet
 
@@ -197,6 +200,7 @@ that fails when it is broken — or `judgement`, said out loud.
 | `orientation is not evidence` | `check:orientation` |
 | `an orphan module is refused` | `check:wiring_proof` |
 | `A4 value case or NO_PROPOSAL` | `check:proposal_value_tests`, `judgement` |
+| `closure reconciles mandate and outcome` | `check:mandate_sense` |
 | `operator gate names a person` | `judgement` |
 | `no local-only path; no personal data in a tracked file` | `check:state_override`, `check:no_personal_info` |
 
