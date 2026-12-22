@@ -38,7 +38,21 @@ chat, says what is built.
 - Reopen: <parked seed ids and their condition>
 ```
 
-A local experiment gets no `S-…` row; reference it by path. `data/CYCLES.tsv` is rendered from the
+**Close against the mandate, not against the plan.** The closure also carries a
+**mandate reconciliation**: the mandate quoted from the anchor (the purpose test's two
+sentences, §1 of the
+entrypoint), then one line per baseline family and per landed, parked or rejected row — `met`,
+`unmet — next cycle`, or `blocked — <named external blocker>`. **Anti-triviality:** a cycle whose
+only landed rows are hygiene (documentation, formatting, a defect with no capability change) may
+not close a mandate that asked for frontier parity; it closes as a defect-lane cycle and the
+frontier mandate stays open, its next cycle named. Three **sense questions** are mandatory fields
+in the closure, answered in prose, never left to the verdict file: what did the frontier require
+that this cycle did not deliver? What does the artifact still lack, technique by technique? What
+evidence would reopen or retire each unmet line? A closure without the reconciliation does not
+satisfy A-G7.
+
+A local experiment gets no `S-…` row; reference it by path.
+ `data/CYCLES.tsv` is rendered from the
 report front matter — never edited by hand. Update `HANDOFF.md` and the report's open questions in
 the same session. **A-G7:** the hypothesis verdict, the result path, the commit or the artifact's new
 version, and the next anchor are named; an oral-only result is not a closure.

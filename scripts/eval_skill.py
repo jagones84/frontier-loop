@@ -329,6 +329,17 @@ def run_probes() -> tuple[bool, str]:
          lambda t: (t / refs / "implementation.md").write_text(
              read(t / refs / "implementation.md").replace("**Orphan rule.**", "**Note.**"),
              encoding="utf-8")),
+        ("purpose_test_removed", "mandate_sense",
+         lambda t: (t / skill_p).write_text(read(t / skill_p).replace(
+             "## 0. The purpose test", "## 0. Before the doors"), encoding="utf-8")),
+        ("frontier_lane_removed", "mandate_sense",
+         lambda t: (t / refs / "proposal.md").write_text(
+             read(t / refs / "proposal.md").replace("frontier-parity", "parity"),
+             encoding="utf-8")),
+        ("mandate_reconciliation_removed", "mandate_sense",
+         lambda t: (t / refs / "implementation-closure.md").write_text(
+             read(t / refs / "implementation-closure.md").replace(
+                 "mandate reconciliation", "outcome summary"), encoding="utf-8")),
         ("office_path_removed", "office_doc",
          lambda t: (t / refs / "storage.md").write_text(
              read(t / refs / "storage.md").replace("scripts/doc_to_md.py", "scripts/pdf_to_md.py"),
@@ -1100,6 +1111,31 @@ def main() -> int:
           f"missing: {root_missing}" if root_missing
           else "composition root + reference call path in the code surface map")
 
+    # 11o. the purpose survives the gates: the entrypoint states it, B0 decomposes it, the value
+    # gate prices it in two lanes, the mandate gates and chains, the closure reconciles against it
+    closure_text = read(REFS / "implementation-closure.md")
+    sense_terms = [
+        ("SKILL.md", skill, "## 0. The purpose test"),
+        ("SKILL.md", skill, "brought to the frontier"),
+        ("artifact-cycle.md", cyc, "Decompose every family into its techniques"),
+        ("artifact-cycle.md", cyc, "each technique its own verdict"),
+        ("artifact-cycle.md", cyc, "frontier-parity lane"),
+        ("artifact-cycle.md", cyc, "A mandate is already a gate"),
+        ("artifact-cycle.md", cyc, "named external blocker"),
+        ("artifact-cycle.md", cyc, "Cycles chain until the mandate is saturated"),
+        ("proposal.md", prop_text, "frontier-parity"),
+        ("proposal.md", prop_text, "named external blocker"),
+        ("implementation-closure.md", closure_text, "mandate reconciliation"),
+        ("implementation-closure.md", closure_text, "Anti-triviality"),
+        ("implementation-closure.md", closure_text, "sense questions"),
+        ("self-improvement.md", read(REFS / "self-improvement.md"),
+         "closure reconciles mandate and outcome"),
+    ]
+    sense_missing = [f"{f}: {t}" for f, text, t in sense_terms if t not in text]
+    check("mandate_sense", not sense_missing,
+          f"missing: {sense_missing}" if sense_missing
+          else "purpose test, technique decomposition, two lanes, mandate gate, chaining, reconciliation")
+
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")
     gate_block = sm.split("# 5. the seven gates", 1)[1] if "# 5. the seven gates" in sm else ""
@@ -1193,7 +1229,10 @@ def main() -> int:
     # `.agent/gates/2026-12-08_i55-cost-ceiling.md`.
     # v92 (2026-12-15): raised once for the digested change skills, reason in
     # `.agent/gates/2026-12-15_v92-cost-ceiling.md`.
-    ceilings = {"procedure": 2218, "question": 883, "artifact": 1439, "self_improvement": 449}
+    # I56 (2026-12-22): raised once for the purpose rewrite (purpose test, technique
+    # decomposition, two value lanes, mandate reconciliation), reason in
+    # `.agent/gates/2026-12-22_i56-cost-ceiling.md`.
+    ceilings = {"procedure": 2295, "question": 898, "artifact": 1512, "self_improvement": 468}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

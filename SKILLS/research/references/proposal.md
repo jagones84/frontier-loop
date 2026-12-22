@@ -123,6 +123,17 @@ them. Numbers are used only when evidence supports them; a concrete observable a
 is valid when a number would be fabricated. Name when the outcome is expected (for example, within
 one run or by the next release); a result without a horizon is incomplete.
 
+**The gate has two lanes** (§3.3 names them; this section prices them). A defect-lane row carries
+the located local baseline above. A **frontier-parity** row carries a different located baseline:
+its technique verdict (`partial | absent`, §3.2) against a frontier source whose claim is `strong`,
+cited by row and key; its `return vs no-change` is the demonstrated capability, its horizon the
+release or run by which the row's protocol measures it, and its acceptance is that protocol — a
+measurement the row itself runs, not a local failure it waits for. Novelty alone is still not a
+value case: the parity row passes on the source's evidence plus its own protocol, or not at all. A
+row may be parked only on a **named external blocker** — a credential, money, an operator
+decision — and the disposition says which; "no incident yet" and "no consumer yet" do not park a
+test, a measurement, a negative test or a shadow-mode row.
+
 Do not propose generic modernization, cleanup, extra tests, a new framework, or "best practice"
 adoption on its own. It qualifies only when it closes a located problem, protects an identified
 consumer from a material risk, or removes a demonstrated cost. A paper's novelty, a class baseline's
