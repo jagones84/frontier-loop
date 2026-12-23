@@ -3,6 +3,39 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-23 (v94).** I57: the synthetic-input workflow is absorbed from the
+  Muse-side skill `concept_frontier_gap` (2026-12-23), which becomes a
+  pointer. Field evidence: the 2026-12-23 frontier-images run on longrun —
+  five poster screenshots extracted verbatim into one master, 13 papers
+  stored (S-2026-12-23-001..013), five per-topic workstreams on separate
+  worktrees merged, battery 1867/1867, live test partial on a local model
+  (operator credit exhausted — recorded UNPROVEN, not green).
+  Changes: `SKILL.md` §1 gains the third door (synthetic input) and its
+  run sheet; §0 carries the purpose test into the master header; §2's
+  router and procedures table gain the door's rows. New
+  `references/synthetic-input.md` (§13): X0 inventory, X1 verbatim
+  extraction, X2 illegibility/coverage gate (S-G1–S-G3), X3 concept map
+  and augmentation, and the hand-off that feeds B0/A1 without a second
+  verdict taxonomy (§13.4 maps a caller's five-way vocabulary onto
+  §3.3's). New `references/executor-annex.md` (§14): one specialist per
+  macro-topic, the brief-package rule (originals + full stored sources;
+  a summary-only brief invalidates the verdict), worktree per topic by
+  pointer to §5G.6, the report-is-a-claim rule, singular merges/closure.
+  `references/artifact-cycle.md` gains two sentences (§3.2, §3.3) binding
+  the master into B0/A1; `references/store-map.md` gains the master row.
+  `concept_frontier_gap`'s per-topic research, storage and closure stages
+  are dropped as duplications of §1, §3.4 and §5 — see the merge package's
+  MERGE-NOTES for the full list. Instruments added with the change
+  (§I.13): `check:synthetic_input` (door row, §13 present, S-G gates
+  named), `check:executor_annex` (§14 present, package rule named) and
+  drift probes `door3_removed`, `brief_package_removed` in
+  `scripts/eval_skill.py`; cost ceilings re-measured at landing, raised
+  once under the I55 rule with a verdict. Evidence: merge package
+  `~/trae-briefs/research-merge-20261223/` (Muse side), proposal page
+  `.agent/tester_harness/proposals/2026-12-23_i57.md`, rehearsal record
+  `skill_tester_harness/records/2026-12-23_r11_i57-synthetic-input.md`,
+  cost ceiling verdict `.agent/gates/2026-12-23_i57-cost-ceiling.md`.
+
 - **2026-12-22 (v93).** I56: the procedure is made to serve its stated purpose. Field evidence:
   the 2026-12-22 Frontier Loop cycle on longrun closed A0→A6 green on one hygiene row while every
   frontier gap it found was parked on soft reopen conditions and one technique family was never

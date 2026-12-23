@@ -399,6 +399,13 @@ def run_probes() -> tuple[bool, str]:
         ("stale_harness_path", "harness_paths", _stale_harness_path),
         ("personal_info_in_readme", "no_personal_info", _personal_info),
         ("hardcoded_state_root", "state_override", _hardcoded_state),
+        ("door3_removed", "synthetic_input",
+         lambda t: (t / "SKILLS/research/references/synthetic-input.md").unlink()),
+        ("brief_package_removed", "executor_annex",
+         lambda t: (t / "SKILLS/research/references/executor-annex.md").write_text(
+             read(t / "SKILLS/research/references/executor-annex.md").replace(
+                 "**A brief that passes only a summary invalidates the verdict.**",
+                 "**A brief may be a summary.**"), encoding="utf-8")),
     ]
     failures = []
     # Baseline: the unmutated copy. A meaning-preserving edit is judged against it, so a check
@@ -1136,6 +1143,26 @@ def main() -> int:
           f"missing: {sense_missing}" if sense_missing
           else "purpose test, technique decomposition, two lanes, mandate gate, chaining, reconciliation")
 
+    # 11p. the third door exists: the entrypoint routes it, §13 owns it, the S-G gates are named
+    si_text = read(REFS / "synthetic-input.md")
+    si_door = ("synthetic input" in skill and "§13" in skill
+               and "| **synthetic input** |" in skill)
+    si_gates = all(g in si_text for g in ("**S-G1:**", "**S-G2 (coverage):**", "**S-G3:**"))
+    si_stages = all(s in si_text for s in ("### 13.0 X0", "### 13.1 X1", "### 13.2 X2", "### 13.3 X3"))
+    check("synthetic_input", si_door and si_gates and si_stages,
+          "door row + §13 stages + S-G1..S-G3" if si_door and si_gates and si_stages
+          else f"door={si_door} gates={si_gates} stages={si_stages}")
+
+    # 11q. the executor annex exists: §14 present, the brief-package rule stated
+    ea_text = read(REFS / "executor-annex.md")
+    ea_missing = [t for t in (
+        "### 14.1 Roles", "### 14.2 The brief package", "### 14.3 Worktree per topic",
+        "### 14.4 The report is a claim", "### 14.5 Merges and closure stay singular",
+        "**A brief that passes only a summary invalidates the verdict.**")
+        if t not in ea_text]
+    check("executor_annex", not ea_missing and "§14" in skill,
+          f"missing: {ea_missing}" if ea_missing else "§14 roles, package rule, worktree, claim, merges")
+
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")
     gate_block = sm.split("# 5. the seven gates", 1)[1] if "# 5. the seven gates" in sm else ""
@@ -1232,7 +1259,10 @@ def main() -> int:
     # I56 (2026-12-22): raised once for the purpose rewrite (purpose test, technique
     # decomposition, two value lanes, mandate reconciliation), reason in
     # `.agent/gates/2026-12-22_i56-cost-ceiling.md`.
-    ceilings = {"procedure": 2295, "question": 898, "artifact": 1512, "self_improvement": 468}
+    # I57 (2026-12-23): raised once for the third door (synthetic input §13, the
+    # executor annex §14, the entrypoint's door row and run sheet), reason in
+    # `.agent/gates/2026-12-23_i57-cost-ceiling.md`.
+    ceilings = {"procedure": 2600, "question": 960, "artifact": 1580, "self_improvement": 510}
     measured = {"procedure": total_lines, "question": q_lines, "artifact": a_lines,
                 "self_improvement": si_lines}
     over = [f"{k} {v}>{ceilings[k]}" for k, v in measured.items() if v > ceilings[k]]

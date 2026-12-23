@@ -73,6 +73,9 @@ state of the art. So one bounded, outward pass, after A0 and before the portfoli
    and who else ships that kind — the competitor set is **named**, not implied, so the gate can
    correct it; **at most one** row may come from an **adjacent class**, and it names the mechanism it
    shares. It comes from Identity and Purpose, never from the gap ledger.
+   When the run entered through §13, the master's topic split and concept map
+   are the first candidate for the family list — candidates only: a family
+   still earns its row from its own stored source, and the input is never one.
 2. **Reference model.** From the field — standards, official docs, competing implementations,
    benchmarks, recent papers — build a capability table: `capability | source | tier`, where tier is
    `standard` (what a competent artifact of this class does today) or `frontier` (what current research
@@ -117,6 +120,11 @@ portfolio unless the closure itself is the defect.
 class baseline's (`standard` or `frontier`, §3.2). A portfolio built only from the first is the
 artifact's wish list; only from the second, a generic gap list. The seeds need both, and a ledger
 missing one says why.
+
+A §13 master adds candidates to both provenances — class-derived where a
+master technique joins a B0 family, object-derived only where A0's own
+reading of the artifact confirms it. Master-derived is a route into the
+ledger, never a third provenance recorded beside the two.
 
 **Read the target's own store before ideating.** Its master plan, open proposals and closed rows are
 part of the artifact: a gap it already tracks is `carried` or `expanded` — never a second portfolio —
