@@ -8,6 +8,7 @@
 | --- | --- |
 | anchor brief | `<T>/.agent/docs/research/<D>_<slug>-anchor.md`, or `<R>/.agent/cycles/<D>_<slug>/00-anchor.md` when this archive is the target |
 | orientation note | `<T>/.agent/docs/research/<D>_<slug>-orientation.md`, or `<R>/.agent/cycles/<D>_<slug>/00-orientation.md` when this archive is the target |
+| synthetic-input master | `<T>/.agent/docs/research/<D>_<slug>-master.md` (input as received under `input/` beside it), or `<R>/.agent/cycles/<D>_<slug>/00-master.md` when this archive is the target |
 | class baseline | `<R>/.agent/cycles/<D>_<slug>/00-baseline.md` |
 | seed portfolio | `<R>/.agent/cycles/<D>_<slug>/01-seeds.md` |
 | retrieval log | `<R>/.agent/cycles/<D>_<slug>/02-retrieval.md` |
