@@ -90,3 +90,18 @@ reports — never by asking a specialist to rebase blind. The secret scan,
 the push and the closure are the orchestrator's alone (§5, §9): the
 closure reconciles the mandate line by line, and a topic reported done
 code-side only is `UNPROVEN` in it until the real-surface evidence exists.
+
+### 14.6 The method update is its own parallel workstream
+
+When the mandate includes updating the general method itself — the research
+skill, its references, its tools — that update is a **specialist workstream
+of its own**: one dedicated executor (typically a subagent of the
+orchestrator), on its own worktree, run **in parallel** with the topics and
+landing through the skill's own §11 self-improvement iteration (scorecard,
+proposal, ledger, rehearsal, changelog), not through a topic branch. It is
+neither a side task the orchestrator does between merges nor a serial
+activity appended after the run: a method change and a topic change answer
+to different gates, so folding one into the other loses the method's own
+rehearsal. The orchestrator briefs it with the change it must land; the
+merge order (§14.5) places the method landing where the plan declares it, and
+the closure (§5) reconciles the method workstream as one more mandate line.

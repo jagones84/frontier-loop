@@ -406,6 +406,15 @@ def run_probes() -> tuple[bool, str]:
              read(t / "SKILLS/research/references/executor-annex.md").replace(
                  "**A brief that passes only a summary invalidates the verdict.**",
                  "**A brief may be a summary.**"), encoding="utf-8")),
+        ("coverage_cap_reduced", "synthetic_input",
+         lambda t: (t / "SKILLS/research/references/synthetic-input.md").write_text(
+             read(t / "SKILLS/research/references/synthetic-input.md").replace(
+                 "the cap is pace, not scope", "the cap is the scope"), encoding="utf-8")),
+        ("method_update_serialised", "executor_annex",
+         lambda t: (t / "SKILLS/research/references/executor-annex.md").write_text(
+             read(t / "SKILLS/research/references/executor-annex.md").replace(
+                 "run **in parallel** with the topics",
+                 "run in series after the topics"), encoding="utf-8")),
     ]
     failures = []
     # Baseline: the unmutated copy. A meaning-preserving edit is judged against it, so a check
@@ -1149,19 +1158,24 @@ def main() -> int:
                and "| **synthetic input** |" in skill)
     si_gates = all(g in si_text for g in ("**S-G1:**", "**S-G2 (coverage):**", "**S-G3:**"))
     si_stages = all(s in si_text for s in ("### 13.0 X0", "### 13.1 X1", "### 13.2 X2", "### 13.3 X3"))
-    check("synthetic_input", si_door and si_gates and si_stages,
-          "door row + §13 stages + S-G1..S-G3" if si_door and si_gates and si_stages
-          else f"door={si_door} gates={si_gates} stages={si_stages}")
+    si_coverage = all(p in si_text for p in (
+        "the cap is pace, not scope", "cycles **concatenate inside the same",
+        "coverage is total"))
+    check("synthetic_input", si_door and si_gates and si_stages and si_coverage,
+          "door row + §13 stages + S-G1..S-G3 + total-coverage clause" if si_door and si_gates and si_stages and si_coverage
+          else f"door={si_door} gates={si_gates} stages={si_stages} coverage={si_coverage}")
 
     # 11q. the executor annex exists: §14 present, the brief-package rule stated
     ea_text = read(REFS / "executor-annex.md")
     ea_missing = [t for t in (
         "### 14.1 Roles", "### 14.2 The brief package", "### 14.3 Worktree per topic",
         "### 14.4 The report is a claim", "### 14.5 Merges and closure stay singular",
+        "### 14.6 The method update is its own parallel workstream",
+        "run **in parallel** with the topics",
         "**A brief that passes only a summary invalidates the verdict.**")
         if t not in ea_text]
     check("executor_annex", not ea_missing and "§14" in skill,
-          f"missing: {ea_missing}" if ea_missing else "§14 roles, package rule, worktree, claim, merges")
+          f"missing: {ea_missing}" if ea_missing else "§14 roles, package rule, worktree, claim, merges, method-update workstream")
 
     # 12. store-map: seven gate commands in §5, all present
     sm = read(REFS / "store-map.md")

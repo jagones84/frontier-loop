@@ -127,11 +127,21 @@ The door ends here. From the master, the run is an ordinary artifact cycle
   first, at most four new sources per cycle, full package per §1.5,
   registry row per §1.6. This door adds no archive, no registry and no
   second copy of anything.
+- **Coverage is total; the cap is pace, not scope.** Frontier research is
+  mandatory for **every** subject of the input: each master section carries
+  either an augmentation block with its stored source(s) or the cycle's
+  explicit no-source entry. The A2 cap of at most four new sources per cycle
+  bounds one cycle's spend, never the mandate's scope — where the input's
+  subjects outrun a single cycle's cap, cycles **concatenate inside the same
+  mandate** until every subject is covered. A subject left unrun by the cap
+  is a mandate line still open, not a closed cycle.
 - **Delegated execution**, when the mandate splits the topics across
   specialists, is §14's annex; the upgrade brief (§12) remains the
   instrument that hands rounds to an agent inside `<T>`.
 
 **S-G3:** every master section carries either an augmentation block with at
-least one stored source key or the cycle's explicit no-source entry from A2;
-no stage-1 text was altered; every B0 family the master proposed is either a
+least one stored source key or the cycle's explicit no-source entry from A2 —
+and that coverage is total, the four-source cap never closing the mandate over
+an uncovered subject (cycles concatenate until every subject is covered); no
+stage-1 text was altered; every B0 family the master proposed is either a
 baseline row with its own source or a recorded skip.
