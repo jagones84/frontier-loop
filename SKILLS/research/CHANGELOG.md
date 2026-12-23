@@ -3,6 +3,26 @@
 One entry per change to the procedure, newest first. The version is the skill's own; the local rule
 keeps its history separately. A change that touches one reference file is still one entry, and it names the file.
 
+- **2026-12-23 (v94.1).** I58: the addendum to v94 — two clauses the merge left
+  implicit, made explicit on the operator's order (John, audit 2026-12-23
+  17:40). `references/executor-annex.md` gains **§14.6**: when the mandate
+  includes updating the general method itself (the skill, its references, its
+  tools), that update is a specialist workstream of its own, run in parallel
+  with the topics by a dedicated executor and landing through the skill's §11
+  iteration — never a side task of the orchestrator nor a serial activity
+  appended after the run. `references/synthetic-input.md` gains the
+  total-coverage clause in **§13.4** and in **S-G3**: frontier research is
+  mandatory for every subject of the input; the A2 cap of at most four new
+  sources per cycle bounds a cycle's pace, never the mandate's scope — cycles
+  concatenate inside the same mandate until every subject is covered. No other
+  reference touched. Instruments (§I.13): `check:synthetic_input` and
+  `check:executor_annex` extended to fail on the two clauses, and drift probes
+  `coverage_cap_reduced`, `method_update_serialised` added in
+  `scripts/eval_skill.py`. Evidence: proposal page
+  `.agent/tester_harness/proposals/2026-12-23_i58.md`; the last rehearsal (r11,
+  I57) is inside the §I.14 five-iteration window, so this iteration carries no
+  new rehearsal.
+
 - **2026-12-23 (v94).** I57: the synthetic-input workflow is absorbed from the
   Muse-side skill `concept_frontier_gap` (2026-12-23), which becomes a
   pointer. Field evidence: the 2026-12-23 frontier-images run on longrun —
